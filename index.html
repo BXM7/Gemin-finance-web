@@ -1784,6 +1784,7 @@ function submitManualTransaction(){
 }
 
 function sendAction(action){
+ if(window.geminBridgeBusy){showGeminToast("A local database request is already running.");return;}
  if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
  const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET","MIGRATE_V26","MIGRATE_V27","MIGRATE_BUDGET_V25"]);
  if(writes.has(action.type)){
@@ -1807,6 +1808,7 @@ function sendAction(action){
  params.set("geminAction",JSON.stringify(action));
  params.set("x-success",callback.toString());
  const url="scriptable:///run?"+params.toString();
+ window.geminBridgeBusy=true;
  const status=document.getElementById("geminBridgeStatus");
  if(status)status.textContent="Opening Scriptable to process "+action.type+"…";
  try{sessionStorage.setItem("gemin_pending_action",JSON.stringify(action));}catch(e){}
