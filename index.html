@@ -1785,42 +1785,22 @@ function submitManualTransaction(){
 }
 
 function sendAction(action){
- if(window.geminBridgeBusy){showGeminToast("A previous database request is still running.");return;}
+ if(window.geminBridgeBusy){showGeminToast("A previous local database request is still running.");return;}
+ if(!window.GeminDB){showGeminToast("Local database adapter is not loaded.");return;}
  if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
- const type=action.type,d=action.data||{};
- const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET","MIGRATE_V26","MIGRATE_V27","MIGRATE_BUDGET_V25"]);
- const accountName=id=>{const a=(allAccounts||[]).find(x=>String(x.account_id)===String(id));return a?a.account_name+" ("+a.currency+")":String(id||"-");};
- let message="Save this change to the local DEV database?";
- if(type==="TRANSFER")message="CONFIRM TRANSFER\n\nFROM: "+accountName(d.from_account)+"\nAmount: "+Number(d.from_amount||0).toLocaleString()+"\nTO: "+accountName(d.to_account)+"\n\nThe exchange rate and available balance will be recalculated before saving.";
- else if(type==="CANCEL_TRANSFER")message="Cancel this transfer? Both sides of the linked transfer will be reversed.\n\nReference: "+(action.transfer_id||"-");
- else if(type==="ADD_MANUAL_TRANSACTION")message="CONFIRM "+(d.flow_type||"TRANSACTION")+"\n\nAccount: "+accountName(d.account_id)+"\nAmount: "+Number(d.amount||0).toLocaleString()+"\nDescription: "+(d.description||"-")+"\nDate: "+(d.date||"-")+" "+(d.time||"")+"\n\nSave to DEV database?";
- else if(type==="UPDATE_MANUAL_TRANSACTION")message="CONFIRM TRANSACTION EDIT\n\nTransaction: "+(d.transaction_id||"-")+"\nAccount: "+accountName(d.account_id)+"\nAmount: "+Number(d.amount||0).toLocaleString()+"\nDescription: "+(d.description||"-")+"\n\nThe transaction ID will be preserved and an Audit Log entry created.";
- else if(type==="ADD_ACCOUNT")message="CREATE ACCOUNT\n\nName: "+(d.account_name||"-")+"\nBank: "+(d.bank_name||"-")+"\nRole: "+(d.account_role||"-")+"\nCurrency: "+(d.currency||"-")+"\nOpening balance: "+Number(d.opening_balance||0).toLocaleString()+"\n\nCreate in DEV database?";
- else if(type==="UPDATE_ACCOUNT")message="UPDATE ACCOUNT\n\nAccount: "+(d.account_name||"-")+"\nBank: "+(d.bank_name||"-")+"\nRole: "+(d.account_role||"-")+"\nCurrency: "+(d.currency||"-")+"\n\nSave changes?";
- else if(type==="BALANCE_ADJUSTMENT")message="CONFIRM BALANCE ADJUSTMENT\n\nAccount: "+accountName(d.account_id)+"\nDirection: "+(d.direction||"-")+"\nAmount: "+Number(d.amount||0).toLocaleString()+"\nNote: "+(d.note||"-")+"\n\nThis affects balance only, not Income / Expense P&L.";
- else if(type==="DELETE_OR_ARCHIVE_ACCOUNT")message="Archive or delete account "+accountName(d.account_id)+"? Accounts with transaction history will be archived; accounts without history may be deleted.";
- else if(type==="REACTIVATE_ACCOUNT")message="Reactivate account "+accountName(d.account_id)+"?";
- else if(type==="CANCEL_MANUAL_TRANSACTION")message="Cancel transaction "+(action.transaction_id||"-")+"? The record and Audit Log will be retained.";
- else if(type==="HARD_DELETE_TRANSACTION"){const t=(transactions||[]).find(x=>String(x.transaction_id)===String(action.transaction_id));message="PERMANENTLY DELETE this transaction? This cannot be undone. A linked transfer will delete both sides.\n\n"+(t?(t.description||t.transaction_type)+" · "+Number(t.amount||0).toLocaleString()+" "+(t.currency||""):"Transaction: "+(action.transaction_id||"-"));}
- else if(type==="ADD_BUDGET")message="CREATE BUDGET\n\nCategory: "+(((manualExpenseCategories||[]).find(x=>String(x.category_id)===String(d.category_id))||{}).category_name||"-")+"\nAmount: "+Number(d.amount_lak||0).toLocaleString()+" LAK\nPeriod: "+(d.year||"-")+"-"+String(d.month||"").padStart(2,"0")+"\n\nSave to DEV database?";
- else if(type==="MIGRATE_V26")message="Migrate DEV SQLite from V25 to V26? A verified DEV backup will be created before replacing the database. Stable will not be modified.";
- else if(type==="MIGRATE_V27")message="Migrate DEV SQLite from V26 to V27? Balance Adjustments will be separated and balances verified. A verified DEV backup will be created. Stable will not be modified.";
- else if(type==="MIGRATE_BUDGET_V25")message="Migrate the DEV database budget schema from V24 to V25? A verified backup will be created. Stable will not be modified.";
- else if(type==="CLEAR_NOTIFICATION_HISTORY")message="Clear notification history? The budget event registry will be preserved.";
- else if(type==="MARK_ALL_NOTIFICATIONS_READ")message="Mark all notifications as read?";
- if(writes.has(type)&&!window.confirm(message))return;
- const callback=new URL(window.location.href);
- callback.searchParams.delete("gemin_result");
- callback.searchParams.set("gemin_return","1");
- const params=new URLSearchParams();
- params.set("scriptName","GEMIN_WEB_BRIDGE");
- params.set("geminAction",JSON.stringify(action));
- params.set("x-success",callback.toString());
- const status=document.getElementById("geminBridgeStatus");
- if(status)status.textContent="Opening Scriptable to process "+type+"…";
- try{sessionStorage.setItem("gemin_pending_action",JSON.stringify(action));}catch(e){}
+ const type=action.type;
  window.geminBridgeBusy=true;
- window.location.href="scriptable:///run?"+params.toString();
+ const status=document.getElementById("geminBridgeStatus");
+ if(status)status.textContent="Processing locally: "+type+"…";
+ window.GeminDB.dispatch(action).then(payload=>{
+   window.geminBridgeBusy=false;
+   handleGeminBridgeResponse(payload);
+ }).catch(error=>{
+   window.geminBridgeBusy=false;
+   const message=String(error&&error.message||error);
+   if(status)status.textContent="Local database · "+message;
+   showGeminToast(message);
+ });
 }
 
 // Render SQLite-backed dashboard sections before optional form initialization.
@@ -2397,4 +2377,19 @@ function consumeGeminBridgeReturn(){
 }
 document.addEventListener("DOMContentLoaded",function(){consumeGeminBridgeReturn();});
 window.addEventListener("pageshow",consumeGeminBridgeReturn);
+</script><div id="geminLocalDbTools" style="position:fixed;z-index:1000;top:calc(8px + env(safe-area-inset-top));right:10px;display:flex;gap:6px"><button type="button" id="geminImportDb" style="width:auto;margin:0;padding:8px 10px;font-size:11px;background:#176bd6;color:#fff;border:0;border-radius:10px">Import DB</button><button type="button" id="geminExportDb" style="width:auto;margin:0;padding:8px 10px;font-size:11px;background:#176bd6;color:#fff;border:0;border-radius:10px">Backup</button><input id="geminDbFile" type="file" accept=".sqlite,.db" style="display:none"></div><script src="./gemin-db.js"></script><script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const picker=document.getElementById("geminDbFile");
+ const importBtn=document.getElementById("geminImportDb");
+ const exportBtn=document.getElementById("geminExportDb");
+ if(importBtn&&picker)importBtn.addEventListener("click",()=>picker.click());
+ if(picker)picker.addEventListener("change",async()=>{
+  if(!picker.files||!picker.files[0])return;
+  try{const status=await window.GeminDB.importDatabase(picker.files[0]);applyGeminStatus(status);showGeminToast("Imported and verified local SQLite V"+status.version);}
+  catch(e){showGeminToast("Import failed: "+String(e.message||e));}
+  finally{picker.value="";}
+ });
+ if(exportBtn)exportBtn.addEventListener("click",()=>window.GeminDB.exportDatabase().then(()=>showGeminToast("Local SQLite backup exported.")).catch(e=>showGeminToast(String(e.message||e))));
+ connectGeminDatabase();
+});
 </script></body></html>
