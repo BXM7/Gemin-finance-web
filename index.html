@@ -325,6 +325,77 @@ button{color:var(--gemin-ink)}
  .bottom-nav button{min-height:78px!important;font-size:12px!important}
  .bottom-nav button span{font-size:23px!important}
 }
+
+/* BUILD 12.3.0 SOURCE-ALIGNED UI — based on GEMIN FINANCE_LEDGER_FINAL(3).js
+   Presentation layer follows the approved Scriptable Dashboard screenshot. */
+:root{color-scheme:light!important;--ui-ink:#172542;--ui-muted:#8290aa;--ui-blue:#347ce8;--ui-border:#e1eafa}
+html,body{background:#f3f7ff!important;color:var(--ui-ink)!important}
+body{padding:0 14px calc(126px + env(safe-area-inset-bottom))!important;background:#f3f7ff!important;color:var(--ui-ink)!important}
+h2,h3,h4{color:var(--ui-ink)!important}
+.app-header{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:164px!important;margin:0 -14px 24px!important;padding:30px 22px 25px!important;border-radius:0 0 34px 34px!important;background:linear-gradient(115deg,#4b9df5 0%,#2460d6 100%)!important;box-shadow:0 18px 34px rgba(49,105,207,.16)!important}
+.brand{gap:14px!important}.brand-mark{width:72px!important;height:72px!important;border-radius:21px!important;background:#fff!important;color:#3477df!important;font-size:40px!important}
+.brand b{font-size:27px!important;letter-spacing:1.3px!important;color:#fff!important}.brand small{font-size:12px!important;letter-spacing:2px!important;color:rgba(255,255,255,.86)!important}
+.header-actions{gap:9px!important}.period-chip,.notification-bell,.dashboard-settings-button{height:58px!important;min-height:58px!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:19px!important;background:rgba(255,255,255,.13)!important;color:#fff!important;box-shadow:none!important}
+.period-chip{padding:0 16px!important;font-size:13px!important;font-weight:750!important}.notification-bell,.dashboard-settings-button{width:58px!important;padding:0!important;font-size:23px!important}.avatar{display:none!important}
+.ledger-selector{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 4px 26px!important}
+.ledger-selector b{font-size:25px!important;font-weight:800!important;color:#172542!important;letter-spacing:-.5px!important}.ledger-selector small{font-size:14px!important;color:#8794ad!important;margin-top:6px!important}
+.ledger-account-dropdown>button{min-height:54px!important;padding:0 18px!important;border:1px solid #d6e5ff!important;border-radius:19px!important;background:#edf4ff!important;color:#2d6fd2!important;font-size:14px!important;font-weight:750!important}
+#ledgerTab .quick-actions{display:none!important}
+#ledgerTab .section-block:has(#accountCards){display:none!important}
+.balance-hero{position:relative!important;min-height:510px!important;margin:0 0 26px!important;padding:30px 28px 24px!important;border:1px solid #e0eafa!important;border-radius:34px!important;background:linear-gradient(145deg,#fff 0%,#f5f8ff 100%)!important;color:#172542!important;box-shadow:0 16px 38px rgba(48,79,130,.09)!important;overflow:hidden!important}
+.balance-hero:after{content:""!important;position:absolute!important;right:16px!important;bottom:132px!important;width:205px!important;height:125px!important;opacity:.45!important;background:linear-gradient(180deg,transparent 0 22%,#dce9ff 22% 100%)!important;clip-path:polygon(0 68%,12% 48%,24% 58%,36% 22%,48% 43%,60% 9%,72% 30%,84% 0,100% 24%,100% 100%,0 100%)!important;pointer-events:none!important}
+.hero-top{position:relative!important;z-index:1;display:flex!important;align-items:center!important;justify-content:space-between!important;font-size:17px!important;color:#263754!important}
+.hero-title-actions{display:flex!important;align-items:center!important;gap:14px!important;font-size:17px!important;font-weight:750!important}
+.balance-visibility-toggle{width:58px!important;height:58px!important;padding:12px!important;border:1px solid #d9e7fb!important;border-radius:19px!important;background:#f4f8ff!important;color:#347ce7!important}
+.balance-visibility-toggle svg{width:28px!important;height:28px!important;stroke:currentColor!important;fill:none!important;stroke-width:2!important}
+.live-dot{font-size:12px!important;color:#347ce7!important;font-weight:800!important;letter-spacing:.8px!important}
+.hero-value{position:relative!important;z-index:1;margin:20px 0 3px!important;font-size:48px!important;font-weight:850!important;letter-spacing:-1.5px!important;color:#172542!important}
+.hero-sub{position:relative!important;z-index:1;font-size:16px!important;color:#8190aa!important}
+#totals.currency-strip{position:relative!important;z-index:2;display:flex!important;flex-wrap:wrap!important;gap:10px!important;overflow:visible!important;margin-top:34px!important;padding-bottom:4px!important}
+#totals .balance{min-width:118px!important;flex:0 0 auto!important;margin:0!important;padding:17px 18px!important;border:1px solid #dce8fa!important;border-radius:22px!important;background:#f2f6ff!important;color:#263d62!important;font-size:14px!important}
+#totals .amount{font-size:19px!important;color:#316bc5!important}
+.hero-split{position:relative!important;z-index:2;display:grid!important;grid-template-columns:1fr 1fr!important;gap:18px!important;margin-top:28px!important;padding-top:24px!important;border-top:1px solid #dce6f5!important}
+.hero-split>div{display:flex!important;align-items:center!important;gap:12px!important}.hero-split small{font-size:15px!important;color:#8190aa!important}.hero-split b{font-size:22px!important;color:#172542!important}
+.income-dot,.expense-dot{width:46px!important;height:46px!important;font-size:25px!important}.income-dot{background:#48bd91!important}.expense-dot{background:#e9607a!important}
+.section-block{margin:24px 0!important}.section-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 2px 14px!important}
+.section-heading h3{font-size:25px!important;font-weight:800!important;letter-spacing:-.5px!important;color:#172542!important;margin:0!important}
+.section-heading small{font-size:15px!important;color:#8290aa!important;margin-top:5px!important}
+.ledger-search-trigger{display:grid!important;place-items:center!important;width:66px!important;height:66px!important;margin:0!important;border:1px solid #dce8f8!important;border-radius:22px!important;background:#fff!important;color:#347ce8!important;box-shadow:0 5px 16px rgba(49,89,150,.06)!important}
+.ledger-search-icon{width:24px!important;height:24px!important;border:3px solid currentColor!important;border-radius:50%!important;position:relative!important}
+.ledger-search-icon:after{content:""!important;position:absolute!important;width:10px!important;height:3px!important;right:-8px!important;bottom:-4px!important;background:currentColor!important;transform:rotate(48deg)!important;border-radius:2px!important}
+#recentTransactions{min-height:86px!important;padding:15px 2px!important;border:1px solid #e0e9f7!important;border-radius:28px!important;background:#fff!important;box-shadow:0 9px 22px rgba(48,79,130,.06)!important;color:#8190aa!important}
+#recentTransactions p{padding:8px 14px!important;font-size:16px!important;color:#8190aa!important}
+.recent-row-button{background:#fff!important;color:#263956!important;border-bottom:1px solid #edf1f8!important}
+.recent-row-button .recent-main b{color:#243653!important}.recent-row-button .recent-main small,.recent-row-button .recent-side small{color:#8391a8!important}
+.ledger-floating-add{position:fixed!important;right:28px!important;bottom:calc(126px + env(safe-area-inset-bottom))!important;z-index:10040!important;width:120px!important;height:120px!important;border:0!important;border-radius:50%!important;background:linear-gradient(145deg,#5aa2f6,#3477e8)!important;color:#fff!important;font-size:62px!important;font-weight:300!important;box-shadow:0 14px 34px rgba(48,116,225,.3)!important}
+.bottom-nav{position:fixed!important;left:24px!important;right:24px!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;z-index:10030!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:10px!important;border:1px solid #e0e9f7!important;border-radius:34px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 12px 34px rgba(48,79,130,.12)!important;backdrop-filter:blur(18px)!important}
+.bottom-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:88px!important;margin:0!important;padding:10px 3px!important;border:0!important;border-radius:24px!important;background:transparent!important;color:#8190aa!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important}
+.bottom-nav button span{font-size:25px!important}.bottom-nav button.active{background:#edf4ff!important;color:#3477e8!important}
+@media(max-width:430px){
+ .app-header{min-height:164px!important;padding:28px 18px 25px!important}
+ .brand{gap:10px!important}.brand-mark{width:52px!important;height:52px!important;min-width:52px!important;border-radius:16px!important;font-size:30px!important}
+ .brand b{font-size:21px!important}.brand small{font-size:9px!important;letter-spacing:1.4px!important}
+ .header-actions{gap:6px!important}.period-chip{height:48px!important;min-height:48px!important;padding:0 10px!important;font-size:11px!important}
+ .notification-bell,.dashboard-settings-button{width:44px!important;height:48px!important;min-height:48px!important;font-size:19px!important;border-radius:15px!important}
+ .ledger-selector{margin:0 3px 22px!important}.ledger-selector b{font-size:22px!important}.ledger-selector small{font-size:12px!important}
+ .ledger-account-dropdown>button{min-height:48px!important;padding:0 12px!important;font-size:12px!important}
+ .balance-hero{min-height:510px!important;padding:24px 18px 20px!important;border-radius:30px!important}
+ .hero-value{font-size:38px!important}.hero-sub{font-size:12px!important}
+ #totals.currency-strip{margin-top:28px!important;gap:8px!important}
+ #totals .balance{min-width:0!important;padding:13px 15px!important;border-radius:18px!important;font-size:12px!important}
+ #totals .amount{font-size:16px!important}
+ .hero-split{margin-top:20px!important;padding-top:18px!important;gap:8px!important}
+ .hero-split small{font-size:12px!important}.hero-split b{font-size:18px!important}
+ .income-dot,.expense-dot{width:40px!important;height:40px!important}
+ .section-heading h3{font-size:21px!important}.section-heading small{font-size:12px!important}
+ .ledger-search-trigger{width:54px!important;height:54px!important;border-radius:18px!important}
+ #recentTransactions{min-height:74px!important;border-radius:22px!important}
+ #recentTransactions p{font-size:14px!important}
+ .ledger-floating-add{width:80px!important;height:80px!important;right:22px!important;bottom:calc(112px + env(safe-area-inset-bottom))!important;font-size:48px!important}
+ .bottom-nav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:27px!important}
+ .bottom-nav button{min-height:72px!important;font-size:11px!important}.bottom-nav button span{font-size:22px!important}
+}
+
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
