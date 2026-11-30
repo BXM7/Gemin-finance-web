@@ -612,6 +612,11 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <button class="green" type="button" onclick="connectGeminDatabase()">Connect DEV Database</button>
   <div id="geminBridgeStatus" class="muted" style="margin-top:10px" aria-live="polite">Not connected</div>
   <div id="geminBridgeDetails" class="muted" style="white-space:pre-wrap;margin-top:6px"></div>
+  <button class="light" type="button" onclick="showGeminDatabaseStatus()">Development Database Status</button>
+  <div id="geminMigrationControls" style="display:flex;gap:8px;margin-top:8px">
+    <button id="geminMigrateV26" class="light" type="button" style="flex:1;margin:0;display:none" onclick="sendAction({type:'MIGRATE_V26'})">Migrate DEV to V26</button>
+    <button id="geminMigrateV27" class="light" type="button" style="flex:1;margin:0;display:none" onclick="sendAction({type:'MIGRATE_V27'})">Migrate DEV to V27</button>
+  </div>
 </div>
 
 <button class="light" onclick="sendAction({type:'REFRESH'})">
@@ -1780,7 +1785,7 @@ function submitManualTransaction(){
 
 function sendAction(action){
  if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
- const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET"]);
+ const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET","MIGRATE_V26","MIGRATE_V27","MIGRATE_BUDGET_V25"]);
  if(writes.has(action.type)){
   let message="Save this change to the local DEV database?";
   if(action.type==="TRANSFER")message="Confirm this transfer? The exchange rate will be recalculated before saving.";
@@ -1788,6 +1793,8 @@ function sendAction(action){
   if(action.type==="CANCEL_MANUAL_TRANSACTION")message="Cancel this transaction? The record and Audit Log will be retained.";
   if(action.type==="HARD_DELETE_TRANSACTION")message="PERMANENTLY DELETE this transaction? This cannot be undone. A linked transfer will delete both sides.";
   if(action.type==="ADD_BUDGET")message="Create this budget in the DEV database?";
+  if(action.type==="MIGRATE_V26")message="Migrate DEV SQLite from V25 to V26? A verified DEV backup will be created before replacing the database. Stable will not be modified.";
+  if(action.type==="MIGRATE_V27")message="Migrate DEV SQLite from V26 to V27? Balance Adjustments will be separated and balances verified. A verified DEV backup will be created. Stable will not be modified.";
   if(action.type==="DELETE_OR_ARCHIVE_ACCOUNT")message="Archive or delete this account? Accounts with history will be archived.";
   if(action.type==="CLEAR_NOTIFICATION_HISTORY")message="Clear notification history? The budget event registry will be preserved.";
   if(!window.confirm(message))return;
@@ -2184,6 +2191,33 @@ function webMakeXlsx(sheetDefs) {
 
 </script><script>
 // GEMIN WEB APP ADAPTER — source (3) UI + Scriptable SQLite V27 bridge.
+function updateGeminMigrationControls(version){
+ const v26=document.getElementById("geminMigrateV26");
+ const v27=document.getElementById("geminMigrateV27");
+ if(v26){v26.style.display=Number(version)===25?"block":"none";v26.disabled=Number(version)!==25;}
+ if(v27){v27.style.display=Number(version)===26?"block":"none";v27.disabled=Number(version)!==26;}
+}
+function showGeminDatabaseStatus(){
+ const snapshot=window.geminLastDatabaseStatus;
+ if(!snapshot){showGeminToast("Connect the DEV database first.");return;}
+ let old=document.getElementById("geminDbStatusOverlay");if(old)old.remove();
+ const lines=["SQLite: "+snapshot.integrity,"Version: "+snapshot.version,"Tables: "+snapshot.tables,"Transactions: "+(snapshot.counts&&snapshot.counts.transactions!==undefined?snapshot.counts.transactions:"—"),"","ACCOUNTS"];
+ (snapshot.accounts||[]).forEach(a=>lines.push(a.account_name+": "+Number(a.current_balance||0).toLocaleString()+" "+a.currency+" · "+a.status));
+ lines.push("","TABLE SCHEMA");
+ Object.keys(snapshot.schema||{}).forEach(name=>{lines.push("["+name+"]");(snapshot.schema[name]||[]).forEach(col=>lines.push(col.name+" ("+col.type+")"+(Number(col.primary_key)?" PK":"")));});
+ lines.push("","CATEGORIES");
+ (snapshot.categoryFlows||[]).forEach(x=>lines.push(x.flow_type+": "+x.category_name+" ["+x.category_id+"]"));
+ lines.push("","EXCHANGE RATE SAMPLES");
+ (snapshot.rateSamples||[]).forEach(x=>lines.push(x.from_currency+" → "+x.to_currency+" "+x.exchange_rate+" | "+x.rate_source+" | "+x.effective_date));
+ lines.push("","Database: GEMIN_FINANCE_V24_DEV/gemin_finance_v24_dev.sqlite");
+ const overlay=document.createElement("div");overlay.id="geminDbStatusOverlay";overlay.style.cssText="position:fixed;inset:0;z-index:20020;background:rgba(12,30,55,.5);display:flex;align-items:flex-end;padding:12px;box-sizing:border-box";
+ const panel=document.createElement("div");panel.style.cssText="width:100%;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:18px;box-shadow:0 16px 50px #142b4c33";
+ const head=document.createElement("div");head.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:10px";
+ const title=document.createElement("b");title.textContent="Development Database Status";title.style.cssText="color:#1d2e4b;font-size:17px";
+ const close=document.createElement("button");close.type="button";close.textContent="Close";close.style.cssText="width:auto;margin:0;padding:9px 12px";close.addEventListener("click",()=>overlay.remove());
+ const pre=document.createElement("pre");pre.textContent=lines.join("\n");pre.style.cssText="white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.55 -apple-system,BlinkMacSystemFont,sans-serif;color:#40516b;background:#f4f7fd;border:1px solid #e2eaf6;border-radius:14px;padding:12px;margin:14px 0 0";
+ head.append(title,close);panel.append(head,pre);overlay.appendChild(panel);document.body.appendChild(overlay);
+}
 function showGeminToast(message){
  let n=document.getElementById("geminToast");
  if(!n){n=document.createElement("div");n.id="geminToast";n.style.cssText="position:fixed;z-index:30000;left:14px;right:14px;bottom:calc(100px + env(safe-area-inset-bottom));padding:14px 16px;background:#18365f;color:#fff;border-radius:14px;box-shadow:0 8px 28px #18365f33;font-size:13px;line-height:1.45";document.body.appendChild(n);}
@@ -2201,6 +2235,8 @@ function geminFillSelect(id,items,firstLabel,valueOf,labelOf){
 }
 function applyGeminStatus(snapshot){
  if(!snapshot)return;
+ window.geminLastDatabaseStatus=snapshot;
+ updateGeminMigrationControls(snapshot.version);
  allAccounts=Array.isArray(snapshot.accounts)?snapshot.accounts:[];
  accounts=allAccounts.filter(a=>String(a.status||"").toUpperCase()==="ACTIVE");
  totals=Array.isArray(snapshot.totals)?snapshot.totals:[];
@@ -2293,6 +2329,10 @@ function handleGeminBridgeResponse(payload){
  if(payload.type==="STATUS"){
   if(!payload.status)applyGeminStatus(data);
   showGeminToast("Connected to local DEV SQLite.");
+ }else if(payload.type==="MIGRATE_V26"){
+  showGeminToast("V26 migration "+(data.migrated?"completed":"already installed")+". Backup: "+(data.backup||"not required"));
+ }else if(payload.type==="MIGRATE_V27"){
+  showGeminToast("V27 migration "+(data.migrated?"completed":"already installed")+". Moved adjustments: "+(data.moved_adjustments||0)+". Backup: "+(data.backup||"not required"));
  }else if(payload.type==="GET_FINANCIAL_INSIGHTS"){
   renderFinancialInsights(data);showGeminToast("Financial insights updated.");
  }else if(payload.type==="BUDGET_OVERVIEW"){
