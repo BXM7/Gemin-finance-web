@@ -998,6 +998,206 @@ const indexNames = rows(
         try {
           if(count===0){ execute("DELETE FROM accounts WHERE account_id=?",[id]); audit(id,"ACCOUNT_DELETED",{account_id:id,account_name:account.account_name,hard_delete:true}); }
           else { execute("UPDATE accounts SET status='INACTIVE',updated_at=? WHERE account_id=?",[op.created_at,id]); audit(id,"ACCOUNT_ARCHIVED",{account_id:id,account_name:account.account_name,transaction_count:count}); }
+          db.run("COMMIT");
+        } catch(e){db.run("ROLLBACK");throw e;}
+        send({message:count===0?"Account deleted":"Account archived",account_name:account.account_name,archived:count>0,transaction_count:count}); return;
+      }
+
+      if (op.type === "REACTIVATE_ACCOUNT") {
+        const id=String((op.data||{}).account_id||"");
+        const account=rows("SELECT * FROM accounts WHERE account_id=?",[id])[0];
+        if(!account) throw new Error("ไม่พบบัญชี");
+        execute("UPDATE accounts SET status='ACTIVE',updated_at=? WHERE account_id=?",[op.created_at,id]);
+        audit(id,"ACCOUNT_REACTIVATED",{account_id:id,account_name:account.account_name});
+        send({message:"Account reactivated",account_name:account.account_name}); return;
+      }
+
+      // ADD NEW ACCOUNT
+      if (op.type === "ADD_ACCOUNT") {
+        const d = op.data || {};
+
+        const accountName = String(d.account_name || "").trim();
+        const bankName = String(d.bank_name || "").trim();
+        const accountRole = String(d.account_role || "").trim();
+        const currency = String(d.currency || "").trim();
+        const openingBalance = Number(d.opening_balance ?? 0);
+
+        // Validate account details.
+        if (!accountName) {
+          throw new Error("กรุณาระบุชื่อบัญชี");
+        }
+
+        if (!["BANK", "CASH", "E-WALLET", "SAVINGS", "OTHER"].includes(accountRole)) {
+          throw new Error("Account role ไม่ถูกต้อง");
+        }
+
+        if (!["LAK", "THB", "USD", "CNY"].includes(currency)) {
+          throw new Error("Currency ไม่รองรับ");
+        }
+
+        if (
+          !Number.isFinite(openingBalance) ||
+          openingBalance < 0
+        ) {
+          throw new Error("Opening balance ไม่ถูกต้อง");
+        }
+
+        // Read the actual SQLite account table structure.
+        const accountSchema = rows(
+          "PRAGMA table_info(accounts)",
+          []
+        );
+
+        if (!accountSchema.length) {
+          throw new Error("ไม่พบตาราง accounts");
+        }
+
+        const columnNames = new Set(
+          accountSchema.map(c => c.name)
+        );
+
+        const requiredCore = [
+          "account_id",
+          "account_name",
+          "bank_name",
+          "account_role",
+          "currency",
+          "opening_balance",
+          "status"
+        ];
+
+        const missingCore = requiredCore.filter(
+          name => !columnNames.has(name)
+        );
+
+        if (missingCore.length) {
+          throw new Error(
+            "Account schema missing columns: " +
+            missingCore.join(", ")
+          );
+        }
+
+        const accountID = makeID("ACC");
+
+        // Only insert columns that actually exist in this database.
+        const accountValues = {
+          account_id: accountID,
+          account_name: accountName,
+          bank_name: bankName,
+          account_role: accountRole,
+          currency: currency,
+          opening_balance: openingBalance,
+          status: "ACTIVE",
+          created_at: op.created_at,
+          updated_at: op.created_at
+        };
+
+        // Prevent inserting without values into unknown required columns.
+        const missingRequired = accountSchema.filter(c =>
+          Number(c.notnull) === 1 &&
+          c.dflt_value === null &&
+          Number(c.pk) === 0 &&
+          !Object.prototype.hasOwnProperty.call(accountValues, c.name)
+        );
+
+        if (missingRequired.length) {
+          throw new Error(
+            "Account table has additional required columns: " +
+            missingRequired.map(c => c.name).join(", ")
+          );
+        }
+
+        const insertColumns = Object.keys(accountValues).filter(
+          name => columnNames.has(name)
+        );
+
+        const quotedColumns = insertColumns.map(
+          name => '"' + name.replace(/"/g, '""') + '"'
+        );
+
+        const placeholders = insertColumns.map(() => "?").join(",");
+
+        const insertValues = insertColumns.map(
+          name => accountValues[name]
+        );
+
+        db.run("BEGIN TRANSACTION");
+
+        try {
+          execute(
+            "INSERT INTO accounts (" +
+              quotedColumns.join(",") +
+            ") VALUES (" + placeholders + ")",
+            insertValues
+          );
+
+          audit(accountID, "ACCOUNT_CREATED", {
+            account_id: accountID,
+            account_name: accountName,
+            bank_name: bankName,
+            account_role: accountRole,
+            currency: currency,
+            opening_balance: openingBalance
+          });
+
+          db.run("COMMIT");
+
+        } catch (e) {
+          db.run("ROLLBACK");
+          throw e;
+        }
+
+        send({
+          message: "Account created successfully",
+          account_id: accountID,
+          account_name: accountName,
+          bank_name: bankName,
+          account_role: accountRole,
+          currency: currency,
+          opening_balance: openingBalance
+        });
+
+        return;
+      }
+
+
+      // ======================================================
+      // MANUAL INCOME / EXPENSE — DEVELOPMENT BUILD 09.5
+      // ======================================================
+      if (op.type === "ADD_MANUAL_TRANSACTION") {
+        const d = op.data || {};
+        const flow = String(d.flow_type || "").toUpperCase();
+        const accountID = String(d.account_id || "");
+        const categoryID = String(d.category_id || "");
+        const amount = Number(d.amount);
+        const date = String(d.date || "");
+        const time = String(d.time || "");
+        const description = String(d.description || "").trim();
+
+        if (!["INCOME", "EXPENSE"].includes(flow))
+          throw new Error("ประเภทรายการไม่ถูกต้อง");
+        if (!accountID)
+          throw new Error("กรุณาเลือกบัญชี");
+        if (flow === "INCOME" && !categoryID)
+          throw new Error("Income ต้องเลือกหมวดหมู่");
+        if (!Number.isFinite(amount) || amount <= 0)
+          throw new Error("จำนวนเงินต้องมากกว่า 0");
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
+            !/^\\d{2}:\\d{2}$/.test(time))
+          throw new Error("วันที่หรือเวลาไม่ถูกต้อง");
+        if (!description)
+          throw new Error("กรุณาระบุรายละเอียดรายการ");
+
+        const account = rows(
+          "SELECT * FROM accounts WHERE account_id=? AND status='ACTIVE'",
+          [accountID]
+        )[0];
+        if (!account) throw new Error("ไม่พบบัญชีหรือบัญชีไม่ Active");
+
+        const category = categoryID ? rows(
+          "SELECT category_id,category_name,flow_type FROM categories WHERE category_id=?",
+          [categoryID]
+        )[0] : null;
         if (categoryID && (!category || category.flow_type !== flow))
           throw new Error("หมวดหมู่ไม่ตรงกับประเภทรายการ");
 
@@ -1998,6 +2198,206 @@ const indexNames = rows(
             "threshold_percent REAL NOT NULL, " +
             "spent_lak REAL NOT NULL, " +
             "budget_lak REAL NOT NULL, " +
+            "created_at TEXT NOT NULL, " +
+            "UNIQUE (budget_id, budget_year, budget_month, alert_level)" +
+            ")",
+            []
+          );
+
+          execute(
+            "CREATE INDEX idx_budget_alerts_period " +
+            "ON budget_alerts (budget_year,budget_month)",
+            []
+          );
+
+          execute("PRAGMA user_version = 25", []);
+
+          const newVersion = Number(
+            rows("PRAGMA user_version", [])[0].user_version
+          );
+
+          const newTables = Number(
+            rows(
+              "SELECT COUNT(*) AS n FROM sqlite_master " +
+              "WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+              []
+            )[0].n
+          );
+
+          if (newVersion !== 25 || newTables !== 11) {
+            throw new Error(
+              "Migration verification failed"
+            );
+          }
+
+          db.run("COMMIT");
+
+        } catch (e) {
+          db.run("ROLLBACK");
+          throw e;
+        }
+
+        send({
+          message:"Budget database migration completed",
+          migrated:true,
+          version:25,
+          tables:11
+        });
+
+        return;
+      }
+
+      // READ-ONLY FINANCIAL INSIGHTS — BUILD 09.9
+      if (op.type === "GET_FINANCIAL_INSIGHTS") {
+        const d = op.data || {};
+        const fromDate = String(d.from_date || "");
+        const toDate = String(d.to_date || "");
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fromDate) ||
+            !/^\\d{4}-\\d{2}-\\d{2}$/.test(toDate) ||
+            fromDate > toDate) {
+          throw new Error("ช่วงวันที่ไม่ถูกต้อง");
+        }
+        const where = "status='ACTIVE' AND occurred_at>=? AND occurred_at<? " +
+          "AND report_class IN ('INCOME','EXPENSE') " +
+          "AND (transaction_type NOT IN ('TRANSFER_OUT','TRANSFER_IN') OR source_app <> 'MANUAL_TRANSFER')";
+        const params = [fromDate + "T00:00:00", toDate + "T24:00:00"];
+        const totals = rows(
+          "SELECT report_class,COUNT(*) AS transaction_count," +
+          "COALESCE(SUM(amount_lak),0) AS total_lak " +
+          "FROM transactions WHERE " + where + " GROUP BY report_class",
+          params
+        );
+        const monthly = rows(
+          "SELECT substr(occurred_at,1,7) AS period,report_class," +
+          "COALESCE(SUM(amount_lak),0) AS total_lak,COUNT(*) AS transaction_count " +
+          "FROM transactions WHERE " + where +
+          " GROUP BY substr(occurred_at,1,7),report_class ORDER BY period",
+          params
+        );
+        const categories = rows(
+          "SELECT c.category_name,COALESCE(SUM(t.amount_lak),0) AS total_lak," +
+          "COUNT(*) AS transaction_count " +
+          "FROM transactions t LEFT JOIN categories c ON c.category_id=t.category_id " +
+          "WHERE t.status='ACTIVE' AND t.occurred_at>=? AND t.occurred_at<? " +
+          "AND t.report_class='EXPENSE' " +
+          "AND (t.transaction_type NOT IN ('TRANSFER_OUT','TRANSFER_IN') OR t.source_app <> 'MANUAL_TRANSFER') " +
+          "GROUP BY t.category_id,c.category_name ORDER BY total_lak DESC",
+          params
+        );
+        const byAccount = rows(
+          "SELECT a.account_name,a.currency,t.report_class," +
+          "COALESCE(SUM(t.amount_lak),0) AS total_lak,COUNT(*) AS transaction_count " +
+          "FROM transactions t LEFT JOIN accounts a ON a.account_id=t.account_id " +
+          "WHERE t.status='ACTIVE' AND t.occurred_at>=? AND t.occurred_at<? " +
+          "AND t.report_class IN ('INCOME','EXPENSE') " +
+          "AND (t.transaction_type NOT IN ('TRANSFER_OUT','TRANSFER_IN') OR t.source_app <> 'MANUAL_TRANSFER') " +
+          "GROUP BY t.account_id,a.account_name,a.currency,t.report_class " +
+          "ORDER BY a.account_name,t.report_class",
+          params
+        );
+        const income = Number((totals.find(x => x.report_class === "INCOME") || {}).total_lak || 0);
+        const expense = Number((totals.find(x => x.report_class === "EXPENSE") || {}).total_lak || 0);
+        const net = income - expense;
+        const savingRate = income > 0 ? (net / income) * 100 : 0;
+        send({
+          from_date:fromDate, to_date:toDate,
+          income_lak:income, expense_lak:expense, net_lak:net, saving_rate:savingRate,
+          income_count:Number((totals.find(x => x.report_class === "INCOME") || {}).transaction_count || 0),
+          expense_count:Number((totals.find(x => x.report_class === "EXPENSE") || {}).transaction_count || 0),
+          monthly, expense_categories:categories, account_breakdown:byAccount
+        });
+        return;
+      }
+
+      // FINANCIAL REPORT EXPORT — BUILD 10.0
+      if (op.type === "GET_FINANCIAL_REPORT") {
+        const d = op.data || {};
+        const fromDate = String(d.from_date || "");
+        const toDate = String(d.to_date || "");
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fromDate) ||
+            !/^\\d{4}-\\d{2}-\\d{2}$/.test(toDate) ||
+            fromDate > toDate) {
+          throw new Error("ช่วงวันที่ไม่ถูกต้อง");
+        }
+        const params = [fromDate + "T00:00:00", toDate + "T24:00:00"];
+        const baseWhere = "t.status='ACTIVE' AND t.occurred_at>=? AND t.occurred_at<? " +
+          "AND t.report_class IN ('INCOME','EXPENSE') " +
+          "AND (t.transaction_type NOT IN ('TRANSFER_OUT','TRANSFER_IN') OR t.source_app <> 'MANUAL_TRANSFER')";
+        const totals = rows(
+          "SELECT t.report_class,COUNT(*) AS transaction_count," +
+          "COALESCE(SUM(t.amount_lak),0) AS total_lak " +
+          "FROM transactions t WHERE " + baseWhere + " GROUP BY t.report_class", params
+        );
+        const monthly = rows(
+          "SELECT substr(t.occurred_at,1,7) AS period,t.report_class," +
+          "COALESCE(SUM(t.amount_lak),0) AS total_lak,COUNT(*) AS transaction_count " +
+          "FROM transactions t WHERE " + baseWhere +
+          " GROUP BY substr(t.occurred_at,1,7),t.report_class ORDER BY period", params
+        );
+        const categories = rows(
+          "SELECT COALESCE(c.category_name,'Uncategorized') AS category_name," +
+          "COALESCE(SUM(t.amount_lak),0) AS total_lak,COUNT(*) AS transaction_count " +
+          "FROM transactions t LEFT JOIN categories c ON c.category_id=t.category_id " +
+          "WHERE " + baseWhere + " AND t.report_class='EXPENSE' " +
+          "GROUP BY t.category_id,c.category_name ORDER BY total_lak DESC", params
+        );
+        const accountsReport = rows(
+          "SELECT COALESCE(a.account_name,'Unknown') AS account_name," +
+          "COALESCE(a.currency,t.currency) AS currency,t.report_class," +
+          "COALESCE(SUM(t.amount_lak),0) AS total_lak,COUNT(*) AS transaction_count " +
+          "FROM transactions t LEFT JOIN accounts a ON a.account_id=t.account_id " +
+          "WHERE " + baseWhere +
+          " GROUP BY t.account_id,a.account_name,a.currency,t.currency,t.report_class " +
+          "ORDER BY account_name,t.report_class", params
+        );
+        const detail = rows(
+          "SELECT t.transaction_id,t.reference_id,t.occurred_at,t.transaction_type," +
+          "t.report_class,t.description,t.amount,t.currency,t.amount_lak," +
+          "COALESCE(a.account_name,'') AS account_name," +
+          "COALESCE(c.category_name,'Uncategorized') AS category_name " +
+          "FROM transactions t LEFT JOIN accounts a ON a.account_id=t.account_id " +
+          "LEFT JOIN categories c ON c.category_id=t.category_id " +
+          "WHERE " + baseWhere + " ORDER BY t.occurred_at,t.created_at", params
+        );
+        const income = Number((totals.find(x => x.report_class === "INCOME") || {}).total_lak || 0);
+        const expense = Number((totals.find(x => x.report_class === "EXPENSE") || {}).total_lak || 0);
+        send({
+          from_date:fromDate,to_date:toDate,income_lak:income,expense_lak:expense,
+          net_lak:income-expense,
+          income_count:Number((totals.find(x => x.report_class === "INCOME") || {}).transaction_count || 0),
+          expense_count:Number((totals.find(x => x.report_class === "EXPENSE") || {}).transaction_count || 0),
+          monthly,expense_categories:categories,account_breakdown:accountsReport,
+          transactions:detail
+        });
+        return;
+      }
+
+      throw new Error("Unknown operation: " + op.type);
+    } catch (e) {
+      if (db) {
+        try { db.close(); } catch (ignore) {}
+      }
+      completion(JSON.stringify({ok:false, error:String(e)}));
+    }
+  })();
+  "STARTED";
+  `;
+
+  const raw = await web.evaluateJavaScript(js, true);
+
+  if (typeof raw !== "string") {
+    throw new Error("SQLite bridge returned an unsupported response type");
+  }
+
+  return JSON.parse(raw);
+}
+
+
+async function verifyDB(engineSource, base64) {
+  const r = await runSQL(
+    engineSource,
+    base64,
+    {type:"STATUS"}
   );
 
   if (!r.ok) {
@@ -2998,6 +3398,206 @@ function selectedDashboardMonthPrefix(){
 function isInSelectedDashboardMonth(t){
  return String(t.occurred_at||"").slice(0,7)===selectedDashboardMonthPrefix();
 }
+function account(id){
+ return accounts.find(a=>a.account_id===id);
+}
+function renderFinancialInsights(data){
+ const target=document.getElementById("financialInsights");
+ if(!data){target.innerHTML='<p class="muted">Choose a period and tap Analyze Financials.</p>';return;}
+ const income=Number(data.income_lak||0), expense=Number(data.expense_lak||0);
+ const net=Number(data.net_lak||0), savingRate=Number(data.saving_rate||0);
+ const max=Math.max(income,expense,1);
+ const netColor=net>=0?'#52dda6':'#ff8298';
+ if(selectedLedgerAccountID==="ALL"){
+  document.getElementById("heroIncome").textContent=money(income)+" LAK";
+  document.getElementById("heroExpense").textContent=money(expense)+" LAK";
+ }
+ document.querySelector(".kpi-income").textContent=money(income);
+ document.querySelector(".kpi-expense").textContent=money(expense);
+ document.querySelector(".kpi-saving").textContent=savingRate.toFixed(1)+"%";
+ let html='<div class="balance"><div class="muted">TOTAL INCOME</div><div class="amount" style="color:#52dda6">'+money(income)+' LAK</div><div class="muted">'+Number(data.income_count||0)+' transactions</div></div>'+
+ '<div class="balance"><div class="muted">TOTAL EXPENSE</div><div class="amount" style="color:#ff8298">'+money(expense)+' LAK</div><div class="muted">'+Number(data.expense_count||0)+' transactions</div></div>'+
+ '<div class="balance"><div class="muted">NET CASH FLOW</div><div class="amount" style="color:'+netColor+'">'+(net<0?'-':'')+money(Math.abs(net))+' LAK</div></div>'+
+ '<div class="balance"><div class="muted">SAVING RATE</div><div class="amount" style="color:#c5a4ff">'+savingRate.toFixed(1)+'%</div><div class="muted">Net cash flow ÷ total income</div></div>'+
+ '<h4>Income vs Expense</h4>'+
+ '<div class="muted">Income · '+money(income)+' LAK</div><div style="height:10px;background:#303b57;border-radius:8px;margin:6px 0 10px;overflow:hidden"><div style="height:10px;width:'+(income/max*100)+'%;background:#52dda6"></div></div>'+
+ '<div class="muted">Expense · '+money(expense)+' LAK</div><div style="height:10px;background:#303b57;border-radius:8px;margin:6px 0 10px;overflow:hidden"><div style="height:10px;width:'+(expense/max*100)+'%;background:#ff8298"></div></div>'+
+ '<h4>Monthly Trend</h4>';
+ const months={};
+ (data.monthly||[]).forEach(x=>{if(!months[x.period])months[x.period]={INCOME:0,EXPENSE:0};months[x.period][x.report_class]=Number(x.total_lak||0);});
+ const periods=Object.keys(months).sort();
+ if(periods.length){
+  const vals=periods.map(p=>months[p]), maxVal=Math.max(1,...vals.flatMap(m=>[m.INCOME,m.EXPENSE]));
+  const w=300,h=130,step=periods.length>1?w/(periods.length-1):w;
+  const y=v=>h-(v/maxVal)*(h-18)-8;
+  const pathFor=key=>vals.map((m,i)=>(i?'L':'M')+(i*step).toFixed(1)+','+y(m[key]).toFixed(1)).join(' ');
+  let svg='<svg viewBox="0 0 300 150" role="img"><defs><linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52dda6" stop-opacity=".32"/><stop offset="1" stop-color="#52dda6" stop-opacity="0"/></linearGradient></defs>';
+  [0,1,2,3].forEach(i=>{const gy=10+i*36;svg+='<line x1="0" y1="'+gy+'" x2="300" y2="'+gy+'" stroke="#34405d" stroke-dasharray="3 4"/>';});
+  const incomePath=pathFor('INCOME'),expensePath=pathFor('EXPENSE');
+  svg+='<path d="'+incomePath+' L 300,130 L 0,130 Z" fill="url(#incomeFill)"/><path d="'+incomePath+'" fill="none" stroke="#52dda6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="'+expensePath+'" fill="none" stroke="#ff7188" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  vals.forEach((m,i)=>{svg+='<circle cx="'+(i*step)+'" cy="'+y(m.INCOME)+'" r="3" fill="#52dda6"/>';});
+  svg+='</svg>';
+  document.getElementById("cashFlowChart").innerHTML=svg;
+  document.getElementById("chartPeriod").textContent=periods[0]+" – "+periods[periods.length-1];
+  periods.forEach(period=>{const m=months[period],scale=Math.max(m.INCOME,m.EXPENSE,1);html+='<div class="balance"><b>'+esc(period)+'</b><div class="muted">Income '+money(m.INCOME)+' · Expense '+money(m.EXPENSE)+'</div><div style="height:7px;background:#303b57;border-radius:8px;margin:6px 0;overflow:hidden"><div style="height:7px;width:'+(m.INCOME/scale*100)+'%;background:#52dda6"></div></div><div style="height:7px;background:#303b57;border-radius:8px;margin:6px 0;overflow:hidden"><div style="height:7px;width:'+(m.EXPENSE/scale*100)+'%;background:#ff7188"></div></div></div>';});
+ } else {
+  document.getElementById("cashFlowChart").innerHTML='<p class="muted">No monthly activity in this period.</p>';
+ }
+ html+='<h4>Expense Breakdown by Category</h4>';
+ const cats=data.expense_categories||[];
+ const palette=['#ffbd5c','#7f8cff','#53d5bd','#e28cff','#ff7188','#55b8ff'];
+ if(cats.length&&expense>0){
+  let cumulative=0,stops=[];
+  cats.forEach((c,i)=>{const pct=Number(c.total_lak||0)/expense*100;stops.push(palette[i%palette.length]+' '+cumulative.toFixed(1)+'% '+(cumulative+pct).toFixed(1)+'%');cumulative+=pct;});
+  document.getElementById("spendingDonut").style.background='conic-gradient('+stops.join(',')+')';
+  document.getElementById("spendingDonut").innerHTML='<div class="donut-center">'+money(expense)+'<small>LAK spent</small></div>';
+  document.getElementById("spendingLegend").innerHTML=cats.map((c,i)=>'<div><i style="background:'+palette[i%palette.length]+'"></i>'+esc(c.category_name||'Other')+' · '+(Number(c.total_lak||0)/expense*100).toFixed(0)+'%</div>').join('');
+ } else {
+  document.getElementById("spendingDonut").style.background='conic-gradient(#34405c 0 100%)';
+  document.getElementById("spendingDonut").innerHTML='<div class="donut-empty">No expenses<br>in this period</div>';
+  document.getElementById("spendingLegend").innerHTML='';
+ }
+ html+=(cats.map(c=>{const amount=Number(c.total_lak||0),pct=expense>0?amount/expense*100:0;return '<div class="balance"><b>'+esc(c.category_name||'Uncategorized')+'</b><div class="amount">'+money(amount)+' LAK</div><div class="muted">'+pct.toFixed(1)+'% · '+Number(c.transaction_count||0)+' transactions</div></div>';}).join(''))||'<p class="muted">No expenses in this period.</p>';
+ html+='<h4>Income & Expense by Account</h4>';
+ html+=(data.account_breakdown||[]).map(a=>'<div class="balance"><b>'+esc(a.account_name||'Unknown')+' ('+esc(a.currency||'')+')</b><div class="muted">'+esc(a.report_class)+' · '+Number(a.transaction_count||0)+' transactions</div><div class="amount">'+money(a.total_lak)+' LAK</div></div>').join('')||'<p class="muted">No account activity in this period.</p>';
+ target.innerHTML=html;
+}
+
+function openQuickSection(targetId){
+ const target=document.getElementById(targetId);
+ if(!target)return;
+ target.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function startQuickTransaction(flow){
+ const flowEl=document.getElementById("manualFlow");
+ if(!flowEl)return;
+ flowEl.value=flow;
+ updateManualCategories();
+ const card=document.getElementById("manualTransactionCard");
+ if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
+ const amount=document.getElementById("manualAmount");
+ if(amount)setTimeout(()=>amount.focus(),350);
+}
+function openQuickBudget(){
+ showDashboardTab("statistics");
+ openQuickSection("budgetCard");
+ loadBudget();
+}
+function analyzeFromDashboard(){
+ if(typeof showDashboardTab==="function")showDashboardTab("statistics");
+ const from=document.getElementById("insightFrom");
+ const to=document.getElementById("insightTo");
+ if(from&&to){
+  document.getElementById("financialInsightsCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+  loadFinancialInsights();
+ }
+}
+function navigateDashboard(targetId,button){
+ const target=document.getElementById(targetId);
+ if(!target){
+  const status=document.getElementById("reportStatus");
+  if(status)status.textContent="Navigation target not found: "+targetId;
+  return;
+ }
+ target.scrollIntoView({behavior:"smooth",block:"start"});
+ document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+}
+// Dashboard preference storage is best-effort in Scriptable WebViews.
+// Some iOS WebView contexts block localStorage; keep a safe in-memory
+// fallback and never emit noisy storage errors into the Scriptable log.
+const dashboardPreferenceFallback = Object.create(null);
+function readDashboardPreference(key,fallback){
+ const storageKey="gemin_dashboard_"+key;
+ try{
+  if(typeof localStorage!=="undefined"){
+   const value=localStorage.getItem(storageKey);
+   if(value!==null&&value!=="")return value;
+  }
+ }catch(e){}
+  const cached=dashboardPreferenceFallback[storageKey];
+  return cached===undefined?fallback:cached;
+}
+function writeDashboardPreference(key,value){
+ const storageKey="gemin_dashboard_"+key;
+ const safeValue=String(value);
+ dashboardPreferenceFallback[storageKey]=safeValue;
+ try{
+  if(typeof localStorage!=="undefined")localStorage.setItem(storageKey,safeValue);
+ }catch(e){}
+}
+function applyBalanceVisibility(){
+ const card=document.querySelector(".balance-hero");
+ const button=document.getElementById("toggleBalanceVisibility");
+ if(!card||!button)return;
+ const visible=readDashboardPreference("balance_visible","true")!=="false";
+ card.classList.toggle("amounts-hidden",!visible);
+ button.setAttribute("aria-label",visible?"Hide balance amounts":"Show balance amounts");
+ button.setAttribute("title",visible?"Hide balance amounts":"Show balance amounts");
+ button.innerHTML=visible
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"></path></svg>';
+}
+function toggleBalanceVisibility(){
+ const visible=readDashboardPreference("balance_visible","true")!=="false";
+ writeDashboardPreference("balance_visible",visible?"false":"true");
+ applyBalanceVisibility();
+}
+function openDashboardSettings(){
+ const overlay=document.getElementById("dashboardSettingsOverlay");
+ const select=document.getElementById("defaultStatsView");
+ if(select)select.value=readDashboardPreference("default_stats_view","spending");
+ if(overlay)overlay.style.display="flex";
+}
+function closeDashboardSettings(){
+ const overlay=document.getElementById("dashboardSettingsOverlay");
+ if(overlay)overlay.style.display="none";
+}
+function saveDashboardSettings(){
+ const select=document.getElementById("defaultStatsView");
+ const value=select&&select.value==="cashflow"?"cashflow":"spending";
+ writeDashboardPreference("default_stats_view",value);
+ switchStatsTab(value);
+ closeDashboardSettings();
+}
+
+function switchStatsTab(tab){
+ const cash=document.getElementById("cashFlowChart");
+ const spending=document.getElementById("spendingPanel");
+ const cashTab=document.getElementById("cashFlowTab");
+ const spendingTab=document.getElementById("monthlySpendingTab");
+ const title=document.querySelector(".stats-title");
+ const legend=document.querySelector(".stats-legend");
+ if(!cash||!spending||!cashTab||!spendingTab)return;
+ const showSpending=tab==="spending";
+ cash.style.display=showSpending?"none":"flex";
+ if(title)title.textContent=showSpending?"Monthly Spending by Category":"Income vs Expense";
+ if(legend)legend.style.display=showSpending?"none":"flex";
+ spending.style.display=showSpending?"block":"none";
+ cashTab.classList.toggle("active",!showSpending);
+ spendingTab.classList.toggle("active",showSpending);
+ if(showSpending)spending.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function loadFinancialInsights(){
+ const from_date=document.getElementById("insightFrom").value;
+ const to_date=document.getElementById("insightTo").value;
+ if(!from_date||!to_date||from_date>to_date){alert("Please select a valid date range.");return;}
+ sendAction({type:"GET_FINANCIAL_INSIGHTS",data:{from_date,to_date}});
+}
+function exportFinancialReport(){
+ const from_date=document.getElementById("reportFrom").value;
+ const to_date=document.getElementById("reportTo").value;
+ if(!from_date||!to_date||from_date>to_date){
+  alert("Please select a valid report date range.");return;
+ }
+ document.getElementById("reportStatus").innerText="Preparing report…";
+ sendAction({type:"GET_FINANCIAL_REPORT",data:{from_date,to_date}});
+}
+function render(){
+ const safeTotals=Array.isArray(totals)?totals:[];
+ const safeAccounts=Array.isArray(accounts)?accounts:[];
+ const safeTransactions=Array.isArray(transactions)?transactions:[];
+ const selectedLedgerAccount = selectedLedgerAccountID==="ALL" ? null : safeAccounts.find(a=>String(a.account_id)===String(selectedLedgerAccountID));
  const visibleAccounts = selectedLedgerAccount ? [selectedLedgerAccount] : safeAccounts;
  const visibleTransactions = selectedLedgerAccount ? safeTransactions.filter(t=>String(t.account_id)===String(selectedLedgerAccount.account_id)) : safeTransactions;
  const visibleTotals = selectedLedgerAccount ? [{currency:selectedLedgerAccount.currency,total:Number(selectedLedgerAccount.current_balance||0)}] : safeTotals;
@@ -3998,6 +4598,206 @@ if (
 } else {
   // Budget overview is loaded on demand from the Budget quick action or tab.
   // This avoids competing WebView bridge requests during initial Dashboard load.
+}
+
+if(incomingPreview && incomingPreview.preview_input){
+ const p=incomingPreview;
+ const input=p.preview_input;
+
+ document.getElementById("fromAccount").value=input.from_account;
+ document.getElementById("toAccount").value=input.to_account;
+ document.getElementById("fromAmount").value=input.from_amount;
+ document.getElementById("date").value=input.date;
+ document.getElementById("time").value=input.time;
+ document.getElementById("note").value=input.note || "";
+
+ updateCurrencies();
+
+ const d=transferData();
+
+ if(d.from_account===p.from_account_id &&
+    d.to_account===p.to_account_id){
+  lastPreview=d;
+  document.getElementById("confirmBtn").disabled=false;
+  document.getElementById("conversionNote").innerText=
+   "Estimated receive: "+money(p.to_amount)+" "+p.to_currency+
+   "\\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")"+
+   "\\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
+ }
+}
+
+// Stage 7.7: move each existing feature group into a dedicated tab panel.
+// Moving existing DOM nodes preserves handlers, form state, and database bindings.
+function dashboardTopNode(selector){
+ const el=document.querySelector(selector); if(!el)return null;
+ let node=el; while(node.parentElement && node.parentElement!==document.body) node=node.parentElement;
+ return node.parentElement===document.body?node:null;
+}
+function initializeDashboardTabs(){
+ if(document.getElementById('ledgerTab'))return true;
+ const body=document.body;
+ const root=document.createElement('div'); root.id='dashboardTabsRoot';
+ const definitions=[
+  ['ledger','Ledger','Your transactions, monthly balance and add transaction'],
+  ['accounts','Accounts','Manage bank accounts and wallets'],
+  ['statistics','Statistics','Cash flow, spending and budget dashboards'],
+  ['more','More','Transfers, notifications, settings and data management']
+ ];
+ const panels={};
+ definitions.forEach(([id,title,subtitle])=>{
+  const panel=document.createElement('main');panel.id=id+'Tab';panel.className='dashboard-tab-panel'+(id==='ledger'?' active':'');
+  if(id!=='ledger'){
+   const heading=document.createElement('div');heading.className='dashboard-tab-title';heading.textContent=title;
+   const sub=document.createElement('div');sub.className='dashboard-tab-subtitle';sub.textContent=subtitle;
+   panel.appendChild(heading);panel.appendChild(sub);
+  }
+  root.appendChild(panel);panels[id]=panel;
+ });
+ const nav=document.querySelector('.bottom-nav');
+ body.insertBefore(root,nav||null);
+ const assign=(selector,tab)=>{const node=dashboardTopNode(selector);if(node&&node!==root&&node!==nav&&node.parentElement===body){panels[tab].appendChild(node);return node;}return null;};
+ // Ledger: overview, recent transactions, search and full transaction history.
+ assign('#homeSection','ledger');
+ assign('.ledger-selector','ledger');
+ assign('.quick-actions','ledger');
+ assign('.balance-hero','ledger');
+ assign('#recentTransactions','ledger');
+ assign('#txSearch','ledger');
+ assign('#history','ledger');
+ // Accounts: account cards, detail panel, and account creation form.
+ assign('#accountCards','accounts');
+ assign('#accountDetailPanel','accounts');
+ assign('#newAccountName','accounts');
+ // Statistics: all analytics plus the complete Budget Dashboard and editor.
+ assign('#statisticsSection','statistics');
+ assign('#budgetPreview','statistics');
+ assign('#accountBalancesCard','statistics');
+ assign('#reportsCard','statistics');
+ assign('#budgetCard','statistics');
+ // Everything else (manual entry, transfer, database tools, etc.) belongs in More.
+ Array.from(body.children).forEach(node=>{
+  if(node===root||node===nav||node.tagName==='SCRIPT'||node.id==='monthPickerOverlay'||node.id==='dashboardSettingsOverlay'||node.id==='manualEntryOverlay')return;
+  if(node.parentElement===body)panels.more.appendChild(node);
+ });
+ if(nav){
+  nav.innerHTML=''+
+   '<button class="active" type="button" onclick="showDashboardTab(\\'ledger\\',this)"><span>▤</span>Ledger</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'accounts\\',this)"><span>▣</span>Accounts</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'statistics\\',this)"><span>◷</span>Statistics</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'more\\',this)"><span>▦</span>More</button>';
+ }
+ // Always start a fresh Dashboard session at the top of the Ledger.
+ // Keep the saved tab preference for future use, but do not restore it on launch.
+ showDashboardTab('ledger',null,true);
+ return ['ledger','accounts','statistics','more'].every(id=>!!document.getElementById(id+'Tab'));
+}
+function forceDashboardTop(){
+ try{
+  // WebKit may restore its previous content offset after the DOM is re-parented
+  // into dashboard tabs. Reset the window, document, and any scrollable panel.
+  window.scrollTo(0,0);
+  document.documentElement.scrollTop=0;
+  document.documentElement.scrollLeft=0;
+  if(document.body){document.body.scrollTop=0;document.body.scrollLeft=0;}
+  const root=document.getElementById('dashboardTabsRoot');
+  if(root)root.scrollTop=0;
+  document.querySelectorAll('body *').forEach(node=>{
+   if(node.scrollTop>0 && node.scrollHeight>node.clientHeight+2)node.scrollTop=0;
+  });
+ }catch(e){}
+}
+function scheduleDashboardTopReset(){
+ forceDashboardTop();
+ [50,150,300,600,1000,1600].forEach(delay=>setTimeout(forceDashboardTop,delay));
+ requestAnimationFrame(()=>{forceDashboardTop();requestAnimationFrame(forceDashboardTop);});
+}
+function showDashboardTab(tab,button,initial){
+ const allowed=['ledger','accounts','statistics','more'];if(!allowed.includes(tab))tab='ledger';
+ allowed.forEach(id=>{const panel=document.getElementById(id+'Tab');if(panel)panel.classList.toggle('active',id===tab);});
+ document.querySelectorAll('.bottom-nav button').forEach((b,i)=>b.classList.toggle('active',allowed[i]===tab));
+ writeDashboardPreference('last_tab',tab);
+ if(initial){
+  scheduleDashboardTopReset();
+ }else{
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+}
+try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+window.addEventListener('pageshow',scheduleDashboardTopReset);
+window.addEventListener('load',scheduleDashboardTopReset,{once:true});
+document.addEventListener('DOMContentLoaded',()=>{ if(!document.getElementById('ledgerTab')) initializeDashboardTabs();scheduleDashboardTopReset(); },{once:true});
+
+// BUILD 11.0.0 DEV V26 STAGE 7.7.8 — SAME-SCOPE CLICK DELEGATION.
+// Delegate clicks in the same script scope as dashboard functions because
+// Scriptable's iOS WebView did not consistently resolve inline onclick names.
+document.addEventListener('click', function geminDelegatedClick(event) {
+  let el = event.target;
+  while (el && el !== document && !(el.getAttribute && el.hasAttribute('onclick'))) {
+    el = el.parentElement;
+  }
+  if (!el || el === document) return;
+  const code = el.getAttribute('onclick');
+  if (!code) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  try {
+    const invokeInElementContext = function () { return eval(code); };
+    invokeInElementContext.call(el);
+  } catch (error) {
+    const detail = error && (error.stack || error.message) ? (error.stack || error.message) : String(error);
+    console.error('GEMIN delegated click failed | source=' + code + ' | error=' + detail);
+    const status = document.getElementById('reportStatus');
+    if (status) status.textContent = 'Click error: ' + String(error);
+  }
+}, true);
+if(incomingTransactionAudit && incomingTransactionAudit.transaction_id){
+ setTimeout(()=>viewTransactionDetails(incomingTransactionAudit.transaction_id,incomingTransactionAudit.audit_history||[]),0);
+}
+</script>
+<nav class="bottom-nav" aria-label="Main navigation">
+<button class="active" type="button" onclick="showDashboardTab('ledger',this)"><span>▤</span>Ledger</button>
+<button type="button" onclick="showDashboardTab('accounts',this)"><span>▣</span>Accounts</button>
+<button type="button" onclick="showDashboardTab('statistics',this)"><span>◷</span>Statistics</button>
+<button type="button" onclick="showDashboardTab('more',this)"><span>▦</span>More</button>
+</nav>
+<script>
+// Stage 7.7.2: initialize only after the navigation markup exists.
+// Keep DOMContentLoaded as a fallback; initialization is idempotent.
+try { initializeDashboardTabs(); } catch (tabInitError) {
+  console.error("GEMIN tab initialization failed", tabInitError);
+  const status = document.getElementById("reportStatus");
+  if (status) status.textContent = "Dashboard navigation error: " + String(tabInitError);
+}
+try { applyBalanceVisibility(); } catch(balanceVisibilityError) {
+ console.error("Balance visibility initialization failed",String(balanceVisibilityError));
+}
+// BUILD 11.8.2: final reset after all tab DOM moves and layout calculations.
+scheduleDashboardTopReset();
+
+// BUILD 11.0.0 DEV V26 STAGE 7.7.8 — RESTORE NATIVE INLINE CLICK HANDLERS.
+// Do not wrap inline onclick source with new Function(). That wrapper executes
+// in a separate global function scope and cannot reliably resolve functions
+// declared in this WebView document (e.g. showDashboardTab). Keep native HTML
+// inline handlers intact so WebKit resolves them in the document's own scope.
+
+</script>
+</body></html>`;
+
+  
+  web.shouldAllowRequest = request => {
+    const url = request.url || "";
+    const prefix = "gemin-transfer://submit?data=";
+
+    if (url.startsWith(prefix)) {
+      try {
+        pending = JSON.parse(
+          decodeURIComponent(url.slice(prefix.length))
+        );
+      } catch (e) {
+        bridgeError = String(e);
+      }
+
+      return false;
     }
 
     return true;
@@ -4998,3 +5798,58 @@ try {
       "\n\nTABLE SCHEMA" +
       Object.keys(status.schema || {}).map(tableName =>
         "\n\n[" + tableName + "]\n" +
+        (status.schema[tableName] || []).map(c =>
+          c.name + " (" + c.type + ")" + (c.primary_key ? " PK" : "")
+        ).join(", ")
+      ).join("") +
+      "\n\nCATEGORIES" +
+      (status.categoryFlows || []).map(c =>
+        "\n" + c.flow_type + ": " + c.category_name + " [" + c.category_id + "]"
+      ).join("") +
+      "\n\nEXCHANGE RATE SAMPLES" +
+      (status.rateSamples || []).map(r =>
+        "\n" + r.from_currency + "→" + r.to_currency + " " +
+        r.exchange_rate + " | " + r.rate_source + " | " + r.effective_date
+      ).join("") +
+      "\n\nDatabase: " + dbPath
+    );
+  } else if (choice === 2 && Number(status.version) === 25) {
+    const confirm = new Alert();
+    confirm.title = "MIGRATE DEV DATABASE TO V26?";
+    confirm.message = "This will add four notification tables to the DEV database only.\n\nA verified backup will be created before replacing the DEV database. Stable data will not be modified.";
+    confirm.addAction("Migrate DEV to V26");
+    confirm.addCancelAction("Cancel");
+    if (await confirm.present() === 0) {
+      const result = await migrateV26(engineSource);
+      await alertBox("V26 MIGRATION RESULT", "Migration: " + (result.migrated ? "Completed" : "Already installed") +
+        "\nSQLite Version: " + result.version + "\nTables: " + result.tables + "\nIndexes: " + (result.indexes || 8) +
+        "\nIntegrity: " + result.integrity + "\nBackup: " + (result.backup || "Not required"));
+    }
+  } else if (choice === 2 && Number(status.version) === 26) {
+    const confirm = new Alert();
+    confirm.title = "MIGRATE DEV DATABASE TO V27?";
+    confirm.message = "Balance Adjustment records will be copied to account_adjustments, verified, and then removed from transactions. Account balances remain unchanged. A verified DEV backup is created before replacement. Stable is never modified.";
+    confirm.addAction("Migrate DEV to V27");
+    confirm.addCancelAction("Cancel");
+    if (await confirm.present() === 0) {
+      const result = await migrateV27(engineSource);
+      await alertBox("V27 MIGRATION RESULT",
+        "Migration: " + (result.migrated ? "Completed" : "Already installed") +
+        "\nSQLite Version: " + result.version +
+        "\nTables: " + result.tables +
+        "\nMoved adjustments: " + (result.moved_adjustments || 0) +
+        "\nVerified balance impact: " + (result.verified_balance_impact || 0) +
+        "\nIntegrity: " + result.integrity +
+        "\nBackup: " + (result.backup || "Not required"));
+    }
+  }
+
+} catch (e) {
+  await alertBox(
+    "GEMIN FINANCE DEV ERROR",
+    String(e) + "\n\nStable database is not used for writes."
+  );
+}
+
+}
+// END BUILD 12.3.0 INTEGRATED ENTRY ROUTER
