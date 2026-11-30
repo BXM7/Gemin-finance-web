@@ -5787,7 +5787,7 @@ async function __webRunAction(action, engineSource) {
       created_at:now
     });
     if(!insights.ok)throw new Error(insights.error||"Unable to load initial financial insights");
-    return {ok:true,type:"STATUS",data:__webClean(snapshot),status:__webClean(snapshot),insights:__webClean(insights)};
+    return {ok:true,type:"STATUS",status:__webClean(snapshot),insights:__webClean(insights)};
   }
   if (type === "OPEN_NOTIFICATION_CENTER") {
     const db = fm.read(dbPath).toBase64String();
