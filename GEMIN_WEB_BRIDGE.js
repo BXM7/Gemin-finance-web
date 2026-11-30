@@ -5844,8 +5844,17 @@ try {
     if (!action || typeof action.type !== "string") throw new Error("Invalid Dashboard action payload.");
     const engineSource=fm.readString(enginePath);
     const before=await verifyDB(engineSource,fm.read(dbPath).toBase64String());
-    if (Number(before.version)!==27 || Number(before.tables)!==16) {
-      throw new Error("Dashboard Bridge requires SQLite V27 / 16 tables. Found V"+before.version+" / "+before.tables+". No migration was run.");
+    const currentVersion=Number(before.version),currentTables=Number(before.tables);
+    const knownDB=(currentVersion===24&&currentTables===9)||(currentVersion===25&&currentTables===11)||(currentVersion===26&&currentTables===15)||(currentVersion===27&&currentTables===16);
+    if(!knownDB)throw new Error("Unsupported DEV database schema V"+currentVersion+" / "+currentTables+". No migration or write was run.");
+    if(action.type==="MIGRATE_V26"){
+      if(!((currentVersion===25&&currentTables===11)||(currentVersion===26&&currentTables===15)))throw new Error("V26 migration requires DEV SQLite V25 / 11 tables or V26 / 15 tables.");
+    }else if(action.type==="MIGRATE_V27"){
+      if(!(currentVersion===26&&currentTables===15))throw new Error("V27 migration requires DEV SQLite V26 / 15 tables.");
+    }else if(action.type==="MIGRATE_BUDGET_V25"){
+      if(!(currentVersion===24&&currentTables===9))throw new Error("V25 budget migration requires DEV SQLite V24 / 9 tables.");
+    }else if(!(currentVersion===27&&currentTables===16)){
+      throw new Error("Normal Dashboard actions require DEV SQLite V27 / 16 tables. Found V"+currentVersion+" / "+currentTables+". No write was performed.");
     }
     const result=await __webRunAction(action,engineSource);
     await __webReturn(result);
