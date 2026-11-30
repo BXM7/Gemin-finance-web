@@ -2092,12 +2092,20 @@ scheduleDashboardTopReset();
    if(saved)showResult(JSON.parse(saved));
   }catch(e){}
  }
- document.addEventListener('DOMContentLoaded',function(){
-  addBridgeCard();consumeReturn();
-  setTimeout(addBridgeCard,500);
-  setTimeout(addBridgeCard,1500);
- });
- window.addEventListener('pageshow',function(){addBridgeCard();consumeReturn();});
+ // Try immediately, after DOM readiness, and while the tab panels are being assembled.
+ // Stop retrying as soon as the More panel is available.
+ let bridgeAttempts=0;
+ function ensureBridgeCard(){
+  addBridgeCard();
+  bridgeAttempts++;
+  if(document.getElementById('geminLocalBridgeCard')||bridgeAttempts>=30){
+   if(bridgeRetry)clearInterval(bridgeRetry);
+  }
+ }
+ let bridgeRetry=setInterval(ensureBridgeCard,300);
+ ensureBridgeCard();
+ document.addEventListener('DOMContentLoaded',function(){ensureBridgeCard();consumeReturn();},{once:true});
+ window.addEventListener('pageshow',function(){ensureBridgeCard();consumeReturn();});
 })();
 </script>
 </body></html>
