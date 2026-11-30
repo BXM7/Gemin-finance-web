@@ -617,7 +617,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 <button class="light" onclick="sendAction({type:'REFRESH'})">
   Refresh Dashboard
 </button>
-<div class="muted">GEMIN FINANCE V2.4 · BUILD 12.2.0</div>
+<div class="muted">GEMIN FINANCE V2.4 · BUILD 12.3.0</div>
 
 <script>
 // Include the complete account list for archived-account management.
@@ -2224,7 +2224,6 @@ function applyGeminStatus(snapshot){
   "Accounts: "+accounts.length+" active / "+allAccounts.length+" total"+
   "\nTransactions: "+(snapshot.counts&&snapshot.counts.transactions!==undefined?snapshot.counts.transactions:transactions.length)+
   "\nTables: "+snapshot.tables;
- try{bindAccountManagementControls();}catch(e){}
  try{render();}catch(e){showGeminToast("Dashboard render error: "+String(e));}
  try{renderHistory();}catch(e){}
  try{updateCurrencies();}catch(e){}
@@ -2234,7 +2233,15 @@ function applyGeminStatus(snapshot){
 }
 function geminShowNotificationCenter(data){
  const history=data&&data.history?data.history:{items:[],total:0,unread:0};
- const items=history.items||[];
+ if(Number(history.offset||0)===0){try{sessionStorage.removeItem("gemin_notification_items");}catch(e){}}
+ let items=history.items||[];
+ try{
+  if(Number(history.offset||0)>0){
+   const previous=JSON.parse(sessionStorage.getItem("gemin_notification_items")||"[]");
+   items=previous.concat(items);
+  }
+  sessionStorage.setItem("gemin_notification_items",JSON.stringify(items));
+ }catch(e){}
  let old=document.getElementById("geminNotificationOverlay");if(old)old.remove();
  const overlay=document.createElement("div");overlay.id="geminNotificationOverlay";
  overlay.style.cssText="position:fixed;inset:0;z-index:20000;background:rgba(18,35,62,.45);display:flex;align-items:flex-end;padding:12px;box-sizing:border-box";
@@ -2308,8 +2315,6 @@ function handleGeminBridgeResponse(payload){
   if(data.transaction)viewTransactionDetails(data.transaction.transaction_id,data.audit_history||[]);
  }else if(payload.type==="OPEN_NOTIFICATION_CENTER"){
   geminShowNotificationCenter(data);
- }else if(payload.type==="GET_NOTIFICATION_SETTINGS"){
-  geminShowNotificationSettings(data);
  }else if(payload.type==="GET_NOTIFICATION_HISTORY"){
   geminShowNotificationCenter({history:data});
  }else if(payload.type==="GET_FINANCIAL_REPORT"){
