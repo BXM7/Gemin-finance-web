@@ -5769,7 +5769,7 @@ async function __webReturn(payload) {
   Safari.open(url);
 }
 async function __webRunAction(action, engineSource) {
-  const type = String(action.type || "");
+  let type = String(action.type || "");
   const now = new Date().toISOString();
   const readOnly = new Set([
     "STATUS","GET_TRANSACTION_AUDIT","RATE_PREVIEW","GET_NOTIFICATION_HISTORY",
@@ -5788,8 +5788,7 @@ async function __webRunAction(action, engineSource) {
     if (!settings.ok) throw new Error(settings.error || "Unable to read notification settings");
     return {ok:true,type,data:{history:__webClean(history),settings:__webClean(settings)}};
   }
-  if (type === "GET_TRANSACTION_AUDIT_INLINE") action.type = "GET_TRANSACTION_AUDIT";
-  if (type === "GET_TRANSACTION_AUDIT_INLINE") action.type = "GET_TRANSACTION_AUDIT";
+  if (type === "GET_TRANSACTION_AUDIT_INLINE") { type = "GET_TRANSACTION_AUDIT"; action.type = type; }
   if (type === "MIGRATE_V26") {
     const result = await migrateV26(engineSource);
     const snapshot = await verifyDB(engineSource,fm.read(dbPath).toBase64String());
