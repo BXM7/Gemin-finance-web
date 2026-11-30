@@ -998,3 +998,1041 @@ function closeAccountDetail(){
  const cards=document.getElementById("accountCards");
  if(cards)cards.scrollIntoView({behavior:"smooth",block:"center"});
 }
+function selectedAccount(){return accounts.find(x=>String(x.account_id)===String(selectedAccountDetailID));}
+function localToday(){
+ const d=new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function showAccountManageForm(title,html,mode){
+ const box=document.getElementById("accountManageForm");
+ const heading=document.getElementById("accountManageTitle");
+ const fields=document.getElementById("accountManageFields");
+ const error=document.getElementById("accountManageError");
+ if(!box||!heading||!fields)return;
+ heading.textContent=title; fields.innerHTML=html;
+ if(error)error.textContent="";
+ box.dataset.mode=mode; box.style.display="block";
+ box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function closeAccountManageForm(){
+ const box=document.getElementById("accountManageForm");
+ if(box){box.style.display="none";box.dataset.mode="";}
+}
+function formError(message){const el=document.getElementById("accountManageError");if(el)el.textContent=message;}
+function editSelectedAccount(){
+ const a=selectedAccount(); if(!a)return;
+ const role=String(a.account_role||"BANK").toUpperCase();
+ const currency=String(a.currency||"LAK").toUpperCase();
+ let html='';
+ html+='<label>Account Name</label><input id="amName" type="text" maxlength="80" value="'+esc(a.account_name||'')+'">';
+ html+='<label>Bank / Provider</label><input id="amBank" type="text" maxlength="80" value="'+esc(a.bank_name||'')+'">';
+ html+='<label>Account Role</label><select id="amRole">';
+ ["BANK","CASH","E-WALLET","SAVINGS","OTHER"].forEach(x=>{html+='<option value="'+x+'" '+(x===role?'selected':'')+'>'+x+'</option>';});
+ html+='</select><label>Currency</label><select id="amCurrency">';
+ ["LAK","THB","USD","CNY"].forEach(x=>{html+='<option value="'+x+'" '+(x===currency?'selected':'')+'>'+x+'</option>';});
+ html+='</select><p class="muted">Currency changes are blocked by database validation when opening balance or transaction history exists.</p>';
+ showAccountManageForm("Edit Account",html,"EDIT");
+}
+function adjustSelectedAccount(){
+ const a=selectedAccount(); if(!a)return;
+ let html='';
+ html+='<label>Adjustment Type</label><select id="amDirection"><option value="ADD">Add balance</option><option value="SUBTRACT">Subtract balance</option></select>';
+ html+='<label>Amount ('+esc(a.currency)+')</label><input id="amAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00">';
+ html+='<label>Date</label><input id="amDate" type="date" value="'+localToday()+'">';
+ html+='<label>Note (optional)</label><input id="amNote" type="text" maxlength="160" placeholder="Reason for adjustment">';
+ html+='<p class="muted">Balance adjustment changes account balance only. It does not affect Income / Expense P&amp;L.</p>';
+ showAccountManageForm("Adjust Balance",html,"ADJUST");
+}
+function submitAccountManageForm(){
+ const a=selectedAccount(); if(!a){formError("Account not found. Please close and reopen Account Detail.");return;}
+ const box=document.getElementById("accountManageForm");
+ const mode=box?box.dataset.mode:"";
+ if(mode==="EDIT"){
+  const data={account_id:a.account_id,account_name:(document.getElementById("amName")||{}).value||"",bank_name:(document.getElementById("amBank")||{}).value||"",account_role:(document.getElementById("amRole")||{}).value||"",currency:(document.getElementById("amCurrency")||{}).value||""};
+  if(!data.account_name.trim()){formError("Please enter an account name.");return;}
+  closeAccountManageForm(); sendAction({type:"UPDATE_ACCOUNT",data}); return;
+ }
+ if(mode==="ADJUST"){
+  const amount=Number((document.getElementById("amAmount")||{}).value);
+  const date=(document.getElementById("amDate")||{}).value||"";
+  const direction=(document.getElementById("amDirection")||{}).value||"";
+  const note=(document.getElementById("amNote")||{}).value||"";
+  if(!Number.isFinite(amount)||amount<=0){formError("Please enter an amount greater than zero.");return;}
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){formError("Please select a valid date.");return;}
+  const dateParts=date.split("-").map(Number);
+  const dateCheck=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
+  if(dateCheck.getFullYear()!==dateParts[0]||dateCheck.getMonth()!==dateParts[1]-1||dateCheck.getDate()!==dateParts[2]){formError("Please select a valid calendar date.");return;}
+  // Keep the form visible until the native Scriptable bridge receives the action.
+  // This avoids silently losing the user's input if iOS does not intercept navigation.
+  const submit=document.getElementById("btnSubmitAccountManageForm");
+  if(submit){submit.disabled=true;submit.textContent="Sending…";}
+  formError("Sending balance adjustment to Scriptable…");
+  try {
+   sendAction({type:"BALANCE_ADJUSTMENT",data:{account_id:a.account_id,direction,amount,note,date}});
+  } catch(e) {
+   if(submit){submit.disabled=false;submit.textContent="Continue";}
+   formError("Could not send adjustment: "+String(e && e.message ? e.message : e));
+  }
+  return;
+ }
+ formError("Unknown form. Please close and try again.");
+}
+function archiveSelectedAccount(){
+ const a=selectedAccount();
+ if(!a){formError("Account selection was lost. Close and reopen Account Detail.");return;}
+ sendAction({type:"DELETE_OR_ARCHIVE_ACCOUNT",data:{account_id:a.account_id}});
+}
+
+// BUILD 10.8.5: bind account-management controls explicitly for iOS WebView.
+// Do not rely on inline onclick/global-name resolution in Scriptable WebView.
+function bindAccountManagementControls(){
+ const bind=(id,handler,label)=>{
+  const el=document.getElementById(id);
+  if(!el) return;
+  el.addEventListener("click",function(event){
+   try{
+    event.preventDefault();
+    if(typeof handler!=="function") throw new Error(label+" handler is unavailable");
+    handler();
+   }catch(error){
+    const message=label+" failed: "+String(error && error.message ? error.message : error);
+    const form=document.getElementById("accountManageForm");
+    if(form) form.style.setProperty("display","block","important");
+    formError(message);
+    const panel=document.getElementById("accountDetailPanel");
+    if(panel) panel.classList.add("open");
+   }
+  },false);
+ }
+ // Expose explicitly as a second compatibility path for WebKit.
+ window.editSelectedAccount=editSelectedAccount;
+ window.adjustSelectedAccount=adjustSelectedAccount;
+ window.archiveSelectedAccount=archiveSelectedAccount;
+ window.submitAccountManageForm=submitAccountManageForm;
+ window.closeAccountManageForm=closeAccountManageForm;
+ bind("btnEditSelectedAccount",editSelectedAccount,"Edit Account");
+ bind("btnAdjustSelectedAccount",adjustSelectedAccount,"Adjust Balance");
+ bind("btnArchiveSelectedAccount",archiveSelectedAccount,"Archive / Delete");
+ bind("btnSubmitAccountManageForm",submitAccountManageForm,"Save Account");
+ bind("btnCancelAccountManageForm",closeAccountManageForm,"Cancel");
+}
+
+
+// BUILD 12.1.1 FIX: this helper must exist inside the Dashboard WebView scope.
+// The Scriptable outer scope has its own localDateInput(), which is not visible
+// to this embedded HTML JavaScript runtime.
+function localDateInput(date){
+ const d = date instanceof Date ? date : new Date(date);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function transactionDayKey(t){
+ return String(t&&t.occurred_at||"").slice(0,10)||"Unknown";
+}
+function transactionDayLabel(dayKey){
+ if(!dayKey||dayKey==="Unknown")return "Date not recorded";
+ const parts=dayKey.split("-").map(Number);
+ if(parts.length!==3||!parts.every(Number.isFinite))return dayKey;
+ const d=new Date(parts[0],parts[1]-1,parts[2]);
+ const today=new Date();today.setHours(0,0,0,0);
+ const yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);
+ const target=new Date(d);target.setHours(0,0,0,0);
+ if(target.getTime()===today.getTime())return "Today";
+ if(target.getTime()===yesterday.getTime())return "Yesterday";
+ return new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(d);
+}
+function groupTransactionsByDate(items){
+ const sorted=[...(items||[])].sort((a,b)=>String(b.occurred_at||"").localeCompare(String(a.occurred_at||"")));
+ const groups=[];
+ const byDay=new Map();
+ sorted.forEach(t=>{
+  const key=transactionDayKey(t);
+  if(!byDay.has(key)){const group={key,label:transactionDayLabel(key),items:[]};byDay.set(key,group);groups.push(group);}
+  byDay.get(key).items.push(t);
+ });
+ return groups;
+}
+function transactionDayHeader(label){
+ return '<div class="transaction-day-heading"><span>'+esc(label)+'</span><span class="transaction-day-rule"></span></div>';
+}
+
+function renderAccountTransactions(){
+ const list=document.getElementById("accountTransactionList");
+ if(!list||!selectedAccountDetailID)return;
+ const type=(document.getElementById("accountTxType")||{}).value||"";
+ const status=(document.getElementById("accountTxStatus")||{}).value||"";
+ const items=transactions.filter(t=>{
+  if(String(t.account_id)!==selectedAccountDetailID)return false;
+  const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+  const flow=isTransfer?"TRANSFER":(t.direction==="IN"?"INCOME":"EXPENSE");
+  return (!type||flow===type)&&(!status||String(t.status||"")===status);
+ }).sort((a,b)=>String(b.occurred_at||"").localeCompare(String(a.occurred_at||"")));
+ if(!items.length){
+  list.innerHTML='<p class="muted">No transactions for this account and filter.</p>';
+  return;
+ }
+ list.innerHTML=groupTransactionsByDate(items).map(group=>
+  transactionDayHeader(group.label)+group.items.map(t=>{
+   const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+   const isIn=t.direction==="IN";
+   const amountClass=isTransfer?"transfer":(isIn?"in":"out");
+   const prefix=isTransfer?"":(isIn?"+":"−");
+   const amount=money(t.amount)+" "+esc(t.currency||"");
+   const txID=esc(t.transaction_id||"");
+   return '<div class="account-tx-row"><button type="button" data-account-tx-id="'+txID+'">'+
+    '<b>'+esc(t.description||t.transaction_type||"Transaction")+'</b>'+
+    '<div class="tx-meta">'+esc(String(t.occurred_at||"").slice(11,16))+" · "+esc(t.transaction_type||"")+" · "+esc(t.status||"")+'</div>'+
+    '<div class="tx-amount '+amountClass+'">'+prefix+amount+'</div>'+
+    '<div class="tx-meta">View details & audit history ›</div></button></div>';
+  }).join("")
+ ).join("");
+ list.querySelectorAll("[data-account-tx-id]").forEach(button=>{
+  button.addEventListener("click",()=>viewTransactionDetails(button.dataset.accountTxId));
+ });
+}
+
+function renderHistory(){
+ const q=(document.getElementById("txSearch").value||"").trim().toLowerCase();
+ const fromDate=document.getElementById("txDateFrom").value;
+ const toDate=document.getElementById("txDateTo").value;
+ const minAmountRaw=document.getElementById("txAmountMin").value;
+ const maxAmountRaw=document.getElementById("txAmountMax").value;
+ const minAmount=minAmountRaw===""?null:Number(minAmountRaw);
+ const maxAmount=maxAmountRaw===""?null:Number(maxAmountRaw);
+ const accountID=document.getElementById("txAccount").value;
+ const type=document.getElementById("txType").value;
+ const categoryID=document.getElementById("txCategory").value;
+ const statusFilter=document.getElementById("txStatus").value;
+ const filtered=transactions.filter(t=>{
+  const acc=account(t.account_id);
+  const cat=allCategories.find(c=>c.category_id===t.category_id);
+  const day=String(t.occurred_at||"").slice(0,10);
+  const amount=Number(t.amount||0);
+  const searchText=[
+   t.description,t.transaction_type,t.reference_id,t.transaction_id,
+   t.currency,acc&&acc.account_name,cat&&cat.category_name
+  ].join(" ").toLowerCase();
+  const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+  const flow=isTransfer?"TRANSFER":(t.direction==="IN"?"INCOME":"EXPENSE");
+  return (!q||searchText.includes(q)) &&
+   (!fromDate||day>=fromDate) &&
+   (!toDate||day<=toDate) &&
+   (minAmount===null||(!Number.isNaN(minAmount)&&amount>=minAmount)) &&
+   (maxAmount===null||(!Number.isNaN(maxAmount)&&amount<=maxAmount)) &&
+   (!accountID||t.account_id===accountID) &&
+   (!type||flow===type) &&
+   (!categoryID||t.category_id===categoryID) &&
+   (!statusFilter||t.status===statusFilter);
+ });
+ const active=filtered.filter(t=>t.status==="ACTIVE");
+ const totalsByCurrency={};
+ active.forEach(t=>{
+  const c=t.currency||"";
+  if(!totalsByCurrency[c]) totalsByCurrency[c]={in:0,out:0};
+  if(t.direction==="IN") totalsByCurrency[c].in+=Number(t.amount)||0;
+  if(t.direction==="OUT") totalsByCurrency[c].out+=Number(t.amount)||0;
+ });
+ const activeCount=filtered.filter(t=>t.status==="ACTIVE").length;
+ const cancelledCount=filtered.filter(t=>t.status==="CANCELLED").length;
+ document.getElementById("txResultSummary").textContent=
+  "Showing "+filtered.length+" of "+transactions.length+
+  " transactions · "+activeCount+" active · "+cancelledCount+
+  " cancelled · Totals exclude cancelled records";
+ document.getElementById("txTotals").innerHTML=
+  Object.keys(totalsByCurrency).sort().map(c=>
+   '<div class="balance"><b>'+esc(c)+'</b><div class="muted">Money In: '+
+   money(totalsByCurrency[c].in)+' · Money Out: '+
+   money(totalsByCurrency[c].out)+'</div></div>'
+  ).join("")||'<p class="muted">No active totals for this filter</p>';
+ const historyGroups=groupTransactionsByDate(filtered);
+ document.getElementById("history").innerHTML=historyGroups.map(group=>
+  transactionDayHeader(group.label)+group.items.map(t=>{
+   const a=account(t.account_id);
+   const cat=allCategories.find(c=>c.category_id===t.category_id);
+   const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+   const isIncome=t.direction==="IN";
+   const amountClass=isTransfer?"transfer":(isIncome?"in":"out");
+   const prefix=isTransfer?"":(isIncome?"+":"−");
+   const actions=
+    '<button class="light" onclick="viewTransactionDetails(&quot;'+esc(t.transaction_id)+'&quot;)">View Details &amp; Audit History</button>'+
+    (t.source_app==="MANUAL_TRANSFER"&&t.transaction_type==="TRANSFER_OUT"&&t.status==="ACTIVE"?
+     '<button class="red" onclick="cancelTransfer(&#39;'+esc(t.reference_id)+'&#39;)">Cancel Transfer</button>':"")+
+    (t.source_app==="MANUAL_ENTRY"&&t.status==="ACTIVE"?
+     '<button class="light" onclick="editManualTransaction(&quot;'+esc(t.transaction_id)+'&quot;)">Edit Transaction</button>':"")+
+    (t.source_app==="MANUAL_ENTRY"&&t.status==="ACTIVE"?
+     '<button class="red" onclick="cancelManualTransaction(&quot;'+esc(t.transaction_id)+'&quot;)">Cancel Transaction</button>':"");
+   return '<div class="balance transaction-history-row"><b>'+esc(t.description||t.transaction_type)+'</b>'+
+    '<div class="muted">'+esc(String(t.occurred_at||"").slice(11,16))+' · '+esc(t.transaction_type||"")+
+    ' · '+esc(a?a.account_name:"Unknown account")+(cat?' · '+esc(cat.category_name):"")+'</div>'+
+    '<div class="amount '+amountClass+'">'+prefix+money(t.amount)+' '+esc(t.currency||"")+'</div>'+
+    '<div class="muted">Status: '+esc(t.status)+'</div>'+actions+'</div>';
+  }).join("")
+ ).join("")||'<p class="muted">No transactions match these filters</p>';
+}
+let selectedLedgerAccountID="ALL";
+function toggleLedgerAccountDropdown(){
+ const menu=document.getElementById("ledgerAccountDropdownMenu");
+ const button=document.getElementById("ledgerAccountDropdownButton");
+ if(!menu||!button)return;
+ const opening=menu.style.display==="none"||!menu.style.display;
+ menu.style.display=opening?"block":"none";
+ button.setAttribute("aria-expanded",opening?"true":"false");
+}
+function selectLedgerAccount(accountID){
+ selectedLedgerAccountID=String(accountID||"ALL");
+ const menu=document.getElementById("ledgerAccountDropdownMenu");
+ const button=document.getElementById("ledgerAccountDropdownButton");
+ if(menu)menu.style.display="none";
+ if(button){
+  button.setAttribute("aria-expanded","false");
+  const selected=accounts.find(a=>String(a.account_id)===selectedLedgerAccountID);
+  button.textContent=selected?selected.account_name+"⌄":"All Accounts⌄";
+ }
+ const accountFilter=document.getElementById("txAccount");
+ if(accountFilter)accountFilter.value=selectedLedgerAccountID==="ALL"?"":selectedLedgerAccountID;
+ closeAccountDetail();
+ render();
+ try{renderHistory();}catch(e){}
+ showDashboardTab("ledger");
+}
+function openTransactionSearch(){
+ const overlay=document.getElementById("transactionSearchOverlay");
+ if(!overlay)return;
+ overlay.style.display="flex";
+ renderHistory();
+}
+function closeTransactionSearch(){
+ const overlay=document.getElementById("transactionSearchOverlay");
+ if(overlay)overlay.style.display="none";
+}
+function openTransactionHistory(){
+ openTransactionSearch();
+ const search=document.getElementById("txSearch");
+ if(search)setTimeout(()=>search.focus(),100);
+}
+// BUILD 11.1 — in-dashboard read-only transaction detail with explicit Edit action.
+let activeTransactionDetailID = "";
+function closeTransactionDetail(){
+ const overlay=document.getElementById("transactionDetailOverlay");
+ if(overlay) overlay.remove();
+ activeTransactionDetailID="";
+}
+function viewTransactionDetails(transactionID,auditHistory){
+ const txID=String(transactionID||"").trim();
+ if(!txID){
+  alert("Cannot open transaction details: missing Transaction ID.");
+  return;
+ }
+ const t=transactions.find(x=>String(x.transaction_id||"")===txID);
+ if(!t){
+  alert("Transaction details are not available in the current dashboard data. Please refresh and try again.");
+  return;
+ }
+ closeTransactionDetail();
+ activeTransactionDetailID=txID;
+ const acc=account(t.account_id);
+ const cat=allCategories.find(c=>c.category_id===t.category_id);
+ const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+ const isIncome=t.direction==="IN";
+ const canEdit=!isTransfer && String(t.status||"").toUpperCase()==="ACTIVE";
+ const amount=Number(t.amount||0);
+ const balanceImpact=Number(t.balance_impact||0);
+ const pnlImpact=isTransfer?0:Number(t.profit_loss_impact||0);
+ const escText=value=>esc(value===null||value===undefined||value===""?"-":String(value));
+ const row=(label,value)=>'<div class="tx-detail-field"><small>'+label+'</small><b>'+escText(value)+'</b></div>';
+ const overlay=document.createElement("div");
+ overlay.id="transactionDetailOverlay";
+ overlay.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(15,29,51,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box";
+ overlay.innerHTML=
+  '<div role="dialog" aria-modal="true" aria-labelledby="transactionDetailTitle" style="width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.22)">'+
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><small style="color:#7b8aa3;font-weight:800;letter-spacing:.7px">TRANSACTION DETAIL</small><h2 id="transactionDetailTitle" style="margin:4px 0 0;color:#172642;font-size:21px">Details</h2></div><button type="button" data-detail-close style="width:38px;height:38px;border:0;border-radius:12px;background:#f1f5fa;color:#34445d;font-size:18px">✕</button></div>'+
+   '<div style="padding:15px;border-radius:16px;background:#f4f8fe;margin-bottom:14px"><small style="color:#71819a">'+(isTransfer?"TRANSFER":(isIncome?"INCOME":"EXPENSE"))+' · '+escText(t.currency)+'</small><div style="font-size:25px;font-weight:850;color:'+(isTransfer?"#2676d8":(isIncome?"#20a466":"#e94d68"))+';margin-top:5px">'+(isTransfer?"":(isIncome?"+":"−"))+money(amount)+' '+escText(t.currency)+'</div><b style="display:block;color:#172642;margin-top:5px">'+escText(t.description||t.transaction_type)+'</b></div>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+    row("Date & Time",t.occurred_at)+row("Status",t.status)+
+    row("Account",acc?acc.account_name:"Unknown account")+row("Category",cat?cat.category_name:"-")+
+    row("Transaction Type",t.transaction_type)+row("Reference ID",t.reference_id)+
+    row("Transaction ID",t.transaction_id)+row("Balance Impact",money(balanceImpact)+" "+(t.currency||""))+
+    row("P&L Impact (LAK)",money(pnlImpact)+" LAK")+row("FX Rate to LAK",t.exchange_rate_to_lak)+
+    row("Created",t.created_at)+row("Last Updated",t.updated_at)+
+   '</div>'+
+   '<section style="margin-top:18px;padding-top:14px;border-top:1px solid #e5edf7">'+
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="color:#172642">Audit History</b><small style="color:#7b8aa3">'+(Array.isArray(auditHistory)?auditHistory.length+" record(s)":"Not loaded")+'</small></div>'+
+    (Array.isArray(auditHistory)?
+      (auditHistory.length?auditHistory.map((entry,index)=>{
+        const pretty=value=>{
+          if(!value)return "Not recorded";
+          try{return JSON.stringify(JSON.parse(value),null,2);}catch(e){return String(value);}
+        };
+        return '<div style="margin-top:10px;padding:12px;border-radius:12px;background:#f6f9fd">'+
+          '<b style="color:#176fe0">'+(index+1)+". "+escText(entry.action)+'</b>'+
+          '<small style="display:block;color:#71819a;margin:4px 0 8px">'+escText(entry.changed_at)+'</small>'+
+          '<small style="color:#71819a">Before</small><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#34445d;margin:3px 0 8px">'+escText(pretty(entry.old_data))+'</pre>'+
+          '<small style="color:#71819a">After</small><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#34445d;margin:3px 0 0">'+escText(pretty(entry.new_data))+'</pre></div>';
+      }).join(""):'<p style="font-size:12px;color:#7b8aa3;margin:10px 0 0">No audit records found for this transaction.</p>'):
+      '<button type="button" data-detail-audit style="margin-top:10px;width:100%;border:1px solid #d6e7ff;border-radius:12px;padding:11px;background:#eef5ff;color:#176fe0;font-weight:800">Load Audit History</button>')+
+   '</section>'+
+   '<div style="display:flex;gap:10px;margin-top:18px">'+
+    (canEdit?'<button type="button" data-detail-edit style="flex:1;border:0;border-radius:13px;padding:13px;background:#176fe0;color:#fff;font-weight:800">✎ Edit</button>':'')+
+    (String(t.status||"").toUpperCase()==="ACTIVE"?'<button type="button" data-detail-delete style="flex:1;border:0;border-radius:13px;padding:13px;background:#b42318;color:#fff;font-weight:800">Delete</button>':'')+
+    '<button type="button" data-detail-close style="flex:1;border:1px solid #dce5f0;border-radius:13px;padding:13px;background:#fff;color:#34445d;font-weight:800">'+(canEdit?"Close":"Close")+'</button>'+
+   '</div>'+
+   (isTransfer?'<p style="font-size:11px;color:#7b8aa3;margin:12px 2px 0">Transfer editing must update both linked accounts together. Delete removes both transfer sides.</p>':(!canEdit?'<p style="font-size:11px;color:#7b8aa3;margin:12px 2px 0">Only active transactions can be edited.</p>':''))+
+  '</div>';
+ document.body.appendChild(overlay);
+ overlay.querySelectorAll("[data-detail-close]").forEach(button=>button.addEventListener("click",closeTransactionDetail));
+ const auditButton=overlay.querySelector("[data-detail-audit]");
+ if(auditButton) auditButton.addEventListener("click",()=>{
+  const id=activeTransactionDetailID;
+  if(id)sendAction({type:"GET_TRANSACTION_AUDIT_INLINE",transaction_id:id});
+ });
+ const editButton=overlay.querySelector("[data-detail-edit]");
+ if(editButton) editButton.addEventListener("click",()=>{
+  const id=activeTransactionDetailID;
+  closeTransactionDetail();
+  showDashboardTab("more");
+  setTimeout(()=>editManualTransaction(id),100);
+ });
+ const deleteButton=overlay.querySelector("[data-detail-delete]");
+ if(deleteButton) deleteButton.addEventListener("click",()=>{
+  const id=activeTransactionDetailID;
+  if(!id)return;
+  closeTransactionDetail();
+  sendAction({type:"HARD_DELETE_TRANSACTION",transaction_id:id});
+ });
+}
+
+function resetTransactionFilters(){
+ ["txSearch","txDateFrom","txDateTo","txAmountMin","txAmountMax","txAccount","txType","txCategory"].forEach(id=>{
+  document.getElementById(id).value="";
+ });
+ document.getElementById("txStatus").value="ACTIVE";
+ renderHistory();
+}
+
+// ======================================================
+// MANUAL INCOME / EXPENSE + BUDGET DASHBOARD UI
+// ======================================================
+
+const currentDate = new Date();
+
+document.getElementById("budgetYear").value =
+  currentDate.getFullYear();
+
+document.getElementById("budgetMonth").value =
+  dashboardInitialPeriod.month;
+document.getElementById("budgetYear").value = dashboardInitialPeriod.year;
+
+function openMonthPicker(){
+ const overlay=document.getElementById("monthPickerOverlay");
+ const from=document.getElementById("insightFrom").value;
+ const now=new Date();
+ const localToday=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+ const parts=(from||localToday).split("-").map(Number);
+ document.getElementById("dashboardYearSelect").value=parts[0];
+ document.getElementById("dashboardMonthSelect").value=String(parts[1]);
+ overlay.style.display="flex";
+}
+function closeMonthPicker(){
+ const overlay=document.getElementById("monthPickerOverlay");
+ if(overlay)overlay.style.display="none";
+}
+function goToCurrentDashboardMonth(){
+ const now=new Date();
+ const year=now.getFullYear();
+ const month=now.getMonth()+1;
+ const mm=String(month).padStart(2,"0");
+ const last=new Date(year,month,0).getDate();
+ const firstDate=year+"-"+mm+"-01";
+ const lastDate=year+"-"+mm+"-"+String(last).padStart(2,"0");
+ document.getElementById("dashboardYearSelect").value=String(year);
+ document.getElementById("dashboardMonthSelect").value=String(month);
+ document.getElementById("insightFrom").value=firstDate;
+ document.getElementById("insightTo").value=lastDate;
+ document.getElementById("budgetYear").value=year;
+ document.getElementById("budgetMonth").value=String(month);
+ const chip=document.getElementById("headerPeriodButton");
+ if(chip)chip.textContent=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}).toUpperCase()+"⌄";
+ closeMonthPicker();
+ render();
+ // Read-only jump to the device's current calendar month.
+ loadFinancialInsights();
+}
+function applyDashboardMonth(){
+ const year=Number(document.getElementById("dashboardYearSelect").value);
+ const month=Number(document.getElementById("dashboardMonthSelect").value);
+ if(!Number.isInteger(year)||year<2000||year>2100||!Number.isInteger(month)||month<1||month>12){alert("Please select a valid month and year.");return;}
+ const mm=String(month).padStart(2,"0");
+ const last=new Date(year,month,0).getDate();
+ const firstDate=year+"-"+mm+"-01";
+ const lastDate=year+"-"+mm+"-"+String(last).padStart(2,"0");
+ document.getElementById("insightFrom").value=firstDate;
+ document.getElementById("insightTo").value=lastDate;
+ document.getElementById("budgetYear").value=year;
+ document.getElementById("budgetMonth").value=String(month);
+ const chip=document.getElementById("headerPeriodButton");
+ if(chip)chip.textContent=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}).toUpperCase()+"⌄";
+ closeMonthPicker();
+ render();
+ // Read-only month refresh. No budget creation, transaction writes or alert generation.
+ loadFinancialInsights();
+}
+
+function budgetPeriod(){
+  return {
+    year:Number(document.getElementById("budgetYear").value),
+    month:Number(document.getElementById("budgetMonth").value)
+  };
+}
+
+function updateBudgetFields() {
+
+  const type = "CATEGORY";
+
+  document.getElementById(
+    "budgetCategoryField"
+  ).style.display =
+    type === "CATEGORY" ? "block" : "none";
+}
+
+function addBudget() {
+
+  const type =
+    document.getElementById("budgetType").value;
+
+  const data = {
+    budget_type: type,
+
+    category_id:
+      type === "CATEGORY"
+        ? document.getElementById("budgetCategory").value
+        : "",
+
+    year: Number(
+      document.getElementById("newBudgetYear").value
+    ),
+
+    month: Number(
+      document.getElementById("newBudgetMonth").value
+    ),
+
+    amount_lak: Number(
+      document.getElementById("newBudgetAmount").value
+    )
+  };
+
+  if (!Number.isFinite(data.amount_lak) ||
+      data.amount_lak <= 0) {
+    alert("Please enter a valid budget amount.");
+    return;
+  }
+
+  sendAction({
+    type: "ADD_BUDGET",
+    data: data
+  });
+}
+
+function loadBudget(){
+  sendAction({
+    type:"BUDGET_OVERVIEW",
+    data:budgetPeriod()
+  });
+}
+
+function checkBudgetAlerts(){
+  sendAction({
+    type:"BUDGET_CHECK_ALERTS",
+    data:budgetPeriod()
+  });
+}
+
+
+
+function renderBudget(data){
+ const target=document.getElementById("budgetDashboard");
+ if(!target)return;
+ if(!data||!Array.isArray(data.budgets)){
+  target.innerHTML='<p class="muted">No budget data. Select a month and tap View Budget Dashboard.</p>';return;
+ }
+ const budgets=data.budgets.filter(b=>b.budget_type==="CATEGORY");
+ const planned=Number(data.total_budget_lak||0);
+ const actual=Number(data.total_spent_lak||0);
+ const remaining=planned-actual;
+ const utilization=planned>0?actual/planned*100:0;
+ const overCount=Number(data.over_budget_count||0);
+ const warningCount=Number(data.warning_count||0);
+ const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+ const periodLabel=monthNames[Math.max(0,Math.min(11,Number(data.month)-1))]+" "+data.year;
+ const rank={OVER_BUDGET:0,WARNING:1,NORMAL:2};
+ const top=budgets.slice().sort((a,b)=>{
+  const ar=rank[a.budget_status]??3,br=rank[b.budget_status]??3;
+  return ar-br || Number(b.usage_percent||0)-Number(a.usage_percent||0) || Number(b.spent_lak||0)-Number(a.spent_lak||0);
+ }).slice(0,4);
+ let html='<div class="card" style="background:#f5f7fb;padding:14px;margin:12px 0">'+
+ '<b>'+esc(periodLabel)+' · Budget Summary</b>'+ 
+ '<div class="balance"><div class="muted">TOTAL CATEGORY BUDGET</div><div class="amount">'+money(planned)+' LAK</div></div>'+ 
+ '<div class="balance"><div class="muted">ACTUAL SPENDING — ALL EXPENSES</div><div class="amount" style="color:#ad3426">'+money(actual)+' LAK</div></div>'+ 
+ '<div class="balance"><div class="muted">'+(remaining>=0?'REMAINING VS CATEGORY BUDGET':'SPENDING ABOVE CATEGORY BUDGET')+'</div><div class="amount" style="color:'+(remaining>=0?'#287d5b':'#ad3426')+'">'+money(Math.abs(remaining))+' LAK</div></div>'+ 
+ '<div class="balance"><div class="muted">OVERALL UTILIZATION</div><div class="amount">'+money(utilization)+'%</div></div>'+ 
+ '<div class="muted">'+overCount+' Over Budget · '+warningCount+' Warning</div></div>';
+ if(!budgets.length){html+='<p class="muted">No active category budgets for this month. Add your first category budget below.</p>';}
+ else{
+  html+='<b>Top 4 Category Budgets</b>';
+  top.forEach(b=>{
+   const usage=Number(b.usage_percent)||0, pct=Math.max(0,Math.min(100,usage));
+   const over=b.budget_status==="OVER_BUDGET", warning=b.budget_status==="WARNING";
+   const color=over?'#ad3426':warning?'#d28b22':'#287d5b';
+   const left=Number(b.remaining_lak||0);
+   html+='<div class="balance"><b>'+esc(b.category_name||"Uncategorized")+'</b>'+ 
+    '<div class="muted">Actual '+money(b.spent_lak)+' / Budget '+money(b.budget_lak)+' LAK</div>'+ 
+    '<div style="height:10px;background:#e7ecf5;border-radius:10px;margin:10px 0;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+color+';border-radius:10px"></div></div>'+ 
+    '<div class="muted">Used: '+money(usage)+'% · '+(left>=0?'Remaining: '+money(left)+' LAK':'Over by: '+money(Math.abs(left))+' LAK')+'</div>'+ 
+    (over?'<div style="color:#ad3426;font-weight:700">OVER BUDGET</div>':warning?'<div style="color:#d28b22;font-weight:700">WARNING · 80%+</div>':'')+'</div>';
+  });
+ }
+ const needs=(data.needs_budget||[]);
+ if(needs.length){html+='<b>Needs Budget</b>';needs.forEach(x=>{html+='<div class="balance"><b>'+esc(x.category_name)+'</b><div class="muted">Spending '+money(x.spent_lak)+' LAK · No category budget</div></div>';});}
+ if(Number(data.uncategorized_spent_lak||0)>0){html+='<b>Needs Categorization</b><div class="balance"><div class="muted">Uncategorized expenses</div><b>'+money(data.uncategorized_spent_lak)+' LAK</b></div>';}
+ target.innerHTML=html;
+}
+
+let lastPreview=null;
+
+function updateCurrencies(){
+ const f=account(document.getElementById("fromAccount").value);
+ const t=account(document.getElementById("toAccount").value);
+ if(!f||!t)return;
+ document.getElementById("fromCurrency").value=f.currency;
+ document.getElementById("toCurrency").value=t.currency;
+ invalidatePreview();
+}
+
+function invalidatePreview(){
+  lastPreview = null;
+
+  const confirmBtn = document.getElementById("confirmBtn");
+
+  if(confirmBtn){
+    confirmBtn.disabled = true;
+  }
+
+  document.getElementById("conversionNote").innerText =
+    "Tap Preview Exchange Rate to calculate.";
+}
+
+function transferData(){
+ return {
+  from_account:document.getElementById("fromAccount").value,
+  to_account:document.getElementById("toAccount").value,
+  from_amount:document.getElementById("fromAmount").value,
+  date:document.getElementById("date").value,
+  time:document.getElementById("time").value,
+  note:document.getElementById("note").value
+ };
+}
+
+function previewTransfer(){
+ const data=transferData();
+ if(!(Number(data.from_amount)>0)){
+  alert("Please enter a valid amount");return;
+ }
+ if(data.from_account===data.to_account){
+  alert("Please select two different accounts");return;
+ }
+ if(!data.date||!data.time){
+  alert("Please select date and time");return;
+ }
+ sendAction({type:"RATE_PREVIEW",data});
+}
+
+function submitTransfer(){
+ if(!lastPreview){
+  alert("Please preview the exchange rate first.");
+  return;
+ }
+
+ const data=transferData();
+
+ if(JSON.stringify(data)!==JSON.stringify(lastPreview)){
+  invalidatePreview();
+  alert("Transfer details changed. Please preview the rate again.");
+  return;
+ }
+
+ // Send directly to Scriptable.
+ // Native confirmation will be handled by Scriptable Alert.
+ sendAction({
+  type:"TRANSFER",
+  data:data
+ });
+}
+
+function clearTransfer(){
+ ["fromAmount","note"].forEach(id=>
+  document.getElementById(id).value=""
+ );
+ invalidatePreview();
+}
+
+function cancelTransfer(id){
+ sendAction({
+  type:"CANCEL_TRANSFER",
+  transfer_id:id
+ });
+}
+function cancelManualTransaction(id){
+ sendAction({type:"CANCEL_MANUAL_TRANSACTION",transaction_id:id});
+}
+function addAccount(){
+  const data = {
+    account_name: document.getElementById("newAccountName").value.trim(),
+    bank_name: document.getElementById("newBankName").value.trim(),
+    account_role: document.getElementById("newAccountRole").value,
+    currency: document.getElementById("newCurrency").value,
+    opening_balance: document.getElementById("newOpeningBalance").value
+  };
+
+  sendAction({
+    type:"ADD_ACCOUNT",
+    data:data
+  });
+}
+
+
+let editingManualTransactionId = null;
+
+function updateManualCategories(){
+ const flow=document.getElementById("manualFlow").value;
+ const list=flow==="INCOME"?manualIncomeCategories:manualExpenseCategories;
+ const uncategorized = flow === "EXPENSE" ? '<option value="">Uncategorized</option>' : '';
+ document.getElementById("manualCategory").innerHTML=uncategorized +
+  list.map(c=>'<option value="'+esc(c.category_id)+'">'+esc(c.category_name)+'</option>').join("");
+}
+function openManualEntry(flow){
+ const overlay=document.getElementById("manualEntryOverlay");
+ if(!overlay)return;
+ if(!editingManualTransactionId){
+  document.getElementById("manualFlow").value=flow==="EXPENSE"?"EXPENSE":"INCOME";
+  updateManualCategories();
+  document.getElementById("manualAmount").value="";
+  document.getElementById("manualDescription").value="";
+  document.getElementById("manualDate").value=new Date().toISOString().slice(0,10);
+  document.getElementById("manualTime").value=new Date().toTimeString().slice(0,5);
+  document.getElementById("manualSaveButton").textContent="Save Income / Expense";
+  document.getElementById("manualCancelEdit").style.display="none";
+ }
+ document.getElementById("manualEntryTitle").textContent=
+  document.getElementById("manualFlow").value==="INCOME"?"Manual Income":"Manual Expense";
+ overlay.style.display="flex";
+}
+function closeManualEntry(){
+ const overlay=document.getElementById("manualEntryOverlay");
+ if(overlay)overlay.style.display="none";
+}
+function editManualTransaction(id){
+ const t=transactions.find(x=>x.transaction_id===id);
+ if(!t||t.status!=="ACTIVE"||String(t.transaction_type||"").startsWith("TRANSFER_")){
+  alert("Only active non-transfer transactions can be edited here.");return;
+ }
+ editingManualTransactionId=id;
+ document.getElementById("manualFlow").value=
+  t.transaction_type==="MANUAL_INCOME"?"INCOME":"EXPENSE";
+ updateManualCategories();
+ document.getElementById("manualAccount").value=t.account_id;
+ document.getElementById("manualCategory").value=t.category_id;
+ document.getElementById("manualAmount").value=t.amount;
+ document.getElementById("manualDescription").value=t.description||"";
+ document.getElementById("manualDate").value=(t.occurred_at||"").slice(0,10);
+ document.getElementById("manualTime").value=(t.occurred_at||"").slice(11,16);
+ document.getElementById("manualSaveButton").textContent="Update Transaction";
+ document.getElementById("manualCancelEdit").style.display="block";
+ openManualEntry();
+}
+function cancelManualEdit(){
+ editingManualTransactionId=null;
+ document.getElementById("manualAmount").value="";
+ document.getElementById("manualDescription").value="";
+ document.getElementById("manualSaveButton").textContent="Save Income / Expense";
+ document.getElementById("manualCancelEdit").style.display="none";
+ closeManualEntry();
+}
+function submitManualTransaction(){
+ const data={
+  transaction_id:editingManualTransactionId,
+  flow_type:document.getElementById("manualFlow").value,
+  account_id:document.getElementById("manualAccount").value,
+  category_id:document.getElementById("manualCategory").value,
+  amount:document.getElementById("manualAmount").value,
+  description:document.getElementById("manualDescription").value.trim(),
+  date:document.getElementById("manualDate").value,
+  time:document.getElementById("manualTime").value
+ };
+ if(!(Number(data.amount)>0)){alert("Please enter a valid amount.");return;}
+ if(!data.account_id){alert("Please select an account.");return;}
+ if(data.flow_type==="INCOME"&&!data.category_id){alert("Please select an income category.");return;}
+ if(!data.description){alert("Please enter a description.");return;}
+ if(!data.date||!data.time){alert("Please select date and time.");return;}
+ sendAction({type:editingManualTransactionId?"UPDATE_MANUAL_TRANSACTION":"ADD_MANUAL_TRANSACTION",data});
+}
+
+function sendAction(action){
+ const message="Local SQLite DEV connection is not active in this GitHub Pages preview. No data was saved or changed.";
+ let toast=document.getElementById("geminPreviewNotice");
+ if(!toast){toast=document.createElement("div");toast.id="geminPreviewNotice";toast.style.cssText="position:fixed;z-index:20000;left:14px;right:14px;bottom:calc(90px + env(safe-area-inset-bottom));padding:14px 16px;border-radius:14px;background:#7b2638;color:#fff;font-size:13px;line-height:1.45;box-shadow:0 8px 28px #0005";document.body.appendChild(toast);}
+ toast.textContent=message;toast.style.display="block";
+ clearTimeout(window.geminPreviewNoticeTimer);window.geminPreviewNoticeTimer=setTimeout(()=>toast.style.display="none",4500);
+ console.warn("GEMIN preview action blocked; local connector required",action&&action.type);
+}
+
+// Render SQLite-backed dashboard sections before optional form initialization.
+// A missing/failed form control must never prevent account balances from appearing.
+try { bindAccountManagementControls(); }
+catch(e){
+ const target=document.getElementById("accountManageError");
+ if(target) target.textContent="Account controls could not initialize: "+String(e && e.message ? e.message : e);
+}
+try { render(); }
+catch (e) {
+  const cards=document.getElementById("accountCards");
+  const totalsBox=document.getElementById("totals");
+  const message='<p class="muted">Dashboard render error: '+esc(e && e.message ? e.message : e)+'</p>';
+  if(cards) cards.innerHTML=message;
+  if(totalsBox) totalsBox.innerHTML=message;
+}
+
+[
+  ["fromAccount","change",updateCurrencies],
+  ["toAccount","change",updateCurrencies],
+  ["fromAmount","input",invalidatePreview],
+  ["date","change",invalidatePreview],
+  ["time","change",invalidatePreview],
+  ["note","input",invalidatePreview]
+].forEach(([id,event,handler])=>{
+  const el=document.getElementById(id);
+  if(el) el.addEventListener(event,handler);
+});
+
+try { updateCurrencies(); } catch(e) { console.error("Currency form init:",e); }
+try { updateManualCategories(); } catch(e) { console.error("Manual category init:",e); }
+switchStatsTab(readDashboardPreference("default_stats_view","spending"));
+if(incomingInsightsResult){
+  document.getElementById("insightFrom").value=incomingInsightsResult.from_date;
+  document.getElementById("insightTo").value=incomingInsightsResult.to_date;
+  renderFinancialInsights(incomingInsightsResult);
+}else{
+  renderFinancialInsights(null);
+  // Load current-month KPIs and charts automatically on first dashboard open.
+  // This calls the existing read-only SQLite insights operation; no data is written.
+  if (!incomingBudgetResult) {
+    setTimeout(() => loadFinancialInsights(), 250);
+  }
+}
+document.getElementById("newBudgetYear").value =
+  dashboardInitialPeriod.year;
+
+document.getElementById("newBudgetMonth").value =
+  dashboardInitialPeriod.month;
+
+updateBudgetFields();
+
+// RESTORE BUDGET DASHBOARD AFTER REOPEN
+
+if (
+  incomingBudgetResult &&
+  Array.isArray(incomingBudgetResult.budgets)
+) {
+
+  document.getElementById("budgetYear").value =
+    incomingBudgetResult.year;
+
+  document.getElementById("budgetMonth").value =
+    incomingBudgetResult.month;
+
+  renderBudget(incomingBudgetResult);
+} else {
+  // Budget overview is loaded on demand from the Budget quick action or tab.
+  // This avoids competing WebView bridge requests during initial Dashboard load.
+}
+
+if(incomingPreview && incomingPreview.preview_input){
+ const p=incomingPreview;
+ const input=p.preview_input;
+
+ document.getElementById("fromAccount").value=input.from_account;
+ document.getElementById("toAccount").value=input.to_account;
+ document.getElementById("fromAmount").value=input.from_amount;
+ document.getElementById("date").value=input.date;
+ document.getElementById("time").value=input.time;
+ document.getElementById("note").value=input.note || "";
+
+ updateCurrencies();
+
+ const d=transferData();
+
+ if(d.from_account===p.from_account_id &&
+    d.to_account===p.to_account_id){
+  lastPreview=d;
+  document.getElementById("confirmBtn").disabled=false;
+  document.getElementById("conversionNote").innerText=
+   "Estimated receive: "+money(p.to_amount)+" "+p.to_currency+
+   "\\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")"+
+   "\\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
+ }
+}
+
+// Stage 7.7: move each existing feature group into a dedicated tab panel.
+// Moving existing DOM nodes preserves handlers, form state, and database bindings.
+function dashboardTopNode(selector){
+ const el=document.querySelector(selector); if(!el)return null;
+ let node=el; while(node.parentElement && node.parentElement!==document.body) node=node.parentElement;
+ return node.parentElement===document.body?node:null;
+}
+function initializeDashboardTabs(){
+ if(document.getElementById('ledgerTab'))return true;
+ const body=document.body;
+ const root=document.createElement('div'); root.id='dashboardTabsRoot';
+ const definitions=[
+  ['ledger','Ledger','Your transactions, monthly balance and add transaction'],
+  ['accounts','Accounts','Manage bank accounts and wallets'],
+  ['statistics','Statistics','Cash flow, spending and budget dashboards'],
+  ['more','More','Transfers, notifications, settings and data management']
+ ];
+ const panels={};
+ definitions.forEach(([id,title,subtitle])=>{
+  const panel=document.createElement('main');panel.id=id+'Tab';panel.className='dashboard-tab-panel'+(id==='ledger'?' active':'');
+  if(id!=='ledger'){
+   const heading=document.createElement('div');heading.className='dashboard-tab-title';heading.textContent=title;
+   const sub=document.createElement('div');sub.className='dashboard-tab-subtitle';sub.textContent=subtitle;
+   panel.appendChild(heading);panel.appendChild(sub);
+  }
+  root.appendChild(panel);panels[id]=panel;
+ });
+ const nav=document.querySelector('.bottom-nav');
+ body.insertBefore(root,nav||null);
+ const assign=(selector,tab)=>{const node=dashboardTopNode(selector);if(node&&node!==root&&node!==nav&&node.parentElement===body){panels[tab].appendChild(node);return node;}return null;};
+ // Ledger: overview, recent transactions, search and full transaction history.
+ assign('#homeSection','ledger');
+ assign('.ledger-selector','ledger');
+ assign('.quick-actions','ledger');
+ assign('.balance-hero','ledger');
+ assign('#recentTransactions','ledger');
+ assign('#txSearch','ledger');
+ assign('#history','ledger');
+ // Accounts: account cards, detail panel, and account creation form.
+ assign('#accountCards','accounts');
+ assign('#accountDetailPanel','accounts');
+ assign('#newAccountName','accounts');
+ // Statistics: all analytics plus the complete Budget Dashboard and editor.
+ assign('#statisticsSection','statistics');
+ assign('#budgetPreview','statistics');
+ assign('#accountBalancesCard','statistics');
+ assign('#reportsCard','statistics');
+ assign('#budgetCard','statistics');
+ // Everything else (manual entry, transfer, database tools, etc.) belongs in More.
+ Array.from(body.children).forEach(node=>{
+  if(node===root||node===nav||node.tagName==='SCRIPT'||node.id==='monthPickerOverlay'||node.id==='dashboardSettingsOverlay'||node.id==='manualEntryOverlay')return;
+  if(node.parentElement===body)panels.more.appendChild(node);
+ });
+ if(nav){
+  nav.innerHTML=''+
+   '<button class="active" type="button" onclick="showDashboardTab(\\'ledger\\',this)"><span>▤</span>Ledger</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'accounts\\',this)"><span>▣</span>Accounts</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'statistics\\',this)"><span>◷</span>Statistics</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'more\\',this)"><span>▦</span>More</button>';
+ }
+ // Always start a fresh Dashboard session at the top of the Ledger.
+ // Keep the saved tab preference for future use, but do not restore it on launch.
+ showDashboardTab('ledger',null,true);
+ return ['ledger','accounts','statistics','more'].every(id=>!!document.getElementById(id+'Tab'));
+}
+function forceDashboardTop(){
+ try{
+  // WebKit may restore its previous content offset after the DOM is re-parented
+  // into dashboard tabs. Reset the window, document, and any scrollable panel.
+  window.scrollTo(0,0);
+  document.documentElement.scrollTop=0;
+  document.documentElement.scrollLeft=0;
+  if(document.body){document.body.scrollTop=0;document.body.scrollLeft=0;}
+  const root=document.getElementById('dashboardTabsRoot');
+  if(root)root.scrollTop=0;
+  document.querySelectorAll('body *').forEach(node=>{
+   if(node.scrollTop>0 && node.scrollHeight>node.clientHeight+2)node.scrollTop=0;
+  });
+ }catch(e){}
+}
+function scheduleDashboardTopReset(){
+ forceDashboardTop();
+ [50,150,300,600,1000,1600].forEach(delay=>setTimeout(forceDashboardTop,delay));
+ requestAnimationFrame(()=>{forceDashboardTop();requestAnimationFrame(forceDashboardTop);});
+}
+function showDashboardTab(tab,button,initial){
+ const allowed=['ledger','accounts','statistics','more'];if(!allowed.includes(tab))tab='ledger';
+ allowed.forEach(id=>{const panel=document.getElementById(id+'Tab');if(panel)panel.classList.toggle('active',id===tab);});
+ document.querySelectorAll('.bottom-nav button').forEach((b,i)=>b.classList.toggle('active',allowed[i]===tab));
+ writeDashboardPreference('last_tab',tab);
+ if(initial){
+  scheduleDashboardTopReset();
+ }else{
+  window.scrollTo({top:0,behavior:'smooth'});
+ }
+}
+try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+window.addEventListener('pageshow',scheduleDashboardTopReset);
+window.addEventListener('load',scheduleDashboardTopReset,{once:true});
+document.addEventListener('DOMContentLoaded',()=>{ if(!document.getElementById('ledgerTab')) initializeDashboardTabs();scheduleDashboardTopReset(); },{once:true});
+
+// BUILD 11.0.0 DEV V26 STAGE 7.7.8 — SAME-SCOPE CLICK DELEGATION.
+// Delegate clicks in the same script scope as dashboard functions because
+// Scriptable's iOS WebView did not consistently resolve inline onclick names.
+document.addEventListener('click', function geminDelegatedClick(event) {
+  let el = event.target;
+  while (el && el !== document && !(el.getAttribute && el.hasAttribute('onclick'))) {
+    el = el.parentElement;
+  }
+  if (!el || el === document) return;
+  const code = el.getAttribute('onclick');
+  if (!code) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  try {
+    const invokeInElementContext = function () { return eval(code); };
+    invokeInElementContext.call(el);
+  } catch (error) {
+    const detail = error && (error.stack || error.message) ? (error.stack || error.message) : String(error);
+    console.error('GEMIN delegated click failed | source=' + code + ' | error=' + detail);
+    const status = document.getElementById('reportStatus');
+    if (status) status.textContent = 'Click error: ' + String(error);
+  }
+}, true);
+if(incomingTransactionAudit && incomingTransactionAudit.transaction_id){
+ setTimeout(()=>viewTransactionDetails(incomingTransactionAudit.transaction_id,incomingTransactionAudit.audit_history||[]),0);
+}
+</script>
+<nav class="bottom-nav" aria-label="Main navigation">
+<button class="active" type="button" onclick="showDashboardTab('ledger',this)"><span>▤</span>Ledger</button>
+<button type="button" onclick="showDashboardTab('accounts',this)"><span>▣</span>Accounts</button>
+<button type="button" onclick="showDashboardTab('statistics',this)"><span>◷</span>Statistics</button>
+<button type="button" onclick="showDashboardTab('more',this)"><span>▦</span>More</button>
+</nav>
+<script>
+// Stage 7.7.2: initialize only after the navigation markup exists.
+// Keep DOMContentLoaded as a fallback; initialization is idempotent.
+try { initializeDashboardTabs(); } catch (tabInitError) {
+  console.error("GEMIN tab initialization failed", tabInitError);
+  const status = document.getElementById("reportStatus");
+  if (status) status.textContent = "Dashboard navigation error: " + String(tabInitError);
+}
+try { applyBalanceVisibility(); } catch(balanceVisibilityError) {
+ console.error("Balance visibility initialization failed",String(balanceVisibilityError));
+}
+// BUILD 11.8.2: final reset after all tab DOM moves and layout calculations.
+scheduleDashboardTopReset();
+
+// BUILD 11.0.0 DEV V26 STAGE 7.7.8 — RESTORE NATIVE INLINE CLICK HANDLERS.
+// Do not wrap inline onclick source with new Function(). That wrapper executes
+// in a separate global function scope and cannot reliably resolve functions
+// declared in this WebView document (e.g. showDashboardTab). Keep native HTML
+// inline handlers intact so WebKit resolves them in the document's own scope.
+
+</script>
+</body></html>
