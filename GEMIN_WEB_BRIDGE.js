@@ -5778,7 +5778,9 @@ async function __webRunAction(action, engineSource) {
   ]);
   if (type === "STATUS" || type === "REFRESH") {
     const snapshot = await verifyDB(engineSource, fm.read(dbPath).toBase64String());
-    return {ok:true,type:"STATUS",data:__webClean(snapshot),status:__webClean(snapshot)};
+    // Send the snapshot once; the previous duplicate data/status payload doubled
+    // the Safari x-success URL without adding any information.
+    return {ok:true,type:"STATUS",status:__webClean(snapshot)};
   }
   if (type === "OPEN_NOTIFICATION_CENTER") {
     const db = fm.read(dbPath).toBase64String();
