@@ -2080,7 +2080,7 @@ scheduleDashboardTopReset();
   card.innerHTML='<b style="display:block;margin-bottom:6px">Local DEV Database</b><p style="margin:0 0 12px;color:#77849c;font-size:12px;line-height:1.5">Read-only connection to the SQLite V27 database stored in Scriptable on this iPhone. No transaction data is uploaded to GitHub.</p><button id="geminConnectLocalBridge" type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:#1675ed;color:#fff;font-weight:700">Connect DEV Database</button><p id="geminLocalBridgeStatus" style="margin:12px 0 5px;font-size:12px;font-weight:700;color:#77849c">Not connected</p><pre id="geminLocalBridgeDetails" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#52627a;font:11px/1.55 -apple-system,BlinkMacSystemFont,sans-serif"></pre>';
   panel.appendChild(card);
   document.getElementById('geminConnectLocalBridge').addEventListener('click',function(){
-   const callback=callbackBase+'?gemin_result=';
+   const callback=callbackBase;
    const target='scriptable:///run?scriptName=GEMIN_LOCAL_BRIDGE_READONLY&operation=STATUS&x-success='+encodeURIComponent(callback);
    const status=document.getElementById('geminLocalBridgeStatus');
    status.textContent='Opening Scriptable to read DEV database…';
