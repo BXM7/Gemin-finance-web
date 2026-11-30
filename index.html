@@ -1806,6 +1806,7 @@ function sendAction(action){
  else if(type==="MIGRATE_V27")message="Migrate DEV SQLite from V26 to V27? Balance Adjustments will be separated and balances verified. A verified DEV backup will be created. Stable will not be modified.";
  else if(type==="MIGRATE_BUDGET_V25")message="Migrate the DEV database budget schema from V24 to V25? A verified backup will be created. Stable will not be modified.";
  else if(type==="CLEAR_NOTIFICATION_HISTORY")message="Clear notification history? The budget event registry will be preserved.";
+ else if(type==="MARK_ALL_NOTIFICATIONS_READ")message="Mark all notifications as read?";
  if(writes.has(type)&&!window.confirm(message))return;
  const callback=new URL(window.location.href);
  callback.searchParams.delete("gemin_result");
