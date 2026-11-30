@@ -2035,4 +2035,69 @@ scheduleDashboardTopReset();
 // inline handlers intact so WebKit resolves them in the document's own scope.
 
 </script>
+
+<script>
+// GEMIN LOCAL BRIDGE — READ-ONLY DASHBOARD HANDSHAKE BUILD 02.
+// Scriptable remains the local SQLite reader. No browser storage or cloud DB is used.
+(function(){
+ const callbackBase='https://bxm7.github.io/Gemin-finance-web/';
+ function showResult(data){
+  const status=document.getElementById('geminLocalBridgeStatus');
+  const details=document.getElementById('geminLocalBridgeDetails');
+  if(!status||!details)return;
+  if(!data||data.ok!==true){
+   status.textContent='Connection failed · '+(data&&data.error?data.error:'Invalid response');
+   status.style.color='#b4233c';details.textContent='No database changes were made.';
+   return;
+  }
+  status.textContent='Connected · SQLite V'+data.version+' · integrity '+data.integrity;
+  status.style.color='#16835d';
+  const rows=[];
+  rows.push('Accounts: '+(data.counts&&data.counts.accounts||0));
+  rows.push('Transactions: '+(data.counts&&data.counts.transactions||0));
+  (data.totals||[]).forEach(x=>rows.push(x.currency+': '+Number(x.total||0).toLocaleString()));
+  (data.accounts||[]).forEach(a=>rows.push(a.account_name+' · '+a.currency+' · '+Number(a.current_balance||0).toLocaleString()));
+  details.textContent=rows.join('\n');
+  try{sessionStorage.setItem('gemin_local_bridge_status',JSON.stringify({ok:true,version:data.version,integrity:data.integrity,counts:data.counts,totals:data.totals,accounts:data.accounts,recent:data.recent}));}catch(e){}
+ }
+ function consumeReturn(){
+  let params;
+  try{params=new URLSearchParams(window.location.search);}catch(e){return;}
+  const raw=params.get('gemin_result');
+  if(!raw)return;
+  try{showResult(JSON.parse(raw));}catch(e){showResult({ok:false,error:'Could not decode Scriptable response'});}
+  params.delete('gemin_result');
+  const query=params.toString();
+  history.replaceState({},'',window.location.pathname+(query?'?'+query:'')+window.location.hash);
+ }
+ function addBridgeCard(){
+  const panel=document.getElementById('moreTab');
+  if(!panel||document.getElementById('geminLocalBridgeCard'))return;
+  const card=document.createElement('section');
+  card.id='geminLocalBridgeCard';
+  card.className='card';
+  card.style.cssText='margin:12px 0;padding:16px;border:1px solid #dce8f8;border-radius:16px;background:#fff';
+  card.innerHTML='<b style="display:block;margin-bottom:6px">Local DEV Database</b><p style="margin:0 0 12px;color:#77849c;font-size:12px;line-height:1.5">Read-only connection to the SQLite V27 database stored in Scriptable on this iPhone. No transaction data is uploaded to GitHub.</p><button id="geminConnectLocalBridge" type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:#1675ed;color:#fff;font-weight:700">Connect DEV Database</button><p id="geminLocalBridgeStatus" style="margin:12px 0 5px;font-size:12px;font-weight:700;color:#77849c">Not connected</p><pre id="geminLocalBridgeDetails" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#52627a;font:11px/1.55 -apple-system,BlinkMacSystemFont,sans-serif"></pre>';
+  panel.appendChild(card);
+  document.getElementById('geminConnectLocalBridge').addEventListener('click',function(){
+   const callback=callbackBase+'?gemin_result=';
+   const target='scriptable:///run?scriptName=GEMIN_LOCAL_BRIDGE_READONLY&operation=STATUS&x-success='+encodeURIComponent(callback);
+   const status=document.getElementById('geminLocalBridgeStatus');
+   status.textContent='Opening Scriptable to read DEV database…';
+   status.style.color='#176bd6';
+   window.location.href=target;
+  });
+  try{
+   const saved=sessionStorage.getItem('gemin_local_bridge_status');
+   if(saved)showResult(JSON.parse(saved));
+  }catch(e){}
+ }
+ document.addEventListener('DOMContentLoaded',function(){
+  addBridgeCard();consumeReturn();
+  setTimeout(addBridgeCard,500);
+  setTimeout(addBridgeCard,1500);
+ });
+ window.addEventListener('pageshow',function(){addBridgeCard();consumeReturn();});
+})();
+</script>
 </body></html>
