@@ -1,62 +1,1000 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1675ed"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GEMIN FINANCE">
-<link rel="manifest" href="./manifest.json"><title>GEMIN FINANCE</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GEMIN FINANCE"><link rel="manifest" href="./manifest.json"><title>GEMIN FINANCE</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box} :root{color-scheme:light;--ink:#14213d;--muted:#77849c;--blue:#1675ed;--line:#e6edf7}
-html,body{margin:0;background:#f5f8ff;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body{padding:0 14px calc(104px + env(safe-area-inset-bottom))}
-button{font:inherit;cursor:pointer}
-.app-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top)) 18px 25px;background:linear-gradient(145deg,#58b5ff,#1675ed 55%,#1458ce);border-radius:0 0 30px 30px;box-shadow:0 12px 28px #1869dc33;color:white}
-.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:42px;height:42px;border-radius:13px;background:white;color:#1875e8;display:grid;place-items:center;font-size:23px;font-weight:800}.brand b{display:block;font-size:18px;letter-spacing:1px}.brand small{display:block;font-size:9px;letter-spacing:1.4px;color:#ffffffdb}
-.header-actions{display:flex;align-items:center;gap:6px}.header-actions button{border:1px solid #ffffff55;background:#ffffff24;color:white;border-radius:12px;min-height:36px;padding:7px 9px;font-size:11px}
-.ledger-selector{display:flex;align-items:center;justify-content:space-between;margin:0 2px 15px}.ledger-selector b{font-size:21px;letter-spacing:-.4px}.ledger-selector small{display:block;color:#8390a8;font-size:10px;margin-top:3px}.ledger-selector button{border:1px solid #d6e7ff;background:#eaf3ff;color:#176bd6;border-radius:12px;padding:8px 11px;font-size:11px;font-weight:700}
-.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}.quick-action{min-height:82px;background:white;border:1px solid var(--line);border-radius:17px;padding:11px 2px 9px;box-shadow:0 5px 15px #1f4b870f;color:#34445f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}.quick-icon{width:39px;height:39px;border-radius:13px;background:#eaf3ff;color:#1675e8;display:grid;place-items:center;font-size:22px}.quick-action small{font-size:10px;font-weight:650}
-.balance-hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#fff,#f4f8ff);border:1px solid #e3ecf9;border-radius:25px;padding:17px 16px 14px;margin-bottom:18px;box-shadow:0 10px 28px #24518f1a}.balance-hero:after{content:"";position:absolute;right:10px;top:110px;width:110px;height:65px;opacity:.55;background:repeating-linear-gradient(90deg,#dbeaff 0 12px,transparent 12px 23px);clip-path:polygon(0 68%,12% 48%,24% 58%,36% 22%,48% 43%,60% 9%,72% 30%,84% 0,100% 24%,100% 100%,0 100%);pointer-events:none}
-.hero-top{display:flex;justify-content:space-between;font-size:12px;color:#273750}.live-dot{color:#2375dc;font-size:9px;font-weight:700}.hero-value{font-size:27px;font-weight:800;letter-spacing:-.8px;margin:9px 0;color:#13213b}.hero-sub{font-size:10px;color:#77849c;line-height:1.45}.currency-strip{display:flex;gap:6px;overflow:auto;margin-top:12px;position:relative;z-index:2}.currency{flex:0 0 auto;background:#eaf3ff;border:1px solid #dbe9fb;color:#22518c;border-radius:10px;padding:7px 10px;font-size:10px}.currency b{display:block;font-size:11px;margin-top:3px}
-.hero-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #e4ebf5;margin-top:14px;padding-top:12px}.hero-split small{display:block;color:#71809a;font-size:10px}.hero-split b{display:block;font-size:14px;margin-top:4px}.income-dot,.expense-dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:white;font-size:12px;margin-bottom:5px}.income-dot{background:#36bd83}.expense-dot{background:#f15d79}
-.section-block{margin:18px 0}.section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}.section-heading h3{font-size:17px;margin:0 0 3px;color:#172642}.section-heading small{font-size:10px;color:#8290a8}.section-action{border:0;background:none;color:#1675e8;font-size:11px;font-weight:700}
-.panel{background:white;border:1px solid #e6edf7;border-radius:17px;padding:14px;box-shadow:0 5px 18px #24518f0f}.empty{text-align:center;color:#8996ab;font-size:12px;line-height:1.6;padding:15px 6px}
-.recent-tools{display:flex;gap:8px}.search-btn{width:36px;height:36px;border:1px solid #dce8f8;border-radius:12px;background:white;color:#2876e6}
-.account-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.account-placeholder{background:white;border:1px solid var(--line);border-radius:15px;padding:13px;min-height:84px}.account-placeholder b{font-size:12px}.account-placeholder small{display:block;color:#8996ab;font-size:10px;margin-top:8px}
-.tab-panel{display:none}.tab-panel.active{display:block}.tab-title{font-size:21px;font-weight:850;margin:12px 3px 14px}.tab-subtitle{font-size:11px;color:#7b8aa3;margin:-8px 3px 15px}
-.bottom-nav{position:fixed;z-index:99;left:12px;right:12px;bottom:calc(9px + env(safe-area-inset-bottom));background:#ffffffed;border:1px solid #dce7f5;border-radius:22px;padding:8px 10px;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 8px 30px #24518f22;backdrop-filter:blur(15px)}.bottom-nav button{border:0;background:transparent;color:#8190a8;font-size:10px;padding:7px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:14px}.bottom-nav button span{font-size:19px}.bottom-nav button.active{background:#eaf3ff;color:#176fe0;font-weight:700}
-.overlay{display:none;position:fixed;inset:0;z-index:200;background:#0f1d3377;align-items:flex-end;padding:12px}.overlay.open{display:flex}.sheet{background:white;width:100%;border-radius:20px;padding:18px}.sheet-head{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px}.sheet button{border:0;border-radius:11px;padding:10px 14px;background:#eaf3ff;color:#176bd6}
-.notice{margin-top:15px;font-size:10px;color:#8996ab;text-align:center}
-@media(max-width:370px){.header-actions button{font-size:9px;padding:6px}.hero-value{font-size:23px}.quick-action small{font-size:9px}}
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+html{overflow-anchor:none;scroll-behavior:auto}body{overflow-anchor:none;margin:0;padding:18px 15px calc(112px + env(safe-area-inset-bottom));background:#0b1020;color:#f7f8ff;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+h2{margin:5px 0 16px;font-size:24px;letter-spacing:-.5px;color:#f7f8ff}
+h3,h4{color:#f2f4ff;margin:20px 0 12px}
+.card{background:linear-gradient(145deg,#192642,#151d33);border:1px solid #354667;border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.hero{background:linear-gradient(135deg,#61e3a5 0%,#31bd91 100%);color:#071b19;border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 8px 24px rgba(49,189,145,.12)}
+.hero .muted{color:#174d40!important}
+.hero strong{font-size:30px;letter-spacing:-.6px}
+.muted{font-size:13px;color:#929bb8}
+button{width:100%;padding:14px;border:1px solid #29314c;border-radius:13px;margin:5px 0;background:#202944;color:#f7f8ff;font-size:15px;font-weight:700}
+.green{background:#37c995;border-color:#37c995;color:#071b19}.red{background:#e85d70;border-color:#e85d70;color:#fff}.light{background:#202944;color:#e7ebff}button:disabled{background:#30364a!important;color:#7e879f!important;opacity:.65}
+input,select{width:100%;padding:14px;margin:6px 0 14px;border:1px solid #303752;border-radius:12px;font-size:16px;background:#171c30;color:#f7f8ff}
+label{font-size:13px;color:#a5aec8}
+.balance{padding:12px 0;border-bottom:1px solid #272d43}
+.amount{font-size:19px;font-weight:750;color:#f5f7ff}
+hr{border-color:#2a3047!important}
+#totals .balance,#accountList .balance{background:linear-gradient(120deg,#202f50,#1a2440);border:1px solid #40557d;border-radius:13px;padding:13px;margin:8px 0}
+#financialInsights .balance{border-color:#354362;background:#1a2137;border-radius:13px;margin:8px 0;padding:13px}
+#financialInsights .balance:nth-child(1){border-left:4px solid #36d6a0;background:linear-gradient(90deg,rgba(54,214,160,.14),#1a2137 58%)}
+#financialInsights .balance:nth-child(2){border-left:4px solid #ff7188;background:linear-gradient(90deg,rgba(255,113,136,.14),#1a2137 58%)}
+#financialInsights .balance:nth-child(3){border-left:4px solid #62a8ff;background:linear-gradient(90deg,rgba(98,168,255,.14),#1a2137 58%)}
+#financialInsights .balance:nth-child(4){border-left:4px solid #b99aff;background:linear-gradient(90deg,rgba(185,154,255,.14),#1a2137 58%)}
+#financialInsights h4{font-size:18px;margin-top:24px}
+
+.recent-row-button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:0;border-bottom:1px solid #303b57;padding:12px 2px;color:#f4f6ff;cursor:pointer}
+.recent-row-button:last-child{border-bottom:0}
+.recent-row-button .recent-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.recent-row-button .recent-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.recent-row-button .recent-main small,.recent-row-button .recent-side small{color:#9aa6c2;font-size:10px}
+.recent-row-button .recent-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
+.recent-row-button .recent-icon.transfer{background:#263a5d;color:#83bfff}
+.recent-row-button .recent-icon.in{background:#183c38;color:#55dda9}
+.recent-row-button .recent-icon.out{background:#432b3d;color:#ff8da2}
+.recent-row-button:active{background:#202b45}
+#history{color:#f4f6ff}
+#history .balance{border-color:#354362;background:#1b2742;border-radius:12px;padding:12px;margin:8px 0}
+#budgetDashboard .card{background:linear-gradient(135deg,#1c2b49,#192039);border-color:#40557d}
+#budgetDashboard .balance{border-color:#40557d}
+input:focus,select:focus{outline:2px solid #5c9dff;border-color:#5c9dff}
+button.green{background:linear-gradient(100deg,#3cdaa5,#35bfe0);border:0;color:#08221f}
+button.light{background:linear-gradient(100deg,#26385f,#354b78);border-color:#50699b}
+a{color:#79e8c0}
+::placeholder{color:#737d9b}
+
+/* BUILD 10.4 mobile-app dashboard */
+body{background:#0b1020;padding:14px 14px 94px;color:#f7f8ff}
+.app-header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 16px}
+.brand{display:flex;align-items:center;gap:9px}.brand-mark{width:36px;height:36px;border-radius:12px;background:#dfff62;color:#11182c;display:grid;place-items:center;font-weight:900;font-size:19px}
+.brand b{display:block;font-size:15px;letter-spacing:1px}.brand small{display:block;color:#8994b1;font-size:9px;letter-spacing:1.3px;margin-top:2px}
+.header-actions{display:flex;align-items:center;gap:8px}.period-chip{background:#1c2540;border:1px solid #34415f;border-radius:20px;padding:7px 10px;font-size:10px;color:#c6cee2}
+.avatar{width:31px;height:31px;border-radius:50%;background:#7b8cff;color:white;display:grid;place-items:center;font-weight:800}
+.balance-hero{background:#eaff72;color:#10172a;border-radius:21px;padding:18px 17px 15px;margin-bottom:18px;box-shadow:0 12px 28px rgba(234,255,114,.08)}
+.hero-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700}
+.live-dot{font-size:9px;color:#58652a;letter-spacing:.5px}
+.hero-value{font-size:29px;font-weight:850;letter-spacing:-1px;margin:9px 0 1px}
+.hero-sub{font-size:10px;color:#65703a}
+.hero-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;border-top:1px solid rgba(25,34,25,.13);margin-top:14px;padding-top:12px}
+.hero-split>div{display:flex;align-items:center;gap:8px}.hero-split small{display:block;font-size:9px;color:#59633b}.hero-split b{display:block;font-size:13px;margin-top:2px}
+.income-dot,.expense-dot{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:white;font-weight:900}
+.income-dot{background:#25bd83}.expense-dot{background:#ee7186}
+.section-block{margin:18px 0}.section-heading{display:flex;justify-content:space-between;align-items:center;margin:0 2px 10px}
+.section-heading h3{font-size:16px;margin:0;color:#f7f8ff}.section-heading small{display:block;font-size:10px;color:#8994b1;margin-top:3px}
+.section-action{font-size:11px;color:#71e2bd;font-weight:700;background:transparent;border:0;padding:5px 0;margin:0;width:auto}
+.account-strip{display:flex;gap:9px;overflow-x:auto;padding:2px 1px 8px;scrollbar-width:none}
+.account-tile{min-width:132px;max-width:150px;flex:0 0 42%;background:#1b2540;border:1px solid #34415f;border-radius:15px;padding:12px}
+.account-tile .bank-icon{width:25px;height:25px;border-radius:8px;background:#2b3b60;display:grid;place-items:center;margin-bottom:10px;color:#82c8ff}
+.account-tile{cursor:pointer;text-align:left;color:#edf2ff;font-family:inherit;width:auto;transition:transform .15s,border-color .15s}
+.account-tile:active{transform:scale(.98);border-color:#dfff62}
+.account-tile:focus{outline:2px solid #dfff62;outline-offset:2px}
+.account-detail-panel{display:none;background:#18233d;border:1px solid #3a4b70;border-radius:18px;padding:16px;margin:14px 0 18px}
+.account-detail-panel.open{display:block}
+.account-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.account-detail-back{border:1px solid #50658e;background:#293b60;color:#eaf0ff;border-radius:12px;padding:9px 13px;font-weight:700}
+.account-detail-balance{font-size:28px;font-weight:850;letter-spacing:-.6px;margin:8px 0 14px}
+.account-detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.account-detail-stat{background:#202d4a;border:1px solid #354666;border-radius:12px;padding:11px}
+.account-detail-stat small{display:block;color:#9eabc8;font-size:11px;margin-bottom:5px}
+.account-detail-stat b{font-size:14px}
+.account-detail-tools{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.account-detail-tools select,.account-detail-tools input{min-width:0;flex:1;background:#101a30;color:#edf2ff;border:1px solid #465779;border-radius:10px;padding:10px}
+.account-tx-row{background:#202d49;border:1px solid #344665;border-radius:12px;padding:12px;margin:9px 0}
+.account-tx-row button{width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:0}
+.account-tx-row .tx-meta{color:#9eabc8;font-size:11px;margin-top:4px}
+.account-tx-row .tx-amount{font-weight:800;font-size:16px;margin-top:7px}
+.account-tx-row .tx-amount.in{color:#55d6a3}
+.account-tx-row .tx-amount.out{color:#ff7b91}
+.account-tx-row .tx-amount.transfer{color:#82c8ff}
+
+.account-tile small{font-size:9px;color:#9ba7c4;display:block}.account-tile b{font-size:14px;display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.currency-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.currency-strip .balance{flex:0 0 auto;background:#151d32;border:1px solid #2a3654;border-radius:10px;padding:7px 10px;margin:0;font-size:10px}
+.currency-strip .amount{font-size:11px}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:17px 0 21px}\n/* BUILD 11.8.2: hide the four redundant Ledger quick-action tiles. */\n#ledgerTab .quick-actions{display:none!important}
+.quick-action{padding:7px 2px;background:transparent;border:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.quick-action small{font-size:9px;color:#c5cce0;font-weight:600;white-space:nowrap}
+.quick-icon{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:800}
+.expense-icon{background:#39263d;color:#ff8a9a}.income-icon{background:#183c3a;color:#51e0a8}.transfer-icon{background:#243653;color:#79baff}.budget-icon{background:#3a3150;color:#c6a5ff}
+.statistics-card{padding:14px;background:linear-gradient(145deg,#1a2542,#141b30)}
+.stats-tabs{display:flex;background:#11182b;border-radius:22px;padding:3px;margin-bottom:15px}
+.stats-tabs button{flex:1;text-align:center;padding:8px 4px;border-radius:18px;font-size:10px;color:#929db8;background:transparent;border:0;margin:0}
+.stats-tabs button.active{background:#2b3859;color:#fff}
+.stats-title{font-size:14px}.stats-legend{display:flex;gap:14px;margin:9px 0;color:#a8b2cb;font-size:9px}
+.stats-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px}.legend-income{background:#4cdda5}.legend-expense{background:#ff6f91}
+.chart-area{min-height:140px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.chart-area svg{width:100%;height:145px;overflow:visible}
+.chart-foot{display:flex;justify-content:space-between;color:#7f8ba9;font-size:9px;margin-top:6px}
+.stats-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:9px 0}
+.mini-kpi{background:#1a2440;border:1px solid #303e61;border-radius:13px;padding:11px 9px}
+.mini-kpi small{font-size:9px;color:#9aa6c4;display:block}.mini-kpi b{font-size:12px;display:block;margin-top:6px;white-space:nowrap}
+.kpi-income{color:#55dfa9}.kpi-expense{color:#ff8298}.kpi-saving{color:#c5a4ff}
+.spending-card{background:#1a2440}
+.donut-wrap{width:154px;height:154px;border-radius:50%;margin:12px auto;display:grid;place-items:center;background:conic-gradient(#34405c 0 100%)}
+.donut-wrap:before{content:"";width:112px;height:112px;border-radius:50%;background:#1a2440;grid-area:1/1}
+.donut-empty{grid-area:1/1;z-index:1;text-align:center;color:#9ba7c4;font-size:10px}
+.donut-center{grid-area:1/1;z-index:1;text-align:center;font-size:18px;font-weight:800}.donut-center small{display:block;font-size:9px;color:#9ba7c4;font-weight:500}
+.spending-legend{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.spending-legend div{font-size:9px;color:#c2cbe0;display:flex;align-items:center;gap:5px}
+.spending-legend i{width:7px;height:7px;border-radius:3px;display:inline-block;flex:0 0 auto}
+.recent-card,.goals-card{background:#1a2440}
+.recent-row{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid #303a56}
+.recent-row:last-child{border-bottom:0}.recent-icon{width:32px;height:32px;border-radius:11px;background:#293653;display:grid;place-items:center}
+.recent-row b{font-size:11px;display:block}.recent-row small{font-size:9px;color:#8f9bb9;display:block;margin-top:3px}
+.recent-amount{font-size:11px;font-weight:800;white-space:nowrap}.recent-amount.in{color:#52dda6}.recent-amount.out{color:#ff8298}
+.period-chip{border:1px solid #3b496c;border-radius:18px;background:#202b47;color:#c8d1e7;padding:9px 12px;font-size:11px;font-weight:700;letter-spacing:.3px;white-space:nowrap}.month-picker-overlay{position:fixed;inset:0;z-index:300;background:rgba(3,7,18,.76);display:flex;align-items:center;justify-content:center;padding:22px}.month-picker-panel{width:100%;max-width:360px;background:#1b2541;border:1px solid #46577d;border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}.month-picker-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:16px}.month-picker-head button{background:#303c5c;color:#eaf0ff;border:0;border-radius:10px;padding:7px 10px}.month-picker-panel label{display:block;color:#aab6d1;font-size:12px;margin:12px 0 6px}.month-picker-panel select,.month-picker-panel input{width:100%;background:#10182d;color:#f4f6ff;border:1px solid #46577d;border-radius:12px;padding:12px;font-size:15px}.current-month-button{width:100%;margin:16px 0 0;padding:11px 12px;border:1px solid #52658e;border-radius:12px;background:#263654;color:#dfff72;font-weight:750;font-size:13px}.month-picker-actions{display:flex;gap:10px;margin-top:12px}.month-picker-actions button{flex:1;padding:12px;border-radius:12px}.month-picker-actions button:first-child{background:#303c5c;color:#eaf0ff;border:1px solid #46577d}.month-picker-actions .green{margin:0}.notification-bell{width:34px;height:34px;padding:0;margin:0;border:1px solid #3b496c;border-radius:12px;background:#202b47;color:#eaff72;font-size:19px}.dashboard-settings-button{width:34px;height:34px;padding:0;margin:0;border:1px solid #3b496c;border-radius:12px;background:#202b47;color:#c9d5f1;font-size:19px}.settings-intro{color:#aab6d1;font-size:12px;line-height:1.5;margin:0 0 12px}.settings-group{background:#111a30;border:1px solid #344666;border-radius:12px;padding:11px 12px;margin:9px 0}.settings-group>b{display:block;color:#f1f4ff;font-size:13px}.settings-group>small{display:block;color:#9eabc8;font-size:11px;line-height:1.45;margin-top:5px}.settings-group label{display:block;color:#aab6d1;font-size:11px;margin:9px 0 5px}.settings-group select{width:100%;background:#202d49;color:#f4f6ff;border:1px solid #465779;border-radius:10px;padding:10px;font-size:13px}.dashboard-settings-panel{max-height:82vh;overflow-y:auto}.section-block,.card{scroll-margin-top:18px} #statisticsSection{scroll-margin-top:24px} #budgetCard{scroll-margin-top:24px} .bottom-nav{position:fixed;z-index:99;left:12px;right:12px;bottom:calc(9px + env(safe-area-inset-bottom));background:rgba(24,32,55,.96);border:1px solid #3b496c;border-radius:22px;padding:8px 10px;display:grid;grid-template-columns:repeat(4,1fr);box-shadow:0 8px 30px rgba(0,0,0,.45);backdrop-filter:blur(15px)}
+.bottom-nav button{background:transparent;border:0;margin:0;padding:5px 2px;color:#9ba7c4;font-size:9px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav button span{font-size:18px}.bottom-nav button.active{color:#eaff72}
+#financialInsights{margin-top:14px}
+
+
+/* V26 STAGE 7.6 — BLUE & WHITE LEDGER REDESIGN */
+:root{color-scheme:light}
+html{background:#f5f8ff}
+body{background:#f5f8ff!important;color:#14213d!important;padding:0 14px calc(112px + env(safe-area-inset-bottom))!important;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+body h2,body h3,body h4{color:#14213d}
+.muted{color:#77849c!important}
+.app-header{position:relative;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;margin:0 -14px 14px;padding:calc(18px + env(safe-area-inset-top)) 18px 25px;background:linear-gradient(145deg,#58b5ff 0%,#1675ed 55%,#1458ce 100%);border-radius:0 0 30px 30px;box-shadow:0 12px 28px rgba(24,105,220,.20);color:#fff;overflow:hidden}
+.app-header:after{content:"";position:absolute;width:280px;height:180px;right:-75px;bottom:-112px;border-radius:50%;background:rgba(255,255,255,.13);pointer-events:none}
+.brand,.header-actions{position:relative;z-index:1}.brand{gap:10px}.brand-mark{width:42px;height:42px;border-radius:13px;background:#fff;color:#1875e8;font-size:23px;box-shadow:0 4px 12px rgba(0,44,120,.12)}.brand b{font-size:18px;color:#fff;letter-spacing:1px}.brand small{color:rgba(255,255,255,.86);font-size:9px;letter-spacing:1.4px}
+.header-actions{gap:7px}.header-actions button{width:auto;margin:0}.period-chip,.notification-bell,.dashboard-settings-button{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;border-radius:13px!important;min-height:36px}.period-chip{padding:8px 10px!important;font-size:10px!important}.notification-bell,.dashboard-settings-button{width:36px!important;font-size:17px!important}.avatar{display:none}
+.ledger-selector{display:flex;align-items:center;justify-content:space-between;margin:0 2px 15px;padding:4px 1px}.ledger-selector b{font-size:21px;letter-spacing:-.4px;color:#14213d}.ledger-selector small{display:block;color:#8390a8;font-size:10px;margin-top:3px}.ledger-selector button{width:auto;margin:0;padding:8px 11px;background:#eaf3ff;color:#176bd6;border:1px solid #d6e7ff;border-radius:12px;font-size:11px}
+.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 16px}.quick-action{background:#fff;border:1px solid #e6edf8;border-radius:17px;padding:11px 2px 9px;box-shadow:0 5px 15px rgba(31,75,135,.06);gap:7px}.quick-action small{font-size:10px;color:#34445f}.quick-icon{width:39px;height:39px;border-radius:13px;background:#eaf3ff!important;color:#1675e8!important;font-size:22px}.expense-icon,.income-icon,.transfer-icon,.budget-icon{background:#eaf3ff!important;color:#1675e8!important}
+.balance-hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#fff 0%,#f4f8ff 100%)!important;color:#14213d!important;border:1px solid #e3ecf9;border-radius:25px;padding:17px 16px 14px;margin:0 0 18px;box-shadow:0 10px 28px rgba(36,81,143,.10)}.balance-hero:after{content:"";position:absolute;right:10px;top:120px;width:120px;height:72px;opacity:.65;background:repeating-linear-gradient(90deg,#dbeaff 0 12px,transparent 12px 23px);clip-path:polygon(0 68%,12% 48%,24% 58%,36% 22%,48% 43%,60% 9%,72% 30%,84% 0,100% 24%,100% 100%,0 100%);pointer-events:none}
+.hero-top{font-size:12px;color:#273750}.live-dot{color:#2375dc;font-size:9px}.hero-title-actions{display:flex;align-items:center;gap:9px}.balance-visibility-toggle{width:30px;height:30px;padding:5px;margin:0;border:1px solid #dce8f8;border-radius:9px;background:#f3f7ff;color:#2876e6;display:inline-flex;align-items:center;justify-content:center}.balance-visibility-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.balance-hero.amounts-hidden .hero-value,.balance-hero.amounts-hidden #totals,.balance-hero.amounts-hidden .hero-split b{filter:blur(7px);user-select:none;pointer-events:none}.hero-value{font-size:27px;color:#13213b;letter-spacing:-.8px;max-width:100%;overflow-wrap:anywhere}.hero-sub{font-size:10px;color:#77849c!important;max-width:78%;line-height:1.45}.hero-split{position:relative;z-index:1;border-top:1px solid #e9eff8;border-color:#e4ebf5!important}.hero-split small{color:#71809a!important;font-size:10px}.hero-split b{font-size:14px;color:#172642}.income-dot{background:#36bd83}.expense-dot{background:#f15d79}
+#totals.currency-strip{position:relative;z-index:2;display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px}.currency-strip .balance{background:#eaf3ff!important;border:1px solid #dbe9fb!important;color:#22518c;flex:0 0 auto;border-radius:10px;padding:7px 10px;margin:0;font-size:10px}.currency-strip .amount{font-size:11px;color:#1c5fb7}
+.section-block{margin:18px 0}.section-heading{margin:0 2px 10px}.section-heading h3{font-size:17px;color:#172642}.section-heading small{color:#8290a8;font-size:10px}.section-action{color:#1675e8;font-size:11px}
+#recentTransactions{background:#fff;border:1px solid #e6edf7;border-radius:17px;padding:5px 12px;box-shadow:0 5px 18px rgba(36,81,143,.06)}.recent-card{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}.recent-row-button{color:#172642!important;border-bottom:1px solid #edf1f7!important;padding:12px 1px!important;background:#fff!important}.recent-row-button:active{background:#f4f8ff!important}.recent-row-button .recent-main b{font-size:12px;color:#172642}.recent-row-button .recent-main small,.recent-row-button .recent-side small{color:#8592a8!important}.recent-icon{background:#eaf3ff!important;color:#1875e8!important;border-radius:12px}.recent-row-button .recent-icon.transfer{background:#eaf3ff!important;color:#1675e8!important}.recent-row-button .recent-icon.in{background:#e6f8ef!important;color:#24a66d!important}.recent-row-button .recent-icon.out{background:#fff0f2!important;color:#e64d69!important}.recent-amount.in{color:#20a466!important}.recent-amount.out{color:#e94d68!important}.recent-amount.transfer{color:#2676d8!important}
+.account-strip{padding-bottom:8px}.account-tile{background:#fff!important;border:1px solid #e2eaf5!important;color:#172642!important;border-radius:15px!important;box-shadow:0 5px 15px rgba(31,75,135,.06)}.account-tile .bank-icon{background:#eaf3ff!important;color:#1675e8!important}.account-tile small{color:#8290a8!important}.account-tile .amount{color:#172642}.account-tile:active,.account-tile:focus{border-color:#4d9af0!important;outline-color:#4d9af0!important}
+.card,.statistics-card,.spending-card,.recent-card,.goals-card{background:#fff!important;border:1px solid #e4ebf5!important;color:#172642!important;box-shadow:0 7px 20px rgba(36,81,143,.06)!important}.statistics-card{background:#fff!important}.stats-tabs{background:#eef4fc!important}.stats-tabs button{color:#71809a!important}.stats-tabs button.active{background:#dcecff!important;color:#176bd6!important}.stats-title{color:#172642}.stats-legend{color:#73819a}.chart-foot{color:#8390a8}.mini-kpi{background:#fff!important;border:1px solid #e4ebf5!important}.mini-kpi small{color:#7c8aa2!important}.kpi-income{color:#22a66b!important}.kpi-expense{color:#e95770!important}.kpi-saving{color:#8060cb!important}
+#financialInsights .balance,#history .balance,#totals .balance,#accountList .balance{background:#f4f8ff!important;border:1px solid #e0eaf8!important;color:#172642!important}.settings-group{background:#f5f8fd!important;border-color:#e0e9f6!important}.settings-group>b{color:#172642!important}.settings-group>small,.settings-group label{color:#71809a!important}.settings-group select{background:#fff!important;color:#172642!important;border-color:#d7e3f2!important}.settings-intro{color:#71809a!important}
+.month-picker-panel{background:#fff!important;border-color:#dce7f5!important;color:#172642!important}.month-picker-head{color:#172642}.month-picker-head button{background:#eaf3ff!important;color:#176bd6!important}.month-picker-panel label{color:#71809a!important}.month-picker-panel select,.month-picker-panel input{background:#f7faff!important;color:#172642!important;border-color:#d6e3f3!important}.current-month-button{background:#eaf3ff!important;color:#176bd6!important;border-color:#d6e7ff!important}.month-picker-actions button:first-child{background:#f1f5fb!important;color:#34445f!important;border-color:#dce6f3!important}.month-picker-actions .green{background:linear-gradient(100deg,#2785ee,#1764d4)!important;color:#fff!important}
+.account-detail-panel{background:#fff!important;border-color:#e0e9f6!important;color:#172642!important}.account-detail-stat{background:#f4f8ff!important;border-color:#e0e9f6!important}.account-detail-stat small{color:#71809a!important}.account-detail-back{background:#eaf3ff!important;color:#176bd6!important;border-color:#d6e7ff!important}.account-tx-row{background:#f7faff!important;border-color:#e0e9f6!important;color:#172642!important}.account-tx-row .tx-meta{color:#71809a!important}
+.bottom-nav{background:rgba(255,255,255,.96)!important;border:1px solid #e2eaf5!important;box-shadow:0 8px 30px rgba(35,75,130,.14)!important;backdrop-filter:blur(16px)}.bottom-nav button{color:#77849c!important;font-size:10px}.bottom-nav button span{font-size:20px}.bottom-nav button.active{color:#176fe0!important;background:#eaf3ff;border-radius:15px}
+button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#1764d4)!important;color:#fff!important;border:0!important}button.light{background:#eaf3ff!important;color:#176bd6!important;border-color:#d6e7ff!important}input,select{background:#f7faff!important;color:#172642!important;border-color:#d6e3f3!important}label{color:#71809a!important}a{color:#176fe0}
+#budgetDashboard .card{background:#fff!important;border-color:#e0e9f6!important}#budgetDashboard .balance{background:#f4f8ff!important;border-color:#e0e9f6!important}
+.ledger-selector{display:flex!important}
+
+
+ 
+
+.transaction-day-heading{display:flex;align-items:center;gap:10px;margin:14px 2px 8px;color:#71809a;font-size:12px;font-weight:800;letter-spacing:.35px;text-transform:uppercase}
+.transaction-day-heading:first-child{margin-top:4px}
+.transaction-day-rule{height:1px;flex:1;background:#e3ebf5}
+.transaction-history-row{margin:0 0 9px!important}
+.transaction-history-row .amount.in,.transaction-history-row .recent-amount.in{color:#20a466!important}
+.transaction-history-row .amount.out{color:#e94d68!important}
+.transaction-history-row .amount.transfer{color:#2876e6!important}
+
+.manual-entry-overlay{position:fixed;inset:0;z-index:10060;background:rgba(15,29,51,.48);display:none;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+.manual-entry-panel{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:14px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.22)}
+.manual-entry-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 3px 12px;color:#172642;font-size:18px}
+.manual-entry-header button{width:36px;height:36px;border:0;border-radius:11px;background:#f1f5fa;color:#34445d;font-size:18px}
+#manualTransactionCard{margin:0!important;box-shadow:none!important;border:0!important;padding:4px!important}
+.ledger-floating-add{position:fixed;right:22px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:10040;width:62px;height:62px;border:0;border-radius:50%;background:linear-gradient(145deg,#4da9ff,#1674ef);color:#fff;font-size:38px;font-weight:400;line-height:1;box-shadow:0 8px 22px rgba(32,119,231,.38);display:flex;align-items:center;justify-content:center}
+#ledgerTab.active .ledger-floating-add{display:flex}
+#manualEntryOverlay .manual-entry-panel label{display:block;margin-top:12px}
+.section-heading .ledger-search-trigger{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid #dce8f8;border-radius:12px;background:#fff;color:#2876e6;padding:0}
+.ledger-search-icon{display:block;position:relative;width:15px;height:15px;border:2px solid #2876e6;border-radius:50%;box-sizing:border-box}
+.ledger-search-icon:after{content:"";position:absolute;width:7px;height:2px;background:#2876e6;right:-5px;bottom:-3px;transform:rotate(45deg);border-radius:2px}
+.ledger-account-dropdown{position:relative;z-index:30}
+.ledger-account-dropdown>button{width:auto;margin:0;padding:8px 12px;background:#eaf3ff;color:#176bd6;border:1px solid #d6e7ff;border-radius:12px;font-size:11px;font-weight:750}
+.ledger-account-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;max-width:min(78vw,300px);max-height:55vh;overflow:auto;background:#fff;border:1px solid #dce7f5;border-radius:15px;box-shadow:0 12px 35px rgba(25,62,112,.18);padding:6px;z-index:10020}
+.ledger-account-menu button{display:block;width:100%;text-align:left;margin:0;padding:12px 11px;border:0;border-radius:9px;background:#fff;color:#263956;font-size:13px}
+.ledger-account-menu button:active{background:#eaf3ff}
+.transaction-search-panel{max-height:85vh;overflow:auto}
+.transaction-search-panel input,.transaction-search-panel select{width:100%;box-sizing:border-box;margin-bottom:8px}
+.transaction-search-panel .month-picker-actions{position:sticky;bottom:-20px;background:#fff;padding-top:10px}
+@media(max-width:380px){.header-actions{gap:5px}.period-chip{font-size:9px!important;padding:7px 8px!important}.hero-value{font-size:23px}.quick-action small{font-size:9px}}
+
+
+/* V26 Stage 7.7 — true separated dashboard tabs */
+.dashboard-tab-panel{display:none;min-height:55vh;padding-bottom:18px}
+.dashboard-tab-panel.active{display:block}
+.dashboard-tab-title{font-size:21px;font-weight:850;letter-spacing:-.4px;color:#172642;margin:12px 3px 14px}
+.dashboard-tab-subtitle{font-size:11px;color:#7b8aa3;margin:-8px 3px 15px}
+.tab-section-spacer{height:4px}
+.bottom-nav{grid-template-columns:repeat(4,1fr)!important}
+.bottom-nav button{min-height:54px;justify-content:center}
+.bottom-nav button.active{background:#eaf3ff!important;color:#176fe0!important}
+#moreTab .card,#accountsTab .card,#statisticsTab .card,#ledgerTab .card{margin-bottom:13px}
+
+
+
+/* BUILD 12.1.1 — FIX WebView localDateInput scope; Recent Transactions: full date groups with daily totals */
+#recentTransactions{padding:0!important;overflow:hidden}
+.recent-day-group{border-bottom:1px solid #e8eef7}
+.recent-day-group:last-child{border-bottom:0}
+.recent-day-summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;cursor:pointer;background:#fff;color:#172642}
+.recent-day-summary::-webkit-details-marker{display:none}
+.recent-day-chevron{width:0;height:0;flex:0 0 auto;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:7px solid #e65b82;transform:rotate(0deg);transition:transform .16s ease}
+.recent-day-group[open]>.recent-day-summary .recent-day-chevron{transform:rotate(90deg)}
+.recent-day-label{font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto}
+.recent-day-totals{margin-left:auto;display:flex;align-items:flex-end;justify-content:flex-end;gap:3px 12px;flex-wrap:wrap;text-align:right;font-size:10px;font-weight:700;line-height:1.35}
+.recent-day-income{color:#28a66b}
+.recent-day-expense{color:#e6536b}
+.recent-day-items{padding:0 12px 5px;background:#fff}
+.recent-day-items .recent-row-button:last-child{border-bottom:0!important}
+@media(max-width:390px){
+ .recent-day-summary{gap:7px;padding:9px 9px}
+ .recent-day-label{font-size:11px}
+ .recent-day-totals{font-size:9px;gap:2px 7px}
+}
 </style></head><body>
-<header class="app-header"><div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div><div class="header-actions"><button id="periodButton">NOV 2026⌄</button><button id="notifyButton" aria-label="Notifications">♧</button><button id="settingsButton" aria-label="Settings">⚙</button></div></header>
-<main>
-<section id="ledgerTab" class="tab-panel active">
-<div class="ledger-selector"><div><b>Default Ledger</b><small>Personal finance overview</small></div><button id="accountFilter">All Accounts⌄</button></div>
+<header class="app-header" id="homeSection">
+  <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
+  <div class="header-actions"><button type="button" class="period-chip" id="headerPeriodButton" onclick="openMonthPicker()" aria-label="Change dashboard month">DEC 2026⌄</button><button type="button" class="notification-bell" onclick="sendAction({type:'OPEN_NOTIFICATION_CENTER'})" aria-label="Open notifications">🔔</button><button type="button" class="dashboard-settings-button" onclick="openDashboardSettings()" aria-label="Dashboard settings">⚙</button><span class="avatar">G</span></div>
+</header>
+<div class="ledger-selector"><div><b>Default Ledger</b><small>Personal finance overview</small></div><div class="ledger-account-dropdown"><button type="button" id="ledgerAccountDropdownButton" aria-expanded="false" onclick="toggleLedgerAccountDropdown()">All Accounts⌄</button><div id="ledgerAccountDropdownMenu" class="ledger-account-menu" style="display:none"><button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount('ALL')">All Accounts</button></div></div></div>
+<div id="monthPickerOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="monthPickerTitle">
+ <div class="month-picker-panel">
+  <div class="month-picker-head"><b id="monthPickerTitle">Select Dashboard Month</b><button type="button" onclick="closeMonthPicker()" aria-label="Close">✕</button></div>
+  <label for="dashboardMonthSelect">Month</label>
+  <select id="dashboardMonthSelect">
+   <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+  </select>
+  <label for="dashboardYearSelect">Year</label>
+  <input id="dashboardYearSelect" type="number" min="2000" max="2100" inputmode="numeric">
+  <button type="button" class="current-month-button" onclick="goToCurrentDashboardMonth()">↩ Go to Current Month</button>
+  <div class="month-picker-actions"><button type="button" onclick="closeMonthPicker()">Cancel</button><button type="button" class="green" onclick="applyDashboardMonth()">Apply Month</button></div>
+ </div>
+</div>
+<div id="dashboardSettingsOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dashboardSettingsTitle">
+ <div class="month-picker-panel dashboard-settings-panel">
+  <div class="month-picker-head"><b id="dashboardSettingsTitle">Dashboard Settings</b><button type="button" onclick="closeDashboardSettings()" aria-label="Close">✕</button></div>
+  <p class="settings-intro">Manage the display preferences shared across your dashboards.</p>
+  <div class="settings-group"><b>Home Dashboard</b><small>Month selection follows the month shown in the header.</small></div>
+  <div class="settings-group"><b>Statistics Dashboard</b><label for="defaultStatsView">Default view</label><select id="defaultStatsView"><option value="spending">Monthly Spending</option><option value="cashflow">Cash Flow</option></select><small>Choose which Statistics view opens by default.</small></div>
+  <div class="settings-group"><b>Accounts Dashboard</b><small>Account balances and transaction history remain unchanged.</small></div>
+  <div class="settings-group"><b>Budget Dashboard</b><small>Budget month follows the selected dashboard month.</small></div>
+  <div class="month-picker-actions"><button type="button" onclick="closeDashboardSettings()">Cancel</button><button type="button" class="green" onclick="saveDashboardSettings()">Save Settings</button></div>
+ </div>
+</div>
+
 <section class="quick-actions">
-<button class="quick-action" data-action="accounts"><span class="quick-icon">▣</span><small>Accounts</small></button><button class="quick-action" data-action="transfer"><span class="quick-icon">⇄</span><small>Transfer</small></button><button class="quick-action" data-action="budget"><span class="quick-icon">◎</span><small>Budget</small></button><button class="quick-action" data-action="reports"><span class="quick-icon">▥</span><small>Reports</small></button>
+  <button class="quick-action" type="button" onclick="showDashboardTab('accounts')"><span class="quick-icon transfer-icon">▣</span><small>Accounts</small></button>
+  <button class="quick-action" type="button" onclick="showDashboardTab('more');openQuickSection('transferCard')"><span class="quick-icon transfer-icon">⇄</span><small>Transfer</small></button>
+  <button class="quick-action" type="button" onclick="showDashboardTab('statistics');openQuickBudget()"><span class="quick-icon budget-icon">◎</span><small>Budget</small></button>
+  <button class="quick-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()"><span class="quick-icon transfer-icon">▥</span><small>Reports</small></button>
 </section>
-<section class="balance-hero"><div class="hero-top"><span>Total Balance <button id="hideBalance" style="border:1px solid #dce8f8;background:#f3f7ff;color:#2876e6;border-radius:8px">◉</button></span><span class="live-dot">● OVERVIEW</span></div><div class="hero-value" id="totalBalance">—</div><div class="hero-sub">Current balances · shown separately by currency</div><div class="currency-strip"><div class="currency">LAK<b>—</b></div><div class="currency">THB<b>—</b></div><div class="currency">USD<b>—</b></div><div class="currency">CNY<b>—</b></div></div><div class="hero-split"><div><span class="income-dot">↓</span><small>Total Income</small><b>—</b></div><div><span class="expense-dot">↑</span><small>Total Expenses</small><b>—</b></div></div></section>
-<section class="section-block"><div class="section-heading"><div><h3>Recent Transactions</h3><small>Latest activity · Tap a row for details</small></div><div class="recent-tools"><button class="search-btn" id="searchButton">⌕</button></div></div><div class="panel empty">No recent transactions loaded.<br>Connect the local DEV database to display your ledger.</div></section>
-<section class="section-block"><div class="section-heading"><div><h3>My Accounts</h3><small>Linked accounts and wallets</small></div><button class="section-action" data-goto="accounts">View all</button></div><div class="account-strip"><div class="account-placeholder"><b>Accounts</b><small>Awaiting local database connection</small></div><div class="account-placeholder"><b>Alipay · CNY</b><small>Awaiting local database connection</small></div></div></section>
+<section class="balance-hero">
+  <div class="hero-top"><div class="hero-title-actions"><span>Total Balance</span><button type="button" id="toggleBalanceVisibility" class="balance-visibility-toggle" onclick="toggleBalanceVisibility()" aria-label="Hide balance amounts" title="Show or hide balance amounts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div><span class="live-dot">● OVERVIEW</span></div>
+  <div class="hero-value" id="heroBalance">—</div>
+  <div class="hero-sub" id="heroBalanceNote">Current balances · shown separately by currency</div>
+  <div id="totals" class="currency-strip"></div>
+  <div class="hero-split">
+    <div><span class="income-dot">↓</span><div><small>Total Income</small><b id="heroIncome">—</b></div></div>
+    <div><span class="expense-dot">↑</span><div><small>Total Expenses</small><b id="heroExpense">—</b></div></div>
+  </div>
 </section>
-<section id="accountsTab" class="tab-panel"><h2 class="tab-title">Accounts</h2><p class="tab-subtitle">Bank accounts, cash and e-wallets</p><div class="panel empty">Account data will appear after the local DEV database connector is ready.</div></section>
-<section id="statisticsTab" class="tab-panel"><h2 class="tab-title">Statistics</h2><p class="tab-subtitle">Cash flow, spending insights and budget control</p><div class="panel empty">Statistics and Budget Control will be connected to the existing GEMIN calculation engine.</div></section>
-<section id="moreTab" class="tab-panel"><h2 class="tab-title">More</h2><p class="tab-subtitle">Tools and application settings</p><div class="panel"><b>Transfer</b><p class="notice">Same-currency and cross-currency transfer workflow will be connected to the local database.</p></div><div class="panel" style="margin-top:10px"><b>Notifications</b><p class="notice">Notification Center will be available here.</p></div></section>
-<div class="notice">GEMIN FINANCE · Web Dashboard UI Preview · Local DEV data not connected</div>
-</main>
-<nav class="bottom-nav"><button class="active" data-tab="ledger"><span>▤</span>Ledger</button><button data-tab="accounts"><span>▣</span>Accounts</button><button data-tab="statistics"><span>◷</span>Statistics</button><button data-tab="more"><span>▦</span>More</button></nav>
-<div class="overlay" id="infoOverlay"><div class="sheet"><div class="sheet-head"><span id="sheetTitle">Notice</span><button id="closeSheet">Close</button></div><div id="sheetBody" style="font-size:13px;color:#66758e;line-height:1.6"> </div></div></div>
+
+<section class="section-block">
+  <div class="section-heading"><div><h3>Recent Transactions</h3><small>Latest activity · Tap a row for details</small></div><div style="display:flex;align-items:center;gap:14px"><button class="section-action ledger-search-trigger" type="button" aria-label="Search transactions" title="Search transactions" onclick="openTransactionSearch()"><span class="ledger-search-icon" aria-hidden="true"></span></button></div></div>
+  <div class="card recent-card"><div id="recentTransactions"><p class="muted">No recent transactions.</p></div></div>
+  <button type="button" class="ledger-floating-add" aria-label="Add manual income or expense" onclick="openManualEntry()">+</button>
+</section>
+
+<section class="section-block">
+  <div class="section-heading"><div><h3>My Accounts</h3><small>Linked accounts and wallets</small></div><span class="section-action" onclick="showDashboardTab('accounts')">View all</span></div>
+  <div id="accountCards" class="account-strip"></div>
+  <div id="archivedAccounts" class="muted" style="margin-top:10px"></div>
+  <div id="accountList" style="display:none"></div>
+</section>
+
+<section id="accountDetailPanel" class="account-detail-panel" aria-live="polite">
+  <div class="account-detail-head">
+    <div><small id="accountDetailSubtitle" class="muted">ACCOUNT DETAILS</small><h3 id="accountDetailName" style="margin:4px 0">Account</h3></div>
+    <button type="button" class="account-detail-back" onclick="closeAccountDetail()">← Back</button>
+  </div>
+  <div id="accountDetailBalance" class="account-detail-balance">—</div>
+  <div class="account-manage-actions">
+    <button type="button" id="btnEditSelectedAccount">✎ Edit Account</button>
+    <button type="button" id="btnAdjustSelectedAccount">± Adjust Balance</button>
+    <button type="button" class="danger-action" id="btnArchiveSelectedAccount">Archive / Delete</button>
+  </div>
+  <div id="accountManageForm" class="card" style="display:none;margin:12px 0">
+    <h4 id="accountManageTitle" style="margin:0 0 12px">Account Management</h4>
+    <div id="accountManageFields"></div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button type="button" class="green" id="btnSubmitAccountManageForm" style="flex:1">Continue</button>
+      <button type="button" class="light" id="btnCancelAccountManageForm" style="flex:1">Cancel</button>
+    </div>
+    <div id="accountManageError" class="muted" style="margin-top:8px" aria-live="polite"></div>
+  </div>
+  <div class="account-detail-stats">
+    <div class="account-detail-stat"><small>Opening Balance</small><b id="accountOpeningBalance">—</b></div>
+    <div class="account-detail-stat"><small>Current Balance</small><b id="accountCurrentBalance">—</b></div>
+    <div class="account-detail-stat"><small>Money In</small><b id="accountMoneyIn">—</b></div>
+    <div class="account-detail-stat"><small>Money Out</small><b id="accountMoneyOut">—</b></div>
+  </div>
+  <div class="account-detail-tools">
+    <select id="accountTxType" onchange="renderAccountTransactions()">
+      <option value="">All transaction types</option>
+      <option value="INCOME">Income</option>
+      <option value="EXPENSE">Expense</option>
+      <option value="TRANSFER">Transfer</option>
+    </select>
+    <select id="accountTxStatus" onchange="renderAccountTransactions()">
+      <option value="ACTIVE">Active</option>
+      <option value="">All statuses</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+  </div>
+  <h4 style="margin:12px 0">Transaction History</h4>
+  <div id="accountTransactionList"></div>
+</section>
+
+
+
+<section class="section-block">
+  <div class="section-heading" id="statisticsSection"><div><h3>Statistics</h3><small>Cash flow and spending insights</small></div><button class="section-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()">Analyze</button></div>
+  <div class="card statistics-card">
+    <div class="stats-tabs" role="tablist">
+      <button type="button" id="cashFlowTab" onclick="switchStatsTab('cashflow')">Cash Flow</button>
+      <button type="button" class="active" id="monthlySpendingTab" onclick="switchStatsTab('spending')">Monthly Spending</button>
+    </div>
+    <b class="stats-title">Income vs Expense</b>
+    <div class="stats-legend"><span><i class="legend-income"></i>Income</span><span><i class="legend-expense"></i>Expense</span></div>
+    <div id="cashFlowChart" class="chart-area"><p class="muted">Choose a period and analyze to view your chart.</p></div>
+    <div class="chart-foot"><span>Monthly overview</span><span id="chartPeriod">LAK equivalent</span></div>
+  </div>
+  <div class="stats-kpis" id="statsKpis">
+    <div class="mini-kpi"><small>Income</small><b class="kpi-income">—</b></div>
+    <div class="mini-kpi"><small>Expenses</small><b class="kpi-expense">—</b></div>
+    <div class="mini-kpi"><small>Saving Rate</small><b class="kpi-saving">—</b></div>
+  </div>
+  <div class="card spending-card" id="spendingPanel" style="display:none">
+    <div class="section-heading"><div><h3>Spending Breakdown</h3><small>By category</small></div></div>
+    <div id="spendingDonut" class="donut-wrap"><div class="donut-empty">Analyze<br>financials</div></div>
+    <div id="spendingLegend" class="spending-legend"></div>
+  </div>
+</section>
+
+
+
+<section class="section-block">
+  <div class="section-heading"><div><h3>Budget & Goals</h3><small>Monthly spending control</small></div><span class="section-action" onclick="document.getElementById('budgetCard').scrollIntoView({behavior:'smooth'})">Manage</span></div>
+  <div class="card goals-card"><div id="budgetPreview"><p class="muted">Choose a month and load your budget dashboard below.</p></div></div>
+</section>
+
+<div class="card" id="accountBalancesCard">
+  <b>Cash Flow Overview · Monthly (LAK)</b>
+  <p class="muted">Amounts use stored LAK equivalents. Internal transfers are excluded to avoid double counting.</p>
+  <label>From Date</label>
+  <input id="insightFrom" type="date" value="2026-12-01">
+  <label>To Date</label>
+  <input id="insightTo" type="date" value="2026-12-01">
+  <button class="green" type="button" onclick="loadFinancialInsights()">Analyze Financials</button>
+  <div id="financialInsights"><p class="muted">Choose a period and tap Analyze Financials.</p></div>
+</div>
+
+<div class="card" id="reportsCard">
+  <b>Financial Reports &amp; Export</b>
+  <p class="muted">Export a detailed transaction CSV and an Excel-compatible report for the selected period. All report totals are shown in LAK; original transaction currencies are retained in the detail sheet.</p>
+  <label>Report From Date</label>
+  <input id="reportFrom" type="date" value="2026-01-01">
+  <label>Report To Date</label>
+  <input id="reportTo" type="date" value="2026-12-01">
+  <button class="green" type="button" onclick="exportFinancialReport()">Export CSV + Excel</button>
+  <div id="reportStatus" class="muted">Files will be prepared in the DEV reports folder and opened in the iOS share sheet.</div>
+</div>
+
+<div class="card" id="budgetCard">
+  <b>Budget Dashboard · Monthly</b>
+  <p class="muted">Track planned budget, actual spending, remaining amount and category-level utilization. All budget values are shown in LAK.</p>
+
+  <label>Budget Year</label>
+  <input id="budgetYear" type="number">
+
+  <label>Budget Month</label>
+  <select id="budgetMonth">
+    <option value="1">January</option>
+    <option value="2">February</option>
+    <option value="3">March</option>
+    <option value="4">April</option>
+    <option value="5">May</option>
+    <option value="6">June</option>
+    <option value="7">July</option>
+    <option value="8">August</option>
+    <option value="9">September</option>
+    <option value="10">October</option>
+    <option value="11">November</option>
+    <option value="12">December</option>
+  </select>
+
+  <button class="green" type="button" onclick="loadBudget()">
+    View Budget Dashboard
+  </button>
+
+
+<hr style="border:0;border-top:1px solid #edf0f5;margin:18px 0">
+
+<b>Create New Budget</b>
+
+<label>Budget Type</label>
+<select id="budgetType" onchange="updateBudgetFields()">
+  <option value="CATEGORY">CATEGORY BUDGET</option>
+</select>
+
+<div id="budgetCategoryField" style="display:none">
+  <label>Expense Category</label>
+  <select id="budgetCategory">
+    
+  </select>
+</div>
+
+<label>Budget Year</label>
+<input id="newBudgetYear" type="number" min="2000" max="2100">
+
+<label>Budget Month</label>
+<select id="newBudgetMonth">
+  <option value="1">January</option>
+  <option value="2">February</option>
+  <option value="3">March</option>
+  <option value="4">April</option>
+  <option value="5">May</option>
+  <option value="6">June</option>
+  <option value="7">July</option>
+  <option value="8">August</option>
+  <option value="9">September</option>
+  <option value="10">October</option>
+  <option value="11">November</option>
+  <option value="12">December</option>
+</select>
+
+<label>Budget Amount (LAK)</label>
+<input id="newBudgetAmount"
+  type="number" min="1" step="1"
+  placeholder="Enter budget amount">
+
+<button class="green" type="button" onclick="addBudget()">
+  + Create Budget
+</button>
+
+<hr style="border:0;border-top:1px solid #edf0f5;margin:18px 0">
+
+  <div id="budgetDashboard">
+    <p class="muted">Select month to view budget.</p>
+  </div>
+</div>
+
+
+<div class="card">
+  <b>Account Manager</b>
+  <p class="muted">Add a new bank account or e-wallet</p>
+
+  <label>Account Name</label>
+  <input id="newAccountName" placeholder="e.g. BCEL THB">
+
+  <label>Bank / Provider</label>
+  <input id="newBankName" placeholder="e.g. BCEL">
+
+  <label>Account Role</label>
+  <select id="newAccountRole">
+    <option value="BANK">BANK</option>
+    <option value="CASH">CASH</option>
+    <option value="E-WALLET">E-WALLET</option>
+    <option value="SAVINGS">SAVINGS</option>
+    <option value="OTHER">OTHER</option>
+  </select>
+
+  <label>Currency</label>
+  <select id="newCurrency">
+    <option value="LAK">LAK</option>
+    <option value="THB">THB</option>
+    <option value="USD">USD</option>
+    <option value="CNY">CNY</option>
+  </select>
+
+  <label>Opening Balance</label>
+  <input id="newOpeningBalance" type="number"
+    min="0" step="any" value="0">
+
+<button class="green" type="button" onclick="addAccount()">
+  + Add New Account
+</button>
+
+</div>
+
+
+<div id="manualEntryOverlay" class="manual-entry-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="manualEntryTitle">
+ <div class="manual-entry-panel">
+  <div class="manual-entry-header"><b id="manualEntryTitle">Manual Transaction</b><button type="button" aria-label="Close" onclick="closeManualEntry()">✕</button></div>
+  <div class="card" id="manualTransactionCard">
+  <b>Manual Income / Expense</b>
+  <p class="muted">Record a real income or expense in the selected account currency.</p>
+  <label>Transaction Type</label>
+  <select id="manualFlow" onchange="updateManualCategories()">
+    <option value="INCOME">INCOME</option>
+    <option value="EXPENSE">EXPENSE</option>
+  </select>
+  <label>Account</label>
+  <select id="manualAccount">
+    
+  </select>
+  <label>Category</label>
+  <select id="manualCategory"></select>
+  <p class="muted" style="font-size:12px">Expense may be saved as Uncategorized. Income still requires a category.</p>
+  <label>Amount</label>
+  <input id="manualAmount" type="number" min="0" step="any" placeholder="Enter amount">
+  <label>Description</label>
+  <input id="manualDescription" placeholder="e.g. Monthly salary / Groceries">
+  <label>Date</label>
+  <input id="manualDate" type="date" value="2026-12-01">
+  <label>Time</label>
+  <input id="manualTime" type="time" value="00:01">
+  <button class="green" id="manualSaveButton" type="button" onclick="submitManualTransaction()">Save Income / Expense</button>
+  <button class="light" id="manualCancelEdit" type="button" style="display:none" onclick="cancelManualEdit()">Cancel Edit</button>
+  <button class="light" type="button" onclick="closeManualEntry()">Close</button>
+ </div>
+ </div>
+</div>
+
+<div class="card" id="transferCard"><b>Transfer Between Accounts</b>
+<label>From Account</label><select id="fromAccount"></select>
+<label>To Account</label><select id="toAccount"></select>
+<label>Transfer Amount</label><input id="fromAmount" type="number" min="0" step="any" placeholder="Amount to send">
+<label>Send Currency</label><input id="fromCurrency" disabled>
+<label>Receive Currency</label><input id="toCurrency" disabled>
+<div class="card" style="background:#f3f6fb;padding:12px">
+<b>Automatic Exchange Rate Preview</b>
+<div class="muted" id="conversionNote">Enter amount, then tap Preview Rate.</div>
+</div>
+<label>Description</label><input id="note" placeholder="Optional transfer note">
+<label>Date</label><input id="date" type="date" value="2026-12-01">
+<label>Time</label><input id="time" type="time" value="00:01">
+<button class="light" onclick="previewTransfer()">
+  Preview Exchange Rate
+</button>
+
+<button class="green" id="confirmBtn"
+  onclick="submitTransfer()" disabled>
+  Confirm Transfer
+</button>
+
+<button class="light" onclick="clearTransfer()">
+  Clear
+</button>
+</div>
+
+<div id="transactionSearchOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="transactionSearchTitle">
+ <div class="month-picker-panel transaction-search-panel">
+  <div class="month-picker-head"><b id="transactionSearchTitle">Transaction Search &amp; Filter</b><button type="button" onclick="closeTransactionSearch()" aria-label="Close">✕</button></div>
+  <label>Search description / reference</label>
+  <input id="txSearch" type="search" placeholder="Search transactions..." oninput="renderHistory()">
+  <label>From Date</label>
+  <input id="txDateFrom" type="date" onchange="renderHistory()">
+  <label>To Date</label>
+  <input id="txDateTo" type="date" onchange="renderHistory()">
+  <label>Minimum Amount</label>
+  <input id="txAmountMin" type="number" min="0" step="any" inputmode="decimal" placeholder="No minimum" oninput="renderHistory()">
+  <label>Maximum Amount</label>
+  <input id="txAmountMax" type="number" min="0" step="any" inputmode="decimal" placeholder="No maximum" oninput="renderHistory()">
+  <small class="muted">Amount limits apply to each transaction in its own currency.</small>
+  <label>Account</label>
+  <select id="txAccount" onchange="renderHistory()">
+    <option value="">All Accounts</option>
+
+  </select>
+  <label>Transaction Type</label>
+  <select id="txType" onchange="renderHistory()">
+    <option value="">All Types</option>
+    <option value="INCOME">Income</option>
+    <option value="EXPENSE">Expense</option>
+    <option value="TRANSFER">Transfer</option>
+  </select>
+  <label>Category</label>
+  <select id="txCategory" onchange="renderHistory()">
+    <option value="">All Categories</option>
+
+  </select>
+  <label>Status</label>
+  <select id="txStatus" onchange="renderHistory()">
+    <option value="ACTIVE">Active</option>
+    <option value="CANCELLED">Cancelled</option>
+    <option value="">All Statuses</option>
+  </select>
+  <button class="light" type="button" onclick="resetTransactionFilters()">Reset Filters</button>
+  <div id="txResultSummary" class="muted" aria-live="polite"></div>
+  <div id="txTotals"></div>
+  <div class="month-picker-actions"><button type="button" onclick="closeTransactionSearch()">Close</button><button type="button" class="green" onclick="closeTransactionSearch()">Apply Filters</button></div>
+ </div>
+</div>
+<div class="card" id="fullTransactionHistoryCard" style="display:none"><b>Transaction History</b><div id="history"></div></div>
+<div class="card"><b>Database Status</b><div class="muted">
+SQLite: not connected<br>Version: V27<br>
+Tables: 0<br>Transactions: 0
+</div></div>
+
+<button class="light" onclick="sendAction({type:'REFRESH'})">
+  Refresh Dashboard
+</button>
+<div class="muted">GEMIN FINANCE V2.4 · BUILD 12.2.0</div>
+
 <script>
-const tabs=['ledger','accounts','statistics','more'];
-function showTab(name){tabs.forEach(t=>document.getElementById(t+'Tab').classList.toggle('active',t===name));document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
-document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.goto)));
-document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>showTab(({accounts:'accounts',transfer:'more',budget:'statistics',reports:'statistics'})[b.dataset.action])));
-function notice(title,body){document.getElementById('sheetTitle').textContent=title;document.getElementById('sheetBody').textContent=body;document.getElementById('infoOverlay').classList.add('open')}
-document.getElementById('closeSheet').onclick=()=>document.getElementById('infoOverlay').classList.remove('open');
-document.getElementById('periodButton').onclick=()=>notice('Dashboard Month','Month selection will be linked to the shared ledger period when the local data connector is implemented.');
-document.getElementById('notifyButton').onclick=()=>notice('Notifications','Notification Center is not connected yet.');
-document.getElementById('settingsButton').onclick=()=>notice('Dashboard Settings','Settings will be migrated from the original GEMIN FINANCE Dashboard.');
-document.getElementById('accountFilter').onclick=()=>notice('Account Filter','All Accounts and individual account selection will be connected to local DEV data.');
-document.getElementById('searchButton').onclick=()=>notice('Search Transactions','Transaction search and filters will be connected to the original ledger query.');
-let hidden=false;document.getElementById('hideBalance').onclick=()=>{hidden=!hidden;document.getElementById('totalBalance').style.filter=hidden?'blur(7px)':'none';document.querySelectorAll('.currency b,.hero-split b').forEach(x=>x.style.filter=hidden?'blur(7px)':'none')};
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+// Include the complete account list for archived-account management.
+// Serialize the complete native account list into WebView scope.
+const allAccounts=[];
+const accounts=[];
+const totals=[];
+const transactions=[];
+const allCategories=[];
+const manualIncomeCategories=[];
+const manualExpenseCategories=[];
+const incomingPreview=null;
+const incomingBudgetResult =
+  null;
+const incomingInsightsResult =
+  null;
+const dashboardInitialPeriod = {"year":2026,"month":12};
+const incomingTransactionAudit = null;
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function money(v){
+ return Number(v||0).toLocaleString("en-US",{maximumFractionDigits:2});
+}
+function selectedDashboardMonthPrefix(){
+ const from=document.getElementById("insightFrom")?.value||"";
+ if(/^\\d{4}-\\d{2}-\\d{2}$/.test(from))return from.slice(0,7);
+ const p=dashboardInitialPeriod||{};
+ return String(p.year||"")+"-"+String(p.month||"").padStart(2,"0");
+}
+function isInSelectedDashboardMonth(t){
+ return String(t.occurred_at||"").slice(0,7)===selectedDashboardMonthPrefix();
+}
+function account(id){
+ return accounts.find(a=>a.account_id===id);
+}
+function renderFinancialInsights(data){
+ const target=document.getElementById("financialInsights");
+ if(!data){target.innerHTML='<p class="muted">Choose a period and tap Analyze Financials.</p>';return;}
+ const income=Number(data.income_lak||0), expense=Number(data.expense_lak||0);
+ const net=Number(data.net_lak||0), savingRate=Number(data.saving_rate||0);
+ const max=Math.max(income,expense,1);
+ const netColor=net>=0?'#52dda6':'#ff8298';
+ if(selectedLedgerAccountID==="ALL"){
+  document.getElementById("heroIncome").textContent=money(income)+" LAK";
+  document.getElementById("heroExpense").textContent=money(expense)+" LAK";
+ }
+ document.querySelector(".kpi-income").textContent=money(income);
+ document.querySelector(".kpi-expense").textContent=money(expense);
+ document.querySelector(".kpi-saving").textContent=savingRate.toFixed(1)+"%";
+ let html='<div class="balance"><div class="muted">TOTAL INCOME</div><div class="amount" style="color:#52dda6">'+money(income)+' LAK</div><div class="muted">'+Number(data.income_count||0)+' transactions</div></div>'+
+ '<div class="balance"><div class="muted">TOTAL EXPENSE</div><div class="amount" style="color:#ff8298">'+money(expense)+' LAK</div><div class="muted">'+Number(data.expense_count||0)+' transactions</div></div>'+
+ '<div class="balance"><div class="muted">NET CASH FLOW</div><div class="amount" style="color:'+netColor+'">'+(net<0?'-':'')+money(Math.abs(net))+' LAK</div></div>'+
+ '<div class="balance"><div class="muted">SAVING RATE</div><div class="amount" style="color:#c5a4ff">'+savingRate.toFixed(1)+'%</div><div class="muted">Net cash flow ÷ total income</div></div>'+
+ '<h4>Income vs Expense</h4>'+
+ '<div class="muted">Income · '+money(income)+' LAK</div><div style="height:10px;background:#303b57;border-radius:8px;margin:6px 0 10px;overflow:hidden"><div style="height:10px;width:'+(income/max*100)+'%;background:#52dda6"></div></div>'+
+ '<div class="muted">Expense · '+money(expense)+' LAK</div><div style="height:10px;background:#303b57;border-radius:8px;margin:6px 0 10px;overflow:hidden"><div style="height:10px;width:'+(expense/max*100)+'%;background:#ff8298"></div></div>'+
+ '<h4>Monthly Trend</h4>';
+ const months={};
+ (data.monthly||[]).forEach(x=>{if(!months[x.period])months[x.period]={INCOME:0,EXPENSE:0};months[x.period][x.report_class]=Number(x.total_lak||0);});
+ const periods=Object.keys(months).sort();
+ if(periods.length){
+  const vals=periods.map(p=>months[p]), maxVal=Math.max(1,...vals.flatMap(m=>[m.INCOME,m.EXPENSE]));
+  const w=300,h=130,step=periods.length>1?w/(periods.length-1):w;
+  const y=v=>h-(v/maxVal)*(h-18)-8;
+  const pathFor=key=>vals.map((m,i)=>(i?'L':'M')+(i*step).toFixed(1)+','+y(m[key]).toFixed(1)).join(' ');
+  let svg='<svg viewBox="0 0 300 150" role="img"><defs><linearGradient id="incomeFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#52dda6" stop-opacity=".32"/><stop offset="1" stop-color="#52dda6" stop-opacity="0"/></linearGradient></defs>';
+  [0,1,2,3].forEach(i=>{const gy=10+i*36;svg+='<line x1="0" y1="'+gy+'" x2="300" y2="'+gy+'" stroke="#34405d" stroke-dasharray="3 4"/>';});
+  const incomePath=pathFor('INCOME'),expensePath=pathFor('EXPENSE');
+  svg+='<path d="'+incomePath+' L 300,130 L 0,130 Z" fill="url(#incomeFill)"/><path d="'+incomePath+'" fill="none" stroke="#52dda6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="'+expensePath+'" fill="none" stroke="#ff7188" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  vals.forEach((m,i)=>{svg+='<circle cx="'+(i*step)+'" cy="'+y(m.INCOME)+'" r="3" fill="#52dda6"/>';});
+  svg+='</svg>';
+  document.getElementById("cashFlowChart").innerHTML=svg;
+  document.getElementById("chartPeriod").textContent=periods[0]+" – "+periods[periods.length-1];
+  periods.forEach(period=>{const m=months[period],scale=Math.max(m.INCOME,m.EXPENSE,1);html+='<div class="balance"><b>'+esc(period)+'</b><div class="muted">Income '+money(m.INCOME)+' · Expense '+money(m.EXPENSE)+'</div><div style="height:7px;background:#303b57;border-radius:8px;margin:6px 0;overflow:hidden"><div style="height:7px;width:'+(m.INCOME/scale*100)+'%;background:#52dda6"></div></div><div style="height:7px;background:#303b57;border-radius:8px;margin:6px 0;overflow:hidden"><div style="height:7px;width:'+(m.EXPENSE/scale*100)+'%;background:#ff7188"></div></div></div>';});
+ } else {
+  document.getElementById("cashFlowChart").innerHTML='<p class="muted">No monthly activity in this period.</p>';
+ }
+ html+='<h4>Expense Breakdown by Category</h4>';
+ const cats=data.expense_categories||[];
+ const palette=['#ffbd5c','#7f8cff','#53d5bd','#e28cff','#ff7188','#55b8ff'];
+ if(cats.length&&expense>0){
+  let cumulative=0,stops=[];
+  cats.forEach((c,i)=>{const pct=Number(c.total_lak||0)/expense*100;stops.push(palette[i%palette.length]+' '+cumulative.toFixed(1)+'% '+(cumulative+pct).toFixed(1)+'%');cumulative+=pct;});
+  document.getElementById("spendingDonut").style.background='conic-gradient('+stops.join(',')+')';
+  document.getElementById("spendingDonut").innerHTML='<div class="donut-center">'+money(expense)+'<small>LAK spent</small></div>';
+  document.getElementById("spendingLegend").innerHTML=cats.map((c,i)=>'<div><i style="background:'+palette[i%palette.length]+'"></i>'+esc(c.category_name||'Other')+' · '+(Number(c.total_lak||0)/expense*100).toFixed(0)+'%</div>').join('');
+ } else {
+  document.getElementById("spendingDonut").style.background='conic-gradient(#34405c 0 100%)';
+  document.getElementById("spendingDonut").innerHTML='<div class="donut-empty">No expenses<br>in this period</div>';
+  document.getElementById("spendingLegend").innerHTML='';
+ }
+ html+=(cats.map(c=>{const amount=Number(c.total_lak||0),pct=expense>0?amount/expense*100:0;return '<div class="balance"><b>'+esc(c.category_name||'Uncategorized')+'</b><div class="amount">'+money(amount)+' LAK</div><div class="muted">'+pct.toFixed(1)+'% · '+Number(c.transaction_count||0)+' transactions</div></div>';}).join(''))||'<p class="muted">No expenses in this period.</p>';
+ html+='<h4>Income & Expense by Account</h4>';
+ html+=(data.account_breakdown||[]).map(a=>'<div class="balance"><b>'+esc(a.account_name||'Unknown')+' ('+esc(a.currency||'')+')</b><div class="muted">'+esc(a.report_class)+' · '+Number(a.transaction_count||0)+' transactions</div><div class="amount">'+money(a.total_lak)+' LAK</div></div>').join('')||'<p class="muted">No account activity in this period.</p>';
+ target.innerHTML=html;
+}
+
+function openQuickSection(targetId){
+ const target=document.getElementById(targetId);
+ if(!target)return;
+ target.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function startQuickTransaction(flow){
+ const flowEl=document.getElementById("manualFlow");
+ if(!flowEl)return;
+ flowEl.value=flow;
+ updateManualCategories();
+ const card=document.getElementById("manualTransactionCard");
+ if(card)card.scrollIntoView({behavior:"smooth",block:"start"});
+ const amount=document.getElementById("manualAmount");
+ if(amount)setTimeout(()=>amount.focus(),350);
+}
+function openQuickBudget(){
+ showDashboardTab("statistics");
+ openQuickSection("budgetCard");
+ loadBudget();
+}
+function analyzeFromDashboard(){
+ if(typeof showDashboardTab==="function")showDashboardTab("statistics");
+ const from=document.getElementById("insightFrom");
+ const to=document.getElementById("insightTo");
+ if(from&&to){
+  document.getElementById("financialInsightsCard")?.scrollIntoView({behavior:"smooth",block:"start"});
+  loadFinancialInsights();
+ }
+}
+function navigateDashboard(targetId,button){
+ const target=document.getElementById(targetId);
+ if(!target){
+  const status=document.getElementById("reportStatus");
+  if(status)status.textContent="Navigation target not found: "+targetId;
+  return;
+ }
+ target.scrollIntoView({behavior:"smooth",block:"start"});
+ document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+}
+// Dashboard preference storage is best-effort in Scriptable WebViews.
+// Some iOS WebView contexts block localStorage; keep a safe in-memory
+// fallback and never emit noisy storage errors into the Scriptable log.
+const dashboardPreferenceFallback = Object.create(null);
+function readDashboardPreference(key,fallback){
+ const storageKey="gemin_dashboard_"+key;
+ try{
+  if(typeof localStorage!=="undefined"){
+   const value=localStorage.getItem(storageKey);
+   if(value!==null&&value!=="")return value;
+  }
+ }catch(e){}
+  const cached=dashboardPreferenceFallback[storageKey];
+  return cached===undefined?fallback:cached;
+}
+function writeDashboardPreference(key,value){
+ const storageKey="gemin_dashboard_"+key;
+ const safeValue=String(value);
+ dashboardPreferenceFallback[storageKey]=safeValue;
+ try{
+  if(typeof localStorage!=="undefined")localStorage.setItem(storageKey,safeValue);
+ }catch(e){}
+}
+function applyBalanceVisibility(){
+ const card=document.querySelector(".balance-hero");
+ const button=document.getElementById("toggleBalanceVisibility");
+ if(!card||!button)return;
+ const visible=readDashboardPreference("balance_visible","true")!=="false";
+ card.classList.toggle("amounts-hidden",!visible);
+ button.setAttribute("aria-label",visible?"Hide balance amounts":"Show balance amounts");
+ button.setAttribute("title",visible?"Hide balance amounts":"Show balance amounts");
+ button.innerHTML=visible
+  ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
+  : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"></path><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"></path></svg>';
+}
+function toggleBalanceVisibility(){
+ const visible=readDashboardPreference("balance_visible","true")!=="false";
+ writeDashboardPreference("balance_visible",visible?"false":"true");
+ applyBalanceVisibility();
+}
+function openDashboardSettings(){
+ const overlay=document.getElementById("dashboardSettingsOverlay");
+ const select=document.getElementById("defaultStatsView");
+ if(select)select.value=readDashboardPreference("default_stats_view","spending");
+ if(overlay)overlay.style.display="flex";
+}
+function closeDashboardSettings(){
+ const overlay=document.getElementById("dashboardSettingsOverlay");
+ if(overlay)overlay.style.display="none";
+}
+function saveDashboardSettings(){
+ const select=document.getElementById("defaultStatsView");
+ const value=select&&select.value==="cashflow"?"cashflow":"spending";
+ writeDashboardPreference("default_stats_view",value);
+ switchStatsTab(value);
+ closeDashboardSettings();
+}
+
+function switchStatsTab(tab){
+ const cash=document.getElementById("cashFlowChart");
+ const spending=document.getElementById("spendingPanel");
+ const cashTab=document.getElementById("cashFlowTab");
+ const spendingTab=document.getElementById("monthlySpendingTab");
+ const title=document.querySelector(".stats-title");
+ const legend=document.querySelector(".stats-legend");
+ if(!cash||!spending||!cashTab||!spendingTab)return;
+ const showSpending=tab==="spending";
+ cash.style.display=showSpending?"none":"flex";
+ if(title)title.textContent=showSpending?"Monthly Spending by Category":"Income vs Expense";
+ if(legend)legend.style.display=showSpending?"none":"flex";
+ spending.style.display=showSpending?"block":"none";
+ cashTab.classList.toggle("active",!showSpending);
+ spendingTab.classList.toggle("active",showSpending);
+ if(showSpending)spending.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function loadFinancialInsights(){
+ const from_date=document.getElementById("insightFrom").value;
+ const to_date=document.getElementById("insightTo").value;
+ if(!from_date||!to_date||from_date>to_date){alert("Please select a valid date range.");return;}
+ sendAction({type:"GET_FINANCIAL_INSIGHTS",data:{from_date,to_date}});
+}
+function exportFinancialReport(){
+ const from_date=document.getElementById("reportFrom").value;
+ const to_date=document.getElementById("reportTo").value;
+ if(!from_date||!to_date||from_date>to_date){
+  alert("Please select a valid report date range.");return;
+ }
+ document.getElementById("reportStatus").innerText="Preparing report…";
+ sendAction({type:"GET_FINANCIAL_REPORT",data:{from_date,to_date}});
+}
+function render(){
+ const safeTotals=Array.isArray(totals)?totals:[];
+ const safeAccounts=Array.isArray(accounts)?accounts:[];
+ const safeTransactions=Array.isArray(transactions)?transactions:[];
+ const selectedLedgerAccount = selectedLedgerAccountID==="ALL" ? null : safeAccounts.find(a=>String(a.account_id)===String(selectedLedgerAccountID));
+ const visibleAccounts = selectedLedgerAccount ? [selectedLedgerAccount] : safeAccounts;
+ const visibleTransactions = selectedLedgerAccount ? safeTransactions.filter(t=>String(t.account_id)===String(selectedLedgerAccount.account_id)) : safeTransactions;
+ const visibleTotals = selectedLedgerAccount ? [{currency:selectedLedgerAccount.currency,total:Number(selectedLedgerAccount.current_balance||0)}] : safeTotals;
+ const currencyText=visibleTotals.map(x=>money(x.total)+" "+esc(x.currency)).join(" · ");
+
+ const totalsEl=document.getElementById("totals");
+ if(totalsEl){
+  totalsEl.innerHTML=visibleTotals.map(x=>
+   '<div class="balance"><b>'+esc(x.currency)+'</b><div class="amount">'+money(x.total)+' '+esc(x.currency)+'</div></div>'
+  ).join("")||'<p class="muted">No active account balances.</p>';
+ }
+ const accountListEl=document.getElementById("accountList");
+ if(accountListEl){
+  accountListEl.innerHTML=visibleAccounts.map(a=>
+   '<div class="balance"><b>'+esc(a.account_name)+'</b><div class="muted">'+esc(a.bank_name||"")+' · '+esc(a.account_role||"")+' · '+esc(a.currency)+'</div><div class="amount">'+money(a.current_balance)+' '+esc(a.currency)+'</div></div>'
+  ).join("")||'<p class="muted">No active accounts found. Check Database Status.</p>';
+ }
+ const cardsEl=document.getElementById("accountCards");
+ if(cardsEl){
+  cardsEl.innerHTML=visibleAccounts.map(a=>
+   '<button type="button" class="account-tile" data-account-id="'+esc(a.account_id)+'" aria-label="View '+esc(a.account_name)+' transactions"><div class="bank-icon">'+(a.account_role==="E-WALLET"?"◈":a.account_role==="CASH"?"◉":"▣")+'</div><small>'+esc(a.bank_name||a.account_role||"ACCOUNT")+' · '+esc(a.currency)+'</small><b>'+esc(a.account_name)+'</b><div class="amount" style="font-size:13px;margin-top:8px">'+money(a.current_balance)+' '+esc(a.currency)+'</div><small style="display:block;margin-top:8px;color:#82c8ff">View transactions ›</small></button>'
+  ).join("")||'<div class="muted" style="padding:14px">No active accounts returned from SQLite.</div>';
+  cardsEl.querySelectorAll("[data-account-id]").forEach(tile=>{
+   tile.addEventListener("click",()=>openAccountDetail(tile.dataset.accountId));
+  });
+ }
+ const archivedEl=document.getElementById("archivedAccounts");
+ if(archivedEl){
+  const archived=(Array.isArray(allAccounts)?allAccounts:[]).filter(a=>String(a.status||"").toUpperCase()!=="ACTIVE");
+  archivedEl.innerHTML=archived.length?'<details><summary>Archived Accounts ('+archived.length+')</summary>'+archived.map(a=>'<div class="balance"><b>'+esc(a.account_name)+'</b> · '+esc(a.currency)+' <button type="button" data-reactivate-account="'+esc(a.account_id)+'" style="width:auto;padding:7px 10px;margin-left:8px">Reactivate</button></div>').join('')+'</details>':'';
+  archivedEl.querySelectorAll('[data-reactivate-account]').forEach(b=>b.addEventListener('click',()=>sendAction({type:"REACTIVATE_ACCOUNT",data:{account_id:b.dataset.reactivateAccount}})));
+ }
+ const heroBalance=document.getElementById("heroBalance");
+ const heroNote=document.getElementById("heroBalanceNote");
+ if(heroBalance) heroBalance.textContent=selectedLedgerAccount ? money(selectedLedgerAccount.current_balance)+" "+esc(selectedLedgerAccount.currency) : (safeTotals.length===1?currencyText:(safeTotals.length>1?"Multi-currency":"0 active balances"));
+ if(heroNote) heroNote.textContent=selectedLedgerAccount ? selectedLedgerAccount.account_name+" · "+esc(selectedLedgerAccount.currency) : (currencyText||"No active account balances");
+ const heroIncome=document.getElementById("heroIncome");
+ const heroExpense=document.getElementById("heroExpense");
+ if(heroIncome && heroExpense){
+  // Follow the month selected in the header period picker.
+  // Never add LAK, THB, USD, or CNY together when All Accounts is selected.
+  const periodTransactions=visibleTransactions.filter(t=>
+   String(t.status||"").toUpperCase()==="ACTIVE" &&
+   isInSelectedDashboardMonth(t) &&
+   String(t.source_app||"")!=="MANUAL_TRANSFER"
+  );
+  const summarizeByCurrency=(items)=>{
+   const sums={};
+   items.forEach(t=>{
+    const currency=String(t.currency||"").trim().toUpperCase()||"UNKNOWN";
+    sums[currency]=(sums[currency]||0)+Number(t.amount||0);
+   });
+   return Object.keys(sums).sort().map(currency=>money(sums[currency])+" "+currency);
+  };
+  const incomeItems=periodTransactions.filter(t=>t.direction==="IN"||t.report_class==="INCOME");
+  const expenseItems=periodTransactions.filter(t=>t.direction==="OUT"||t.report_class==="EXPENSE");
+  const incomeSummary=summarizeByCurrency(incomeItems);
+  const expenseSummary=summarizeByCurrency(expenseItems);
+  heroIncome.textContent=incomeSummary.length?incomeSummary.join(" · "):"—";
+  heroExpense.textContent=expenseSummary.length?expenseSummary.join(" · "):"—";
+ }
+
+ const recentEl=document.getElementById("recentTransactions");
+ if(recentEl){
+  // Show every active transaction in the selected month, respecting the
+  // currently selected account. Internal manual-transfer pairs remain visible
+  // as ledger rows but are excluded from daily Income/Expense summaries.
+  const allRecent=visibleTransactions.filter(t=>
+   String(t.status||"").toUpperCase()==="ACTIVE" && isInSelectedDashboardMonth(t)
+  );
+  const recentGroups=groupTransactionsByDate(allRecent);
+  const dailySummary=(items,flow)=>{
+   const sums={};
+   items.forEach(t=>{
+    if(String(t.source_app||"")==="MANUAL_TRANSFER")return;
+    const isIncome=t.direction==="IN"||t.report_class==="INCOME";
+    const isExpense=t.direction==="OUT"||t.report_class==="EXPENSE";
+    if(flow==="INCOME"&&!isIncome)return;
+    if(flow==="EXPENSE"&&!isExpense)return;
+    const currency=String(t.currency||"").trim().toUpperCase()||"UNKNOWN";
+    sums[currency]=(sums[currency]||0)+(Number(t.amount)||0);
+   });
+   return Object.keys(sums).sort().map(currency=>money(sums[currency])+" "+currency);
+  };
+  const todayKey=transactionDayKey({occurred_at:localDateInput(new Date())+"T00:00:00"});
+  recentEl.innerHTML=recentGroups.map(group=>{
+   const income=dailySummary(group.items,"INCOME");
+   const expense=dailySummary(group.items,"EXPENSE");
+   const isToday=group.key===todayKey;
+   const rows=group.items.map(t=>{
+    const isIn=t.direction==="IN"||t.report_class==="INCOME";
+    const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+    const acc=safeAccounts.find(a=>a.account_id===t.account_id);
+    const label=isTransfer?"TRANSFER":(isIn?"INCOME":"EXPENSE");
+    return '<button type="button" class="recent-row recent-row-button" data-transaction-id="'+esc(t.transaction_id||"")+'"><div class="recent-icon '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'⇄':(isIn?'↙':'↗'))+'</div><div class="recent-main"><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(label)+' · '+esc(acc?acc.account_name:"Account")+' · '+esc(String(t.occurred_at||"").slice(11,16))+'</small></div><div class="recent-side"><div class="recent-amount '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'':(isIn?'+':'−'))+money(t.amount)+' '+esc(t.currency||"")+'</div><small>Details ›</small></div></button>';
+   }).join("");
+   return '<details class="recent-day-group" '+(isToday?'open':'')+'><summary class="recent-day-summary"><span class="recent-day-chevron" aria-hidden="true"></span><span class="recent-day-label">'+esc(group.label)+'</span><span class="recent-day-totals"><span class="recent-day-income">Income: '+(income.length?income.map(esc).join(" · "):"0")+'</span><span class="recent-day-expense">Expense: '+(expense.length?expense.map(esc).join(" · "):"0")+'</span></span></summary><div class="recent-day-items">'+rows+'</div></details>';
+  }).join("")||'<p class="muted">No transactions for the selected month.</p>';
+  recentEl.querySelectorAll(".recent-row-button").forEach(button=>{
+   button.addEventListener("click",()=>{
+    const txID=button.dataset.transactionId;
+    if(txID) viewTransactionDetails(txID);
+    else alert("Transaction ID is missing for this row.");
+   });
+  });
+ }
+
+ try { renderHistory(); }
+ catch(e) {
+  const history=document.getElementById("history");
+  if(history) history.innerHTML='<p class="muted">Transaction history could not be rendered: '+esc(e.message||e)+'</p>';
+ }
+}
+
+let selectedAccountDetailID = "";
+
+function openAccountDetail(accountID){
+ const id=String(accountID||"");
+ const a=accounts.find(x=>String(x.account_id)===id);
+ if(!a){alert("Account not found.");return;}
+ selectedAccountDetailID=id;
+ const panel=document.getElementById("accountDetailPanel");
+ const set=(key,value)=>{const el=document.getElementById(key);if(el)el.textContent=value;};
+ const currency=String(a.currency||"");
+ const accountTx=transactions.filter(t=>String(t.account_id)===id);
+ const active=accountTx.filter(t=>String(t.status).toUpperCase()==="ACTIVE");
+ const moneyIn=active.filter(t=>t.direction==="IN").reduce((s,t)=>s+(Number(t.amount)||0),0);
+ const moneyOut=active.filter(t=>t.direction==="OUT").reduce((s,t)=>s+(Number(t.amount)||0),0);
+ set("accountDetailSubtitle",(a.bank_name||a.account_role||"ACCOUNT")+" · "+currency);
+ set("accountDetailName",a.account_name||"Account");
+ set("accountDetailBalance",money(a.current_balance)+" "+currency);
+ set("accountOpeningBalance",money(a.opening_balance)+" "+currency);
+ set("accountCurrentBalance",money(a.current_balance)+" "+currency);
+ set("accountMoneyIn",money(moneyIn)+" "+currency);
+ set("accountMoneyOut",money(moneyOut)+" "+currency);
+ const type=document.getElementById("accountTxType");
+ const status=document.getElementById("accountTxStatus");
+ if(type)type.value="";
+ if(status)status.value="ACTIVE";
+ renderAccountTransactions();
+ if(panel)panel.classList.add("open");
+ if(panel)panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeAccountDetail(){
+ const panel=document.getElementById("accountDetailPanel");
+ if(panel)panel.classList.remove("open");
+ selectedAccountDetailID="";
+ const cards=document.getElementById("accountCards");
+ if(cards)cards.scrollIntoView({behavior:"smooth",block:"center"});
+}
