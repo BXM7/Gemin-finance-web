@@ -1,5 +1,5 @@
 /* Exact GEMIN FINANCE V27 SQL operation logic extracted from the approved source file. */
-export async function runSourceOperation(base64, operation) {
+window.runSourceOperation = async function runSourceOperation(base64, operation) {
 
   return new Promise(async (resolve, reject) => {
     let db = null;
