@@ -1,5 +1,5 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1020"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GEMIN FINANCE"><link rel="manifest" href="./manifest.json"><title>GEMIN FINANCE</title>
+
+<!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 *{box-sizing:border-box}
@@ -94,7 +94,9 @@ body{background:#0b1020;padding:14px 14px 94px;color:#f7f8ff}
 .account-tile small{font-size:9px;color:#9ba7c4;display:block}.account-tile b{font-size:14px;display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .currency-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.currency-strip .balance{flex:0 0 auto;background:#151d32;border:1px solid #2a3654;border-radius:10px;padding:7px 10px;margin:0;font-size:10px}
 .currency-strip .amount{font-size:11px}
-.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:17px 0 21px}\n/* BUILD 11.8.2: hide the four redundant Ledger quick-action tiles. */\n#ledgerTab .quick-actions{display:none!important}
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:17px 0 21px}
+/* BUILD 11.8.2: hide the four redundant Ledger quick-action tiles. */
+#ledgerTab .quick-actions{display:none!important}
 .quick-action{padding:7px 2px;background:transparent;border:0;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .quick-action small{font-size:9px;color:#c5cce0;font-weight:600;white-space:nowrap}
 .quick-icon{width:39px;height:39px;border-radius:14px;display:grid;place-items:center;font-size:22px;font-weight:800}
@@ -223,179 +225,6 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .recent-day-label{font-size:11px}
  .recent-day-totals{font-size:9px;gap:2px 7px}
 }
-/* GEMIN LEDGER UI FIX — match the approved Scriptable dashboard layout */
-#ledgerTab .quick-actions{display:none!important}
-#ledgerTab #ledgerRecentSection{margin-top:18px}
-#ledgerTab .ledger-floating-add{display:flex!important}
-#accountsTab #accountsOverviewSection{display:block}
-#statisticsTab #statisticsOverviewSection,#statisticsTab #budgetPreviewSection{display:block}
-
-/* =========================================================
-   GEMIN FINANCE — APPROVED SCRIPTABLE MASTER UI
-   Light blue / white visual system based on user's reference.
-   Keep original HTML IDs and existing JavaScript handlers.
-   ========================================================= */
-:root{color-scheme:light!important;--gemin-ink:#172542;--gemin-muted:#8190aa;--gemin-blue:#2876e8;--gemin-pale:#eef4ff;--gemin-border:#e0e9f7}
-html,body{min-height:100%;background:#f3f7ff!important;color:var(--gemin-ink)!important}
-body{margin:0!important;padding:0 0 calc(112px + env(safe-area-inset-bottom))!important;background:#f3f7ff!important;color:var(--gemin-ink)!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
-body *{scrollbar-color:#dce7f7 transparent}
-h2,h3,h4,.section-heading h3{color:var(--gemin-ink)!important}
-.muted,.section-heading small,.brand small,.ledger-selector small{color:var(--gemin-muted)!important}
-button,input,select{font-family:inherit}
-button{color:var(--gemin-ink)}
-.app-header{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:166px;margin:0 0 28px!important;padding:28px 28px 26px!important;border-radius:0 0 34px 34px!important;background:linear-gradient(115deg,#4b9df5 0%,#2460d6 100%)!important;box-shadow:0 18px 34px rgba(49,105,207,.18)!important;overflow:hidden}
-.app-header:after{content:"";position:absolute;width:330px;height:220px;right:-80px;bottom:-125px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
-.brand,.header-actions{position:relative;z-index:1}
-.brand{gap:14px!important}
-.brand-mark{width:72px!important;height:72px!important;min-width:72px;border-radius:21px!important;background:#fff!important;color:#3477df!important;font-size:40px!important;font-weight:850!important}
-.brand b{font-size:27px!important;letter-spacing:1.4px!important;color:#fff!important}
-.brand small{font-size:12px!important;letter-spacing:2px!important;color:rgba(255,255,255,.86)!important}
-.header-actions{gap:10px!important}
-.header-actions .period-chip,.header-actions .notification-bell,.header-actions .dashboard-settings-button{height:58px!important;min-width:58px!important;margin:0!important;border:1px solid rgba(255,255,255,.27)!important;border-radius:20px!important;background:rgba(255,255,255,.13)!important;color:#fff!important;box-shadow:none!important}
-.header-actions .period-chip{width:auto!important;padding:0 16px!important;font-size:13px!important;font-weight:750!important;letter-spacing:.5px}
-.header-actions .notification-bell,.header-actions .dashboard-settings-button{width:58px!important;padding:0!important;font-size:24px!important}
-.header-actions .avatar{display:none!important}
-.ledger-selector{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 28px 26px!important}
-.ledger-selector b{display:block;color:var(--gemin-ink)!important;font-size:25px!important;line-height:1.2;letter-spacing:-.6px}
-.ledger-selector small{display:block;margin-top:7px;font-size:14px!important}
-.ledger-account-dropdown>button{min-height:54px!important;padding:0 18px!important;border:1px solid #d5e5ff!important;border-radius:19px!important;background:#edf4ff!important;color:#2d6fd2!important;font-size:14px!important;font-weight:750!important}
-#ledgerTab .quick-actions{display:none!important}
-.balance-hero{position:relative;margin:0 24px 24px!important;padding:28px 28px 24px!important;border:1px solid #e0eafa!important;border-radius:34px!important;background:linear-gradient(145deg,#fff 0%,#f5f8ff 100%)!important;color:var(--gemin-ink)!important;box-shadow:0 16px 38px rgba(48,79,130,.09)!important}
-.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px!important;color:#34435f!important}
-.hero-title-actions{display:flex;align-items:center;gap:14px;font-size:17px!important;font-weight:750}
-.balance-visibility-toggle{width:48px!important;height:48px!important;min-width:48px!important;margin:0!important;padding:10px!important;border:1px solid #d8e6fb!important;border-radius:17px!important;background:#f4f8ff!important;color:#347ce7!important}
-.balance-visibility-toggle svg{width:25px;height:25px;stroke:currentColor;fill:none;stroke-width:2}
-.live-dot{color:#347ce7!important;font-size:12px!important;font-weight:800;letter-spacing:1px}
-.hero-value{margin:16px 0 2px!important;color:#172542!important;font-size:44px!important;font-weight:850!important;letter-spacing:-1.4px!important}
-.hero-sub{color:#8190aa!important;font-size:14px!important}
-.currency-strip{display:flex!important;flex-wrap:wrap;gap:10px!important;margin-top:26px!important}
-.currency-strip .balance{min-width:78px!important;margin:0!important;padding:13px 14px!important;border:1px solid #dce8fa!important;border-radius:20px!important;background:#f2f6ff!important;color:#2d456d!important}
-.currency-strip .balance .amount{color:#316bc5!important;font-size:16px!important}
-.hero-split{gap:12px!important;margin-top:24px!important;padding-top:24px!important;border-top:1px solid #dce6f5!important}
-.hero-split>div{gap:12px!important}
-.hero-split small{color:#8190aa!important;font-size:14px!important}
-.hero-split b{color:#172542!important;font-size:19px!important}
-.income-dot,.expense-dot{width:42px!important;height:42px!important;font-size:25px!important}
-.income-dot{background:#48bd91!important}.expense-dot{background:#e9607a!important}
-#ledgerTab #ledgerRecentSection{margin:0 28px 28px!important}
-#ledgerTab .section-heading{margin:0 2px 14px!important}
-#ledgerTab .section-heading h3{font-size:23px!important;font-weight:800!important;letter-spacing:-.4px}
-#ledgerTab .section-heading small{font-size:14px!important}
-#ledgerTab .section-heading .ledger-search-trigger{width:66px!important;height:66px!important;border:1px solid #dce8f8!important;border-radius:22px!important;background:#fff!important;box-shadow:0 5px 16px rgba(49,89,150,.06)}
-#ledgerTab .ledger-search-icon{width:24px;height:24px;border-width:3px}
-#ledgerTab .ledger-search-icon:after{width:10px;height:3px;right:-7px;bottom:-4px}
-#ledgerTab .recent-card{min-height:86px!important;margin:0!important;padding:20px!important;border:1px solid #e0e9f7!important;border-radius:28px!important;background:#fff!important;color:#8190aa!important;box-shadow:0 9px 22px rgba(48,79,130,.06)!important}
-#ledgerTab #recentTransactions p{margin:4px 0!important;color:#8190aa!important;font-size:16px!important}
-.recent-row-button{color:#263956!important;border-color:#edf1f8!important}
-.recent-row-button .recent-main b{color:#243653!important}
-.recent-row-button .recent-main small,.recent-row-button .recent-side small{color:#8391a8!important}
-.ledger-floating-add{position:fixed!important;right:28px!important;bottom:calc(126px + env(safe-area-inset-bottom))!important;z-index:10040!important;width:120px!important;height:120px!important;border:0!important;border-radius:50%!important;background:linear-gradient(145deg,#5aa2f6,#3477e8)!important;color:#fff!important;font-size:62px!important;font-weight:300!important;box-shadow:0 14px 34px rgba(48,116,225,.3)!important}
-.bottom-nav{position:fixed!important;left:24px!important;right:24px!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;z-index:10030!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:10px!important;border:1px solid #e0e9f7!important;border-radius:34px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 12px 34px rgba(48,79,130,.12)!important;backdrop-filter:blur(18px)}
-.bottom-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;min-height:88px!important;margin:0!important;padding:10px 3px!important;border:0!important;border-radius:24px!important;background:transparent!important;color:#8190aa!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important}
-.bottom-nav button span{font-size:25px!important;line-height:1.1}
-.bottom-nav button.active{background:#edf4ff!important;color:#3477e8!important}
-.dashboard-tab-title{margin:30px 28px 8px!important;color:var(--gemin-ink)!important;font-size:25px!important;font-weight:800}
-.dashboard-tab-subtitle{margin:0 28px 22px!important;color:var(--gemin-muted)!important;font-size:14px!important}
-#accountsTab,#statisticsTab,#moreTab{padding:0 24px}
-#accountsTab .card,#statisticsTab .card,#moreTab .card{background:#fff!important;border:1px solid #e0e9f7!important;border-radius:24px!important;color:#263956!important;box-shadow:0 8px 22px rgba(48,79,130,.06)!important}
-#accountsTab h3,#statisticsTab h3,#moreTab h3{color:var(--gemin-ink)!important}
-#accountsTab input,#accountsTab select,#statisticsTab input,#statisticsTab select,#moreTab input,#moreTab select{background:#fff!important;color:#263956!important;border:1px solid #dce6f4!important}
-#accountsTab button,#statisticsTab button,#moreTab button{color:#2b5fae}
-#accountsTab .account-tile{background:#fff!important;border:1px solid #e0e9f7!important;color:#263956!important}
-#accountsTab .account-detail-panel{background:#fff!important;color:#263956!important}
-#accountsTab .account-detail-stat{background:#f3f7ff!important;border-color:#e0e9f7!important}
-#statisticsTab .balance,#moreTab .balance{background:#f4f7fd!important;border-color:#e0e9f7!important;color:#263956!important}
-#statisticsTab .muted,#moreTab .muted{color:#8190aa!important}
-#ledgerTab .section-block{margin-left:0;margin-right:0}
-@media(max-width:430px){
- .app-header{min-height:150px;padding:24px 20px!important;margin-bottom:24px!important}
- .brand{gap:10px!important}.brand-mark{width:60px!important;height:60px!important;min-width:60px;font-size:34px!important}
- .brand b{font-size:22px!important}.brand small{font-size:9px!important;letter-spacing:1.4px!important}
- .header-actions{gap:6px!important}.header-actions .period-chip{height:52px!important;padding:0 10px!important;font-size:11px!important}
- .header-actions .notification-bell,.header-actions .dashboard-settings-button{width:46px!important;min-width:46px!important;height:52px!important;font-size:20px!important;border-radius:16px!important}
- .ledger-selector{margin:0 20px 22px!important}.ledger-selector b{font-size:22px!important}.ledger-selector small{font-size:12px!important}
- .ledger-account-dropdown>button{min-height:48px!important;padding:0 12px!important;font-size:12px!important}
- .balance-hero{margin:0 16px 22px!important;padding:24px 22px 20px!important;border-radius:30px!important}
- .hero-value{font-size:38px!important}.hero-split small{font-size:12px!important}
- #ledgerTab #ledgerRecentSection{margin:0 20px 24px!important}
- #ledgerTab .section-heading h3{font-size:21px!important}
- #ledgerTab .section-heading .ledger-search-trigger{width:58px!important;height:58px!important}
- .ledger-floating-add{width:100px!important;height:100px!important;right:22px!important;font-size:54px!important;bottom:calc(122px + env(safe-area-inset-bottom))!important}
- .bottom-nav{left:20px!important;right:20px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;border-radius:30px!important}
- .bottom-nav button{min-height:78px!important;font-size:12px!important}
- .bottom-nav button span{font-size:23px!important}
-}
-
-/* BUILD 12.3.0 SOURCE-ALIGNED UI — based on GEMIN FINANCE_LEDGER_FINAL(3).js
-   Presentation layer follows the approved Scriptable Dashboard screenshot. */
-:root{color-scheme:light!important;--ui-ink:#172542;--ui-muted:#8290aa;--ui-blue:#347ce8;--ui-border:#e1eafa}
-html,body{background:#f3f7ff!important;color:var(--ui-ink)!important}
-body{padding:0 14px calc(126px + env(safe-area-inset-bottom))!important;background:#f3f7ff!important;color:var(--ui-ink)!important}
-h2,h3,h4{color:var(--ui-ink)!important}
-.app-header{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:164px!important;margin:0 -14px 24px!important;padding:30px 22px 25px!important;border-radius:0 0 34px 34px!important;background:linear-gradient(115deg,#4b9df5 0%,#2460d6 100%)!important;box-shadow:0 18px 34px rgba(49,105,207,.16)!important}
-.brand{gap:14px!important}.brand-mark{width:72px!important;height:72px!important;border-radius:21px!important;background:#fff!important;color:#3477df!important;font-size:40px!important}
-.brand b{font-size:27px!important;letter-spacing:1.3px!important;color:#fff!important}.brand small{font-size:12px!important;letter-spacing:2px!important;color:rgba(255,255,255,.86)!important}
-.header-actions{gap:9px!important}.period-chip,.notification-bell,.dashboard-settings-button{height:58px!important;min-height:58px!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:19px!important;background:rgba(255,255,255,.13)!important;color:#fff!important;box-shadow:none!important}
-.period-chip{padding:0 16px!important;font-size:13px!important;font-weight:750!important}.notification-bell,.dashboard-settings-button{width:58px!important;padding:0!important;font-size:23px!important}.avatar{display:none!important}
-.ledger-selector{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 4px 26px!important}
-.ledger-selector b{font-size:25px!important;font-weight:800!important;color:#172542!important;letter-spacing:-.5px!important}.ledger-selector small{font-size:14px!important;color:#8794ad!important;margin-top:6px!important}
-.ledger-account-dropdown>button{min-height:54px!important;padding:0 18px!important;border:1px solid #d6e5ff!important;border-radius:19px!important;background:#edf4ff!important;color:#2d6fd2!important;font-size:14px!important;font-weight:750!important}
-#ledgerTab .quick-actions{display:none!important}
-#ledgerTab .section-block:has(#accountCards){display:none!important}
-.balance-hero{position:relative!important;min-height:510px!important;margin:0 0 26px!important;padding:30px 28px 24px!important;border:1px solid #e0eafa!important;border-radius:34px!important;background:linear-gradient(145deg,#fff 0%,#f5f8ff 100%)!important;color:#172542!important;box-shadow:0 16px 38px rgba(48,79,130,.09)!important;overflow:hidden!important}
-.balance-hero:after{content:""!important;position:absolute!important;right:16px!important;bottom:132px!important;width:205px!important;height:125px!important;opacity:.45!important;background:linear-gradient(180deg,transparent 0 22%,#dce9ff 22% 100%)!important;clip-path:polygon(0 68%,12% 48%,24% 58%,36% 22%,48% 43%,60% 9%,72% 30%,84% 0,100% 24%,100% 100%,0 100%)!important;pointer-events:none!important}
-.hero-top{position:relative!important;z-index:1;display:flex!important;align-items:center!important;justify-content:space-between!important;font-size:17px!important;color:#263754!important}
-.hero-title-actions{display:flex!important;align-items:center!important;gap:14px!important;font-size:17px!important;font-weight:750!important}
-.balance-visibility-toggle{width:58px!important;height:58px!important;padding:12px!important;border:1px solid #d9e7fb!important;border-radius:19px!important;background:#f4f8ff!important;color:#347ce7!important}
-.balance-visibility-toggle svg{width:28px!important;height:28px!important;stroke:currentColor!important;fill:none!important;stroke-width:2!important}
-.live-dot{font-size:12px!important;color:#347ce7!important;font-weight:800!important;letter-spacing:.8px!important}
-.hero-value{position:relative!important;z-index:1;margin:20px 0 3px!important;font-size:48px!important;font-weight:850!important;letter-spacing:-1.5px!important;color:#172542!important}
-.hero-sub{position:relative!important;z-index:1;font-size:16px!important;color:#8190aa!important}
-#totals.currency-strip{position:relative!important;z-index:2;display:flex!important;flex-wrap:wrap!important;gap:10px!important;overflow:visible!important;margin-top:34px!important;padding-bottom:4px!important}
-#totals .balance{min-width:118px!important;flex:0 0 auto!important;margin:0!important;padding:17px 18px!important;border:1px solid #dce8fa!important;border-radius:22px!important;background:#f2f6ff!important;color:#263d62!important;font-size:14px!important}
-#totals .amount{font-size:19px!important;color:#316bc5!important}
-.hero-split{position:relative!important;z-index:2;display:grid!important;grid-template-columns:1fr 1fr!important;gap:18px!important;margin-top:28px!important;padding-top:24px!important;border-top:1px solid #dce6f5!important}
-.hero-split>div{display:flex!important;align-items:center!important;gap:12px!important}.hero-split small{font-size:15px!important;color:#8190aa!important}.hero-split b{font-size:22px!important;color:#172542!important}
-.income-dot,.expense-dot{width:46px!important;height:46px!important;font-size:25px!important}.income-dot{background:#48bd91!important}.expense-dot{background:#e9607a!important}
-.section-block{margin:24px 0!important}.section-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 2px 14px!important}
-.section-heading h3{font-size:25px!important;font-weight:800!important;letter-spacing:-.5px!important;color:#172542!important;margin:0!important}
-.section-heading small{font-size:15px!important;color:#8290aa!important;margin-top:5px!important}
-.ledger-search-trigger{display:grid!important;place-items:center!important;width:66px!important;height:66px!important;margin:0!important;border:1px solid #dce8f8!important;border-radius:22px!important;background:#fff!important;color:#347ce8!important;box-shadow:0 5px 16px rgba(49,89,150,.06)!important}
-.ledger-search-icon{width:24px!important;height:24px!important;border:3px solid currentColor!important;border-radius:50%!important;position:relative!important}
-.ledger-search-icon:after{content:""!important;position:absolute!important;width:10px!important;height:3px!important;right:-8px!important;bottom:-4px!important;background:currentColor!important;transform:rotate(48deg)!important;border-radius:2px!important}
-#recentTransactions{min-height:86px!important;padding:15px 2px!important;border:1px solid #e0e9f7!important;border-radius:28px!important;background:#fff!important;box-shadow:0 9px 22px rgba(48,79,130,.06)!important;color:#8190aa!important}
-#recentTransactions p{padding:8px 14px!important;font-size:16px!important;color:#8190aa!important}
-.recent-row-button{background:#fff!important;color:#263956!important;border-bottom:1px solid #edf1f8!important}
-.recent-row-button .recent-main b{color:#243653!important}.recent-row-button .recent-main small,.recent-row-button .recent-side small{color:#8391a8!important}
-.ledger-floating-add{position:fixed!important;right:28px!important;bottom:calc(126px + env(safe-area-inset-bottom))!important;z-index:10040!important;width:120px!important;height:120px!important;border:0!important;border-radius:50%!important;background:linear-gradient(145deg,#5aa2f6,#3477e8)!important;color:#fff!important;font-size:62px!important;font-weight:300!important;box-shadow:0 14px 34px rgba(48,116,225,.3)!important}
-.bottom-nav{position:fixed!important;left:24px!important;right:24px!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;z-index:10030!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:5px!important;padding:10px!important;border:1px solid #e0e9f7!important;border-radius:34px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 12px 34px rgba(48,79,130,.12)!important;backdrop-filter:blur(18px)!important}
-.bottom-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-height:88px!important;margin:0!important;padding:10px 3px!important;border:0!important;border-radius:24px!important;background:transparent!important;color:#8190aa!important;font-size:13px!important;font-weight:650!important;box-shadow:none!important}
-.bottom-nav button span{font-size:25px!important}.bottom-nav button.active{background:#edf4ff!important;color:#3477e8!important}
-@media(max-width:430px){
- .app-header{min-height:164px!important;padding:28px 18px 25px!important}
- .brand{gap:10px!important}.brand-mark{width:52px!important;height:52px!important;min-width:52px!important;border-radius:16px!important;font-size:30px!important}
- .brand b{font-size:21px!important}.brand small{font-size:9px!important;letter-spacing:1.4px!important}
- .header-actions{gap:6px!important}.period-chip{height:48px!important;min-height:48px!important;padding:0 10px!important;font-size:11px!important}
- .notification-bell,.dashboard-settings-button{width:44px!important;height:48px!important;min-height:48px!important;font-size:19px!important;border-radius:15px!important}
- .ledger-selector{margin:0 3px 22px!important}.ledger-selector b{font-size:22px!important}.ledger-selector small{font-size:12px!important}
- .ledger-account-dropdown>button{min-height:48px!important;padding:0 12px!important;font-size:12px!important}
- .balance-hero{min-height:510px!important;padding:24px 18px 20px!important;border-radius:30px!important}
- .hero-value{font-size:38px!important}.hero-sub{font-size:12px!important}
- #totals.currency-strip{margin-top:28px!important;gap:8px!important}
- #totals .balance{min-width:0!important;padding:13px 15px!important;border-radius:18px!important;font-size:12px!important}
- #totals .amount{font-size:16px!important}
- .hero-split{margin-top:20px!important;padding-top:18px!important;gap:8px!important}
- .hero-split small{font-size:12px!important}.hero-split b{font-size:18px!important}
- .income-dot,.expense-dot{width:40px!important;height:40px!important}
- .section-heading h3{font-size:21px!important}.section-heading small{font-size:12px!important}
- .ledger-search-trigger{width:54px!important;height:54px!important;border-radius:18px!important}
- #recentTransactions{min-height:74px!important;border-radius:22px!important}
- #recentTransactions p{font-size:14px!important}
- .ledger-floating-add{width:80px!important;height:80px!important;right:22px!important;bottom:calc(112px + env(safe-area-inset-bottom))!important;font-size:48px!important}
- .bottom-nav{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;border-radius:27px!important}
- .bottom-nav button{min-height:72px!important;font-size:11px!important}.bottom-nav button span{font-size:22px!important}
-}
-
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -444,13 +273,13 @@ h2,h3,h4{color:var(--ui-ink)!important}
   </div>
 </section>
 
-<section class="section-block" id="ledgerRecentSection">
+<section class="section-block">
   <div class="section-heading"><div><h3>Recent Transactions</h3><small>Latest activity · Tap a row for details</small></div><div style="display:flex;align-items:center;gap:14px"><button class="section-action ledger-search-trigger" type="button" aria-label="Search transactions" title="Search transactions" onclick="openTransactionSearch()"><span class="ledger-search-icon" aria-hidden="true"></span></button></div></div>
   <div class="card recent-card"><div id="recentTransactions"><p class="muted">No recent transactions.</p></div></div>
   <button type="button" class="ledger-floating-add" aria-label="Add manual income or expense" onclick="openManualEntry()">+</button>
 </section>
 
-<section class="section-block" id="accountsOverviewSection">
+<section class="section-block">
   <div class="section-heading"><div><h3>My Accounts</h3><small>Linked accounts and wallets</small></div><span class="section-action" onclick="showDashboardTab('accounts')">View all</span></div>
   <div id="accountCards" class="account-strip"></div>
   <div id="archivedAccounts" class="muted" style="margin-top:10px"></div>
@@ -502,7 +331,7 @@ h2,h3,h4{color:var(--ui-ink)!important}
 
 
 
-<section class="section-block" id="statisticsOverviewSection">
+<section class="section-block">
   <div class="section-heading" id="statisticsSection"><div><h3>Statistics</h3><small>Cash flow and spending insights</small></div><button class="section-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()">Analyze</button></div>
   <div class="card statistics-card">
     <div class="stats-tabs" role="tablist">
@@ -528,7 +357,7 @@ h2,h3,h4{color:var(--ui-ink)!important}
 
 
 
-<section class="section-block" id="budgetPreviewSection">
+<section class="section-block">
   <div class="section-heading"><div><h3>Budget & Goals</h3><small>Monthly spending control</small></div><span class="section-action" onclick="document.getElementById('budgetCard').scrollIntoView({behavior:'smooth'})">Manage</span></div>
   <div class="card goals-card"><div id="budgetPreview"><p class="muted">Choose a month and load your budget dashboard below.</p></div></div>
 </section>
@@ -537,9 +366,9 @@ h2,h3,h4{color:var(--ui-ink)!important}
   <b>Cash Flow Overview · Monthly (LAK)</b>
   <p class="muted">Amounts use stored LAK equivalents. Internal transfers are excluded to avoid double counting.</p>
   <label>From Date</label>
-  <input id="insightFrom" type="date" value="2026-12-01">
+  <input id="insightFrom" type="date" value="2026-11-01">
   <label>To Date</label>
-  <input id="insightTo" type="date" value="2026-12-01">
+  <input id="insightTo" type="date" value="2026-11-30">
   <button class="green" type="button" onclick="loadFinancialInsights()">Analyze Financials</button>
   <div id="financialInsights"><p class="muted">Choose a period and tap Analyze Financials.</p></div>
 </div>
@@ -550,7 +379,7 @@ h2,h3,h4{color:var(--ui-ink)!important}
   <label>Report From Date</label>
   <input id="reportFrom" type="date" value="2026-01-01">
   <label>Report To Date</label>
-  <input id="reportTo" type="date" value="2026-12-01">
+  <input id="reportTo" type="date" value="2026-11-30">
   <button class="green" type="button" onclick="exportFinancialReport()">Export CSV + Excel</button>
   <div id="reportStatus" class="muted">Files will be prepared in the DEV reports folder and opened in the iOS share sheet.</div>
 </div>
@@ -696,9 +525,9 @@ h2,h3,h4{color:var(--ui-ink)!important}
   <label>Description</label>
   <input id="manualDescription" placeholder="e.g. Monthly salary / Groceries">
   <label>Date</label>
-  <input id="manualDate" type="date" value="2026-12-01">
+  <input id="manualDate" type="date" value="2026-11-30">
   <label>Time</label>
-  <input id="manualTime" type="time" value="00:01">
+  <input id="manualTime" type="time" value="17:42">
   <button class="green" id="manualSaveButton" type="button" onclick="submitManualTransaction()">Save Income / Expense</button>
   <button class="light" id="manualCancelEdit" type="button" style="display:none" onclick="cancelManualEdit()">Cancel Edit</button>
   <button class="light" type="button" onclick="closeManualEntry()">Close</button>
@@ -717,8 +546,8 @@ h2,h3,h4{color:var(--ui-ink)!important}
 <div class="muted" id="conversionNote">Enter amount, then tap Preview Rate.</div>
 </div>
 <label>Description</label><input id="note" placeholder="Optional transfer note">
-<label>Date</label><input id="date" type="date" value="2026-12-01">
-<label>Time</label><input id="time" type="time" value="00:01">
+<label>Date</label><input id="date" type="date" value="2026-11-30">
+<label>Time</label><input id="time" type="time" value="17:42">
 <button class="light" onclick="previewTransfer()">
   Preview Exchange Rate
 </button>
@@ -750,7 +579,7 @@ h2,h3,h4{color:var(--ui-ink)!important}
   <label>Account</label>
   <select id="txAccount" onchange="renderHistory()">
     <option value="">All Accounts</option>
-
+    
   </select>
   <label>Transaction Type</label>
   <select id="txType" onchange="renderHistory()">
@@ -762,7 +591,7 @@ h2,h3,h4{color:var(--ui-ink)!important}
   <label>Category</label>
   <select id="txCategory" onchange="renderHistory()">
     <option value="">All Categories</option>
-
+    
   </select>
   <label>Status</label>
   <select id="txStatus" onchange="renderHistory()">
@@ -777,10 +606,13 @@ h2,h3,h4{color:var(--ui-ink)!important}
  </div>
 </div>
 <div class="card" id="fullTransactionHistoryCard" style="display:none"><b>Transaction History</b><div id="history"></div></div>
-<div class="card"><b>Database Status</b><div class="muted">
-SQLite: not connected<br>Version: V27<br>
-Tables: 0<br>Transactions: 0
-</div></div>
+<div class="card" id="geminBridgeCard">
+  <b>Local DEV Database</b>
+  <p class="muted">SQLite V27 stored locally in Scriptable on this iPhone. GitHub Pages does not receive a copy of your database.</p>
+  <button class="green" type="button" onclick="connectGeminDatabase()">Connect DEV Database</button>
+  <div id="geminBridgeStatus" class="muted" style="margin-top:10px" aria-live="polite">Not connected</div>
+  <div id="geminBridgeDetails" class="muted" style="white-space:pre-wrap;margin-top:6px"></div>
+</div>
 
 <button class="light" onclick="sendAction({type:'REFRESH'})">
   Refresh Dashboard
@@ -790,20 +622,18 @@ Tables: 0<br>Transactions: 0
 <script>
 // Include the complete account list for archived-account management.
 // Serialize the complete native account list into WebView scope.
-const allAccounts=[];
-const accounts=[];
-const totals=[];
-const transactions=[];
-const allCategories=[];
-const manualIncomeCategories=[];
-const manualExpenseCategories=[];
-const incomingPreview=null;
-const incomingBudgetResult =
-  null;
-const incomingInsightsResult =
-  null;
-const dashboardInitialPeriod = {"year":2026,"month":12};
-const incomingTransactionAudit = null;
+let allAccounts=[];
+let accounts=[];
+let totals=[];
+let transactions=[];
+let allCategories=[];
+let manualIncomeCategories=[];
+let manualExpenseCategories=[];
+let incomingPreview=null;
+let incomingBudgetResult=null;
+let incomingInsightsResult=null;
+const dashboardInitialPeriod={"year":2026,"month":12};
+let incomingTransactionAudit=null;
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -814,7 +644,7 @@ function money(v){
 }
 function selectedDashboardMonthPrefix(){
  const from=document.getElementById("insightFrom")?.value||"";
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(from))return from.slice(0,7);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(from))return from.slice(0,7);
  const p=dashboardInitialPeriod||{};
  return String(p.year||"")+"-"+String(p.month||"").padStart(2,"0");
 }
@@ -1231,7 +1061,7 @@ function submitAccountManageForm(){
   const direction=(document.getElementById("amDirection")||{}).value||"";
   const note=(document.getElementById("amNote")||{}).value||"";
   if(!Number.isFinite(amount)||amount<=0){formError("Please enter an amount greater than zero.");return;}
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)){formError("Please select a valid date.");return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){formError("Please select a valid date.");return;}
   const dateParts=date.split("-").map(Number);
   const dateCheck=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
   if(dateCheck.getFullYear()!==dateParts[0]||dateCheck.getMonth()!==dateParts[1]-1||dateCheck.getDate()!==dateParts[2]){formError("Please select a valid calendar date.");return;}
@@ -1949,12 +1779,31 @@ function submitManualTransaction(){
 }
 
 function sendAction(action){
- const message="Local SQLite DEV connection is not active in this GitHub Pages preview. No data was saved or changed.";
- let toast=document.getElementById("geminPreviewNotice");
- if(!toast){toast=document.createElement("div");toast.id="geminPreviewNotice";toast.style.cssText="position:fixed;z-index:20000;left:14px;right:14px;bottom:calc(90px + env(safe-area-inset-bottom));padding:14px 16px;border-radius:14px;background:#7b2638;color:#fff;font-size:13px;line-height:1.45;box-shadow:0 8px 28px #0005";document.body.appendChild(toast);}
- toast.textContent=message;toast.style.display="block";
- clearTimeout(window.geminPreviewNoticeTimer);window.geminPreviewNoticeTimer=setTimeout(()=>toast.style.display="none",4500);
- console.warn("GEMIN preview action blocked; local connector required",action&&action.type);
+ if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
+ const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET"]);
+ if(writes.has(action.type)){
+  let message="Save this change to the local DEV database?";
+  if(action.type==="TRANSFER")message="Confirm this transfer? The exchange rate will be recalculated before saving.";
+  if(action.type==="CANCEL_TRANSFER")message="Cancel this transfer? Both sides will be reversed.";
+  if(action.type==="CANCEL_MANUAL_TRANSACTION")message="Cancel this transaction? The record and Audit Log will be retained.";
+  if(action.type==="HARD_DELETE_TRANSACTION")message="PERMANENTLY DELETE this transaction? This cannot be undone. A linked transfer will delete both sides.";
+  if(action.type==="ADD_BUDGET")message="Create this budget in the DEV database?";
+  if(action.type==="DELETE_OR_ARCHIVE_ACCOUNT")message="Archive or delete this account? Accounts with history will be archived.";
+  if(action.type==="CLEAR_NOTIFICATION_HISTORY")message="Clear notification history? The budget event registry will be preserved.";
+  if(!window.confirm(message))return;
+ }
+ const callback=new URL(window.location.href);
+ callback.searchParams.delete("gemin_result");
+ callback.searchParams.set("gemin_return","1");
+ const params=new URLSearchParams();
+ params.set("scriptName","GEMIN_WEB_BRIDGE");
+ params.set("geminAction",JSON.stringify(action));
+ params.set("x-success",callback.toString());
+ const url="scriptable:///run?"+params.toString();
+ const status=document.getElementById("geminBridgeStatus");
+ if(status)status.textContent="Opening Scriptable to process "+action.type+"…";
+ try{sessionStorage.setItem("gemin_pending_action",JSON.stringify(action));}catch(e){}
+ window.location.href=url;
 }
 
 // Render SQLite-backed dashboard sections before optional form initialization.
@@ -2048,8 +1897,8 @@ if(incomingPreview && incomingPreview.preview_input){
   document.getElementById("confirmBtn").disabled=false;
   document.getElementById("conversionNote").innerText=
    "Estimated receive: "+money(p.to_amount)+" "+p.to_currency+
-   "\\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")"+
-   "\\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
+   "\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")"+
+   "\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
  }
 }
 
@@ -2088,17 +1937,16 @@ function initializeDashboardTabs(){
  assign('.ledger-selector','ledger');
  assign('.quick-actions','ledger');
  assign('.balance-hero','ledger');
- assign('#ledgerRecentSection','ledger');
+ assign('#recentTransactions','ledger');
  assign('#txSearch','ledger');
  assign('#history','ledger');
- // Accounts: keep the complete My Accounts section together on Accounts tab.
- assign('#accountsOverviewSection','accounts');
- // Accounts: account detail panel and account creation form.
+ // Accounts: account cards, detail panel, and account creation form.
+ assign('#accountCards','accounts');
  assign('#accountDetailPanel','accounts');
  assign('#newAccountName','accounts');
  // Statistics: all analytics plus the complete Budget Dashboard and editor.
- assign('#statisticsOverviewSection','statistics');
- assign('#budgetPreviewSection','statistics');
+ assign('#statisticsSection','statistics');
+ assign('#budgetPreview','statistics');
  assign('#accountBalancesCard','statistics');
  assign('#reportsCard','statistics');
  assign('#budgetCard','statistics');
@@ -2109,10 +1957,10 @@ function initializeDashboardTabs(){
  });
  if(nav){
   nav.innerHTML=''+
-   '<button class="active" type="button" onclick="showDashboardTab(\\'ledger\\',this)"><span>▤</span>Ledger</button>'+
-   '<button type="button" onclick="showDashboardTab(\\'accounts\\',this)"><span>▣</span>Accounts</button>'+
-   '<button type="button" onclick="showDashboardTab(\\'statistics\\',this)"><span>◷</span>Statistics</button>'+
-   '<button type="button" onclick="showDashboardTab(\\'more\\',this)"><span>▦</span>More</button>';
+   '<button class="active" type="button" onclick="showDashboardTab(\'ledger\',this)"><span>▤</span>Ledger</button>'+
+   '<button type="button" onclick="showDashboardTab(\'accounts\',this)"><span>▣</span>Accounts</button>'+
+   '<button type="button" onclick="showDashboardTab(\'statistics\',this)"><span>◷</span>Statistics</button>'+
+   '<button type="button" onclick="showDashboardTab(\'more\',this)"><span>▦</span>More</button>';
  }
  // Always start a fresh Dashboard session at the top of the Ledger.
  // Keep the saved tab preference for future use, but do not restore it on launch.
@@ -2209,5 +2057,290 @@ scheduleDashboardTopReset();
 // inline handlers intact so WebKit resolves them in the document's own scope.
 
 </script>
+<script>
+function webCsvCell(value) {
+  const v = String(value ?? "");
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function webXmlEscape(value) {
+  return String(value ?? "").replace(/&/g,"&amp;")
+    .replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+}
+function webUtf8Bytes(str) {
+  const bin = unescape(encodeURIComponent(String(str)));
+  const out = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function webBase64FromBytes(bytes) {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  let out = "";
+  for (let i=0;i<bytes.length;i+=3) {
+    const a=bytes[i], hasB=i+1<bytes.length, hasC=i+2<bytes.length;
+    const b=hasB?bytes[i+1]:0, c=hasC?bytes[i+2]:0;
+    out += chars[a>>2] + chars[((a&3)<<4)|(b>>4)] +
+      (hasB?chars[((b&15)<<2)|(c>>6)]:"=") + (hasC?chars[c&63]:"=");
+  }
+  return out;
+}
+function webCrc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (let i=0;i<bytes.length;i++) {
+    crc ^= bytes[i];
+    for (let j=0;j<8;j++) crc = (crc>>>1) ^ ((crc&1)?0xEDB88320:0);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function webU16(n) { return [n&255,(n>>>8)&255]; }
+function webU32(n) { return [n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]; }
+function webConcatBytes(parts) {
+  let len=0; for (const p of parts) len += p.length;
+  const out=new Uint8Array(len); let at=0;
+  for (const p of parts) { out.set(p,at); at+=p.length; }
+  return out;
+}
+// Minimal standards-compliant ZIP writer (STORE method) for an OOXML .xlsx package.
+function webMakeZip(entries) {
+  const locals=[], centrals=[]; let offset=0;
+  for (const entry of entries) {
+    const name=webUtf8Bytes(entry.name), data=webUtf8Bytes(entry.data), crc=webCrc32(data);
+    const flags=0x0800, method=0, time=0, date=0x5B7B;
+    const local=webConcatBytes([
+      new Uint8Array([0x50,0x4b,0x03,0x04]), new Uint8Array(webU16(20)),
+      new Uint8Array(webU16(flags)), new Uint8Array(webU16(method)),
+      new Uint8Array(webU16(time)), new Uint8Array(webU16(date)),
+      new Uint8Array(webU32(crc)), new Uint8Array(webU32(data.length)),
+      new Uint8Array(webU32(data.length)), new Uint8Array(webU16(name.length)),
+      new Uint8Array(webU16(0)), name, data
+    ]);
+    locals.push(local);
+    const central=webConcatBytes([
+      new Uint8Array([0x50,0x4b,0x01,0x02]), new Uint8Array(webU16(20)),
+      new Uint8Array(webU16(20)), new Uint8Array(webU16(flags)),
+      new Uint8Array(webU16(method)), new Uint8Array(webU16(time)),
+      new Uint8Array(webU16(date)), new Uint8Array(webU32(crc)),
+      new Uint8Array(webU32(data.length)), new Uint8Array(webU32(data.length)),
+      new Uint8Array(webU16(name.length)), new Uint8Array(webU16(0)),
+      new Uint8Array(webU16(0)), new Uint8Array(webU16(0)), new Uint8Array(webU16(0)),
+      new Uint8Array(webU32(0)), new Uint8Array(webU32(offset)), name
+    ]);
+    centrals.push(central); offset += local.length;
+  }
+  let centralSize=0; for (const c of centrals) centralSize+=c.length;
+  const end=webConcatBytes([
+    new Uint8Array([0x50,0x4b,0x05,0x06]), new Uint8Array(webU16(0)),
+    new Uint8Array(webU16(0)), new Uint8Array(webU16(entries.length)),
+    new Uint8Array(webU16(entries.length)), new Uint8Array(webU32(centralSize)),
+    new Uint8Array(webU32(offset)), new Uint8Array(webU16(0))
+  ]);
+  return webConcatBytes([...locals,...centrals,end]);
+}
+function webColName(n) {
+  let s=""; while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26);} return s;
+}
+function webMakeWorksheet(rows) {
+  const xmlRows=[];
+  for(let ri=0;ri<rows.length;ri++){
+    const cells=[];
+    for(let ci=0;ci<rows[ri].length;ci++){
+      const v=rows[ri][ci], ref=webColName(ci+1)+(ri+1);
+      if(typeof v==="number" && Number.isFinite(v)) cells.push('<c r="'+ref+'"><v>'+String(v)+'</v></c>');
+      else if(v!==null && v!==undefined && String(v)!=="" && Number.isFinite(Number(v)) && typeof v!=="boolean" && /^-?\d+(\.\d+)?$/.test(String(v)))
+        cells.push('<c r="'+ref+'"><v>'+String(Number(v))+'</v></c>');
+      else cells.push('<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+webXmlEscape(v)+'</t></is></c>');
+    }
+    xmlRows.push('<row r="'+(ri+1)+'">'+cells.join("")+'</row>');
+  }
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData>'+xmlRows.join("")+'</sheetData></worksheet>';
+}
+function webMakeXlsx(sheetDefs) {
+  const contentTypes=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">',
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>',
+    '<Default Extension="xml" ContentType="application/xml"/>',
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'];
+  const rels=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>','</Relationships>'];
+  const wb=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'];
+  const wbRels=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'];
+  const entries=[{name:"_rels/.rels",data:rels.join("")}];
+  for(let i=0;i<sheetDefs.length;i++){
+    const id=i+1, safeName=webXmlEscape(sheetDefs[i].name);
+    contentTypes.push('<Override PartName="/xl/worksheets/sheet'+id+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+    wb.push('<sheet name="'+safeName+'" sheetId="'+id+'" r:id="rId'+id+'"/>');
+    wbRels.push('<Relationship Id="rId'+id+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+id+'.xml"/>');
+    entries.push({name:'xl/worksheets/sheet'+id+'.xml',data:webMakeWorksheet(sheetDefs[i].rows)});
+  }
+  contentTypes.push('</Types>'); wb.push('</sheets></workbook>'); wbRels.push('</Relationships>');
+  entries.push({name:"[Content_Types].xml",data:contentTypes.join("")});
+  entries.push({name:"xl/workbook.xml",data:wb.join("")});
+  entries.push({name:"xl/_rels/workbook.xml.rels",data:wbRels.join("")});
+  return webMakeZip(entries);
+}
 
-</body></html>
+
+</script>
+
+<script>
+// GEMIN WEB APP ADAPTER — source (3) UI + Scriptable SQLite V27 bridge.
+function showGeminToast(message){
+ let n=document.getElementById("geminToast");
+ if(!n){n=document.createElement("div");n.id="geminToast";n.style.cssText="position:fixed;z-index:30000;left:14px;right:14px;bottom:calc(100px + env(safe-area-inset-bottom));padding:14px 16px;background:#18365f;color:#fff;border-radius:14px;box-shadow:0 8px 28px #18365f33;font-size:13px;line-height:1.45";document.body.appendChild(n);}
+ n.textContent=String(message||"");n.style.display="block";
+ clearTimeout(window.geminToastTimer);window.geminToastTimer=setTimeout(()=>{n.style.display="none";},4500);
+}
+function connectGeminDatabase(){sendAction({type:"STATUS"});}
+function geminFillSelect(id,items,firstLabel,valueOf,labelOf){
+ const el=document.getElementById(id);if(!el)return;
+ const before=el.value;
+ let html=firstLabel!==null?'<option value="">'+esc(firstLabel)+'</option>':"";
+ html+=(items||[]).map(item=>'<option value="'+esc(valueOf(item))+'">'+esc(labelOf(item))+'</option>').join("");
+ el.innerHTML=html;
+ if(before&&Array.from(el.options).some(o=>o.value===before))el.value=before;
+}
+function applyGeminStatus(snapshot){
+ if(!snapshot)return;
+ allAccounts=Array.isArray(snapshot.accounts)?snapshot.accounts:[];
+ accounts=allAccounts.filter(a=>String(a.status||"").toUpperCase()==="ACTIVE");
+ totals=Array.isArray(snapshot.totals)?snapshot.totals:[];
+ transactions=Array.isArray(snapshot.transactions)?snapshot.transactions:[];
+ allCategories=Array.isArray(snapshot.allCategories)?snapshot.allCategories:[];
+ manualIncomeCategories=Array.isArray(snapshot.incomeCategories)?snapshot.incomeCategories:[];
+ manualExpenseCategories=Array.isArray(snapshot.expenseCategories)?snapshot.expenseCategories:[];
+ const menu=document.getElementById("ledgerAccountDropdownMenu");
+ if(menu)menu.innerHTML='<button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount(\\'ALL\\')">All Accounts</button>'+
+  accounts.map(a=>'<button type="button" data-ledger-account="'+esc(a.account_id)+'" onclick="selectLedgerAccount(&quot;'+esc(a.account_id)+'&quot;)">'+esc(a.account_name)+' · '+esc(a.currency)+'</button>').join("");
+ geminFillSelect("manualAccount",accounts,null,a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
+ geminFillSelect("fromAccount",accounts,"Select source account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
+ geminFillSelect("toAccount",accounts,"Select destination account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
+ geminFillSelect("txAccount",accounts,"All Accounts",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
+ geminFillSelect("txCategory",allCategories,"All Categories",c=>c.category_id,c=>c.category_name+" ("+c.flow_type+")");
+ geminFillSelect("budgetCategory",manualExpenseCategories,null,c=>c.category_id,c=>c.category_name);
+ const dbStatus=document.getElementById("geminBridgeStatus");
+ const details=document.getElementById("geminBridgeDetails");
+ if(dbStatus)dbStatus.textContent="Connected · SQLite V"+snapshot.version+" · Integrity "+snapshot.integrity;
+ if(details)details.textContent=
+  "Accounts: "+accounts.length+" active / "+allAccounts.length+" total"+
+  "\nTransactions: "+(snapshot.counts&&snapshot.counts.transactions!==undefined?snapshot.counts.transactions:transactions.length)+
+  "\nTables: "+snapshot.tables;
+ try{bindAccountManagementControls();}catch(e){}
+ try{render();}catch(e){showGeminToast("Dashboard render error: "+String(e));}
+ try{renderHistory();}catch(e){}
+ try{updateCurrencies();}catch(e){}
+ try{updateManualCategories();}catch(e){}
+ try{applyBalanceVisibility();}catch(e){}
+ try{if(selectedLedgerAccountID!=="ALL"&&!accounts.some(a=>String(a.account_id)===String(selectedLedgerAccountID)))selectLedgerAccount("ALL");}catch(e){}
+}
+function geminShowNotificationCenter(data){
+ const history=data&&data.history?data.history:{items:[],total:0,unread:0};
+ const items=history.items||[];
+ let old=document.getElementById("geminNotificationOverlay");if(old)old.remove();
+ const overlay=document.createElement("div");overlay.id="geminNotificationOverlay";
+ overlay.style.cssText="position:fixed;inset:0;z-index:20000;background:rgba(18,35,62,.45);display:flex;align-items:flex-end;padding:12px;box-sizing:border-box";
+ const itemHTML=items.length?items.map(n=>'<div style="padding:12px 0;border-bottom:1px solid #e8eef7"><div style="display:flex;justify-content:space-between;gap:10px"><b style="color:#1d2e4b;font-size:13px">'+esc(n.title||n.event_type||"Notification")+'</b><small style="color:#8794aa">'+esc(n.read_status||"")+'</small></div><div style="font-size:12px;color:#61718a;margin-top:5px;line-height:1.45">'+esc(n.message||n.description_snapshot||"")+'</div><small style="display:block;margin-top:5px;color:#8794aa">'+esc(n.created_at||"")+'</small><button type="button" style="width:auto;padding:7px 10px;margin-top:8px" onclick="sendAction({type:\''+(n.read_status==="READ"?"MARK_NOTIFICATION_UNREAD":"MARK_NOTIFICATION_READ")+'\',data:{notification_id:\''+esc(n.notification_id)+'\'}})">'+(n.read_status==="READ"?"Mark Unread":"Mark Read")+'</button></div>').join(""):'<p class="muted">No notifications.</p>';
+ overlay.innerHTML='<div style="width:100%;max-width:620px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:18px;color:#20324f;box-shadow:0 16px 50px #142b4c33"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:18px">Notification Center</b><div style="font-size:11px;color:#8290aa;margin-top:4px">'+Number(history.unread||0)+' unread · '+Number(history.total||0)+' total</div></div><button type="button" style="width:40px;padding:8px;margin:0" onclick="document.getElementById(\\'geminNotificationOverlay\\').remove()">✕</button></div><div style="display:flex;gap:8px;margin:12px 0"><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'MARK_ALL_NOTIFICATIONS_READ\'})">Mark All Read</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'GET_NOTIFICATION_SETTINGS\'})">Settings</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'CLEAR_NOTIFICATION_HISTORY\'})">Clear</button></div>'+itemHTML+(history.total>items.length?'<button type="button" onclick="sendAction({type:\'GET_NOTIFICATION_HISTORY\',data:{limit:30,offset:'+items.length+'}})">Load More</button>':"")+'</div>';
+ document.body.appendChild(overlay);
+}
+function geminShowNotificationSettings(data){
+ const list=data&&data.settings||[];
+ let old=document.getElementById("geminNotificationSettings");if(old)old.remove();
+ const names={push_budget_warning:"Budget warning alerts",push_budget_over:"Over-budget alerts",push_no_budget:"No-budget alerts",push_uncategorized:"Uncategorized expense alerts",badge_enabled:"App badge",privacy_mode:"Notification privacy"};
+ const rows=list.map(x=>{
+  const isPrivacy=x.setting_key==="privacy_mode";
+  return '<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e8eef7;color:#263956;font-size:13px">'+esc(names[x.setting_key]||x.setting_key)+'<select style="width:auto;min-width:105px;margin:0;padding:8px" onchange="sendAction({type:\'UPDATE_NOTIFICATION_SETTINGS\',data:{setting_key:\''+esc(x.setting_key)+'\',setting_value:this.value}})">'+(isPrivacy?'<option value="PRIVACY" '+(x.setting_value==="PRIVACY"?"selected":"")+'>Private</option><option value="DETAILED" '+(x.setting_value==="DETAILED"?"selected":"")+'>Detailed</option>':'<option value="true" '+(String(x.setting_value)==="true"?"selected":"")+'>On</option><option value="false" '+(String(x.setting_value)!=="true"?"selected":"")+'>Off</option>')+'</select></label>';
+ }).join("");
+ const overlay=document.createElement("div");overlay.id="geminNotificationSettings";overlay.style.cssText="position:fixed;inset:0;z-index:20010;background:rgba(18,35,62,.45);display:flex;align-items:flex-end;padding:12px";
+ overlay.innerHTML='<div style="width:100%;background:#fff;border-radius:22px;padding:18px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#20324f">Notification Settings</b><button style="width:40px;margin:0" onclick="document.getElementById(\\'geminNotificationSettings\\').remove()">✕</button></div>'+rows+'</div>';
+ document.body.appendChild(overlay);
+}
+function geminDownloadBlob(name,blob){
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function geminDownloadReport(r){
+ const headers=["Transaction ID","Reference ID","Date & Time","Type","Report Class","Description","Account","Category","Original Amount","Currency","Amount LAK"];
+ const csvCell=value=>{const v=String(value??"");return /[",\\r\\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ const rows=[["sep=,"],headers];
+ (r.transactions||[]).forEach(t=>rows.push([t.transaction_id,t.reference_id,t.occurred_at,t.transaction_type,t.report_class,t.description,t.account_name,t.category_name,t.amount,t.currency,t.amount_lak]));
+ const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+ geminDownloadBlob("GEMIN_FINANCE_REPORT_"+r.from_date+"_to_"+r.to_date+".csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const summaryRows=[["Metric","Value","Currency"],["Income",Number(r.income_lak||0),"LAK"],["Expense",Number(r.expense_lak||0),"LAK"],["Net Result",Number(r.net_lak||0),"LAK"],["Income Count",Number(r.income_count||0),"Transactions"],["Expense Count",Number(r.expense_count||0),"Transactions"],["From Date",r.from_date,""],["To Date",r.to_date,""]];
+ const monthlyRows=[["Month","Type","Total LAK","Count"],...(r.monthly||[]).map(x=>[x.period,x.report_class,Number(x.total_lak||0),Number(x.transaction_count||0)])];
+ const categoryRows=[["Category","Total LAK","Count"],...(r.expense_categories||[]).map(x=>[x.category_name,Number(x.total_lak||0),Number(x.transaction_count||0)])];
+ const accountRows=[["Account","Currency","Type","Total LAK","Count"],...(r.account_breakdown||[]).map(x=>[x.account_name,x.currency,x.report_class,Number(x.total_lak||0),Number(x.transaction_count||0)])];
+ const transactionData=[headers,...(r.transactions||[]).map(t=>[t.transaction_id,t.reference_id,t.occurred_at,t.transaction_type,t.report_class,t.description,t.account_name,t.category_name,Number(t.amount||0),t.currency,Number(t.amount_lak||0)])];
+ const bytes=webMakeXlsx([{name:"Summary",rows:summaryRows},{name:"Monthly",rows:monthlyRows},{name:"By Category",rows:categoryRows},{name:"By Account",rows:accountRows},{name:"Transactions",rows:transactionData}]);
+ geminDownloadBlob("GEMIN_FINANCE_REPORT_"+r.from_date+"_to_"+r.to_date+".xlsx",new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+ const status=document.getElementById("reportStatus");if(status)status.textContent="CSV and XLSX downloaded.";
+}
+function handleGeminBridgeResponse(payload){
+ window.geminBridgeBusy=false;
+ if(!payload||payload.ok!==true){
+  const error=payload&&payload.error?payload.error:"Bridge returned an invalid response.";
+  const st=document.getElementById("geminBridgeStatus");if(st)st.textContent="Connection/action failed · "+error;
+  showGeminToast(error);return;
+ }
+ if(payload.status)applyGeminStatus(payload.status);
+ const data=payload.data||{};
+ const st=document.getElementById("geminBridgeStatus");
+ if(payload.type==="STATUS"){
+  if(!payload.status)applyGeminStatus(data);
+  showGeminToast("Connected to local DEV SQLite.");
+ }else if(payload.type==="GET_FINANCIAL_INSIGHTS"){
+  renderFinancialInsights(data);showGeminToast("Financial insights updated.");
+ }else if(payload.type==="BUDGET_OVERVIEW"){
+  renderBudget(data);showGeminToast("Budget dashboard loaded.");
+ }else if(payload.type==="RATE_PREVIEW"){
+  const p=data;
+  if(p.preview_input){
+   document.getElementById("fromAccount").value=p.from_account_id;
+   document.getElementById("toAccount").value=p.to_account_id;
+   document.getElementById("fromAmount").value=p.from_amount;
+   document.getElementById("date").value=p.preview_input.date;
+   document.getElementById("time").value=p.preview_input.time;
+   document.getElementById("note").value=p.preview_input.note||"";
+   updateCurrencies();lastPreview=transferData();document.getElementById("confirmBtn").disabled=false;
+   document.getElementById("conversionNote").innerText="Estimated receive: "+money(p.to_amount)+" "+p.to_currency+"\\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")\\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
+  }
+  showGeminToast("Exchange rate preview ready.");
+ }else if(payload.type==="GET_TRANSACTION_AUDIT"){
+  if(data.transaction&&!transactions.some(t=>t.transaction_id===data.transaction.transaction_id))transactions.unshift(data.transaction);
+  if(data.transaction)viewTransactionDetails(data.transaction.transaction_id,data.audit_history||[]);
+ }else if(payload.type==="OPEN_NOTIFICATION_CENTER"){
+  geminShowNotificationCenter(data);
+ }else if(payload.type==="GET_NOTIFICATION_SETTINGS"){
+  geminShowNotificationSettings(data);
+ }else if(payload.type==="GET_NOTIFICATION_HISTORY"){
+  geminShowNotificationCenter({history:data});
+ }else if(payload.type==="GET_FINANCIAL_REPORT"){
+  geminDownloadReport(data);
+ }else if(payload.type==="GET_NOTIFICATION_SETTINGS"){
+  geminShowNotificationSettings(data);
+ }else if(payload.type==="BUDGET_CHECK_ALERTS"){
+  showGeminToast("Legacy manual alert check is disabled; no new alert was created.");
+ }else if(payload.type==="ADD_BUDGET"&&data.budget){
+  renderBudget(data.budget);showGeminToast("Budget saved successfully.");
+ }else{
+  const message=data.message||"Action completed.";
+  showGeminToast(message);
+ }
+ if(payload.type==="MARK_NOTIFICATION_READ"||payload.type==="MARK_NOTIFICATION_UNREAD"||payload.type==="MARK_ALL_NOTIFICATIONS_READ"||payload.type==="CLEAR_NOTIFICATION_HISTORY"){
+  sendAction({type:"GET_NOTIFICATION_HISTORY",data:{limit:30,offset:0}});
+ }
+ if(st&&payload.status)st.textContent="Connected · SQLite V"+payload.status.version+" · Integrity "+payload.status.integrity;
+}
+function consumeGeminBridgeReturn(){
+ const params=new URLSearchParams(window.location.search);
+ const raw=params.get("gemin_result");
+ if(!raw)return;
+ params.delete("gemin_result");params.delete("gemin_return");
+ const q=params.toString();history.replaceState({}, "", window.location.pathname+(q?"?"+q:"")+window.location.hash);
+ try{handleGeminBridgeResponse(JSON.parse(raw));}catch(e){showGeminToast("Could not read Scriptable response: "+String(e));}
+}
+document.addEventListener("DOMContentLoaded",function(){consumeGeminBridgeReturn();});
+window.addEventListener("pageshow",consumeGeminBridgeReturn);
+</script></body></html>
