@@ -2338,6 +2338,7 @@ function handleGeminBridgeResponse(payload){
  const st=document.getElementById("geminBridgeStatus");
  if(payload.type==="STATUS"){
   if(!payload.status)applyGeminStatus(data);
+  if(payload.insights)renderFinancialInsights(payload.insights);
   showGeminToast("Connected to local DEV SQLite.");
  }else if(payload.type==="MIGRATE_V26"){
   showGeminToast("V26 migration "+(data.migrated?"completed":"already installed")+". Backup: "+(data.backup||"not required"));
