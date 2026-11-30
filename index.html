@@ -1845,9 +1845,7 @@ if(incomingInsightsResult){
   renderFinancialInsights(null);
   // Load current-month KPIs and charts automatically on first dashboard open.
   // This calls the existing read-only SQLite insights operation; no data is written.
-  if (!incomingBudgetResult) {
-    setTimeout(() => loadFinancialInsights(), 250);
-  }
+  // GitHub Pages requires an explicit user tap before opening the local Scriptable bridge.
 }
 document.getElementById("newBudgetYear").value =
   dashboardInitialPeriod.year;
@@ -2184,9 +2182,7 @@ function webMakeXlsx(sheetDefs) {
 }
 
 
-</script>
-
-<script>
+</scri<script>
 // GEMIN WEB APP ADAPTER — source (3) UI + Scriptable SQLite V27 bridge.
 function showGeminToast(message){
  let n=document.getElementById("geminToast");
@@ -2213,7 +2209,7 @@ function applyGeminStatus(snapshot){
  manualIncomeCategories=Array.isArray(snapshot.incomeCategories)?snapshot.incomeCategories:[];
  manualExpenseCategories=Array.isArray(snapshot.expenseCategories)?snapshot.expenseCategories:[];
  const menu=document.getElementById("ledgerAccountDropdownMenu");
- if(menu)menu.innerHTML='<button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount(\\'ALL\\')">All Accounts</button>'+
+ if(menu)menu.innerHTML='<button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount(\'ALL\')">All Accounts</button>'+
   accounts.map(a=>'<button type="button" data-ledger-account="'+esc(a.account_id)+'" onclick="selectLedgerAccount(&quot;'+esc(a.account_id)+'&quot;)">'+esc(a.account_name)+' · '+esc(a.currency)+'</button>').join("");
  geminFillSelect("manualAccount",accounts,null,a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
  geminFillSelect("fromAccount",accounts,"Select source account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
@@ -2243,7 +2239,7 @@ function geminShowNotificationCenter(data){
  const overlay=document.createElement("div");overlay.id="geminNotificationOverlay";
  overlay.style.cssText="position:fixed;inset:0;z-index:20000;background:rgba(18,35,62,.45);display:flex;align-items:flex-end;padding:12px;box-sizing:border-box";
  const itemHTML=items.length?items.map(n=>'<div style="padding:12px 0;border-bottom:1px solid #e8eef7"><div style="display:flex;justify-content:space-between;gap:10px"><b style="color:#1d2e4b;font-size:13px">'+esc(n.title||n.event_type||"Notification")+'</b><small style="color:#8794aa">'+esc(n.read_status||"")+'</small></div><div style="font-size:12px;color:#61718a;margin-top:5px;line-height:1.45">'+esc(n.message||n.description_snapshot||"")+'</div><small style="display:block;margin-top:5px;color:#8794aa">'+esc(n.created_at||"")+'</small><button type="button" style="width:auto;padding:7px 10px;margin-top:8px" onclick="sendAction({type:\''+(n.read_status==="READ"?"MARK_NOTIFICATION_UNREAD":"MARK_NOTIFICATION_READ")+'\',data:{notification_id:\''+esc(n.notification_id)+'\'}})">'+(n.read_status==="READ"?"Mark Unread":"Mark Read")+'</button></div>').join(""):'<p class="muted">No notifications.</p>';
- overlay.innerHTML='<div style="width:100%;max-width:620px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:18px;color:#20324f;box-shadow:0 16px 50px #142b4c33"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:18px">Notification Center</b><div style="font-size:11px;color:#8290aa;margin-top:4px">'+Number(history.unread||0)+' unread · '+Number(history.total||0)+' total</div></div><button type="button" style="width:40px;padding:8px;margin:0" onclick="document.getElementById(\\'geminNotificationOverlay\\').remove()">✕</button></div><div style="display:flex;gap:8px;margin:12px 0"><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'MARK_ALL_NOTIFICATIONS_READ\'})">Mark All Read</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'GET_NOTIFICATION_SETTINGS\'})">Settings</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'CLEAR_NOTIFICATION_HISTORY\'})">Clear</button></div>'+itemHTML+(history.total>items.length?'<button type="button" onclick="sendAction({type:\'GET_NOTIFICATION_HISTORY\',data:{limit:30,offset:'+items.length+'}})">Load More</button>':"")+'</div>';
+ overlay.innerHTML='<div style="width:100%;max-width:620px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:18px;color:#20324f;box-shadow:0 16px 50px #142b4c33"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:18px">Notification Center</b><div style="font-size:11px;color:#8290aa;margin-top:4px">'+Number(history.unread||0)+' unread · '+Number(history.total||0)+' total</div></div><button type="button" style="width:40px;padding:8px;margin:0" onclick="document.getElementById(\'geminNotificationOverlay\').remove()">✕</button></div><div style="display:flex;gap:8px;margin:12px 0"><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'MARK_ALL_NOTIFICATIONS_READ\'})">Mark All Read</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'GET_NOTIFICATION_SETTINGS\'})">Settings</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'CLEAR_NOTIFICATION_HISTORY\'})">Clear</button></div>'+itemHTML+(history.total>items.length?'<button type="button" onclick="sendAction({type:\'GET_NOTIFICATION_HISTORY\',data:{limit:30,offset:'+items.length+'}})">Load More</button>':"")+'</div>';
  document.body.appendChild(overlay);
 }
 function geminShowNotificationSettings(data){
@@ -2255,7 +2251,7 @@ function geminShowNotificationSettings(data){
   return '<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e8eef7;color:#263956;font-size:13px">'+esc(names[x.setting_key]||x.setting_key)+'<select style="width:auto;min-width:105px;margin:0;padding:8px" onchange="sendAction({type:\'UPDATE_NOTIFICATION_SETTINGS\',data:{setting_key:\''+esc(x.setting_key)+'\',setting_value:this.value}})">'+(isPrivacy?'<option value="PRIVACY" '+(x.setting_value==="PRIVACY"?"selected":"")+'>Private</option><option value="DETAILED" '+(x.setting_value==="DETAILED"?"selected":"")+'>Detailed</option>':'<option value="true" '+(String(x.setting_value)==="true"?"selected":"")+'>On</option><option value="false" '+(String(x.setting_value)!=="true"?"selected":"")+'>Off</option>')+'</select></label>';
  }).join("");
  const overlay=document.createElement("div");overlay.id="geminNotificationSettings";overlay.style.cssText="position:fixed;inset:0;z-index:20010;background:rgba(18,35,62,.45);display:flex;align-items:flex-end;padding:12px";
- overlay.innerHTML='<div style="width:100%;background:#fff;border-radius:22px;padding:18px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#20324f">Notification Settings</b><button style="width:40px;margin:0" onclick="document.getElementById(\\'geminNotificationSettings\\').remove()">✕</button></div>'+rows+'</div>';
+ overlay.innerHTML='<div style="width:100%;background:#fff;border-radius:22px;padding:18px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#20324f">Notification Settings</b><button style="width:40px;margin:0" onclick="document.getElementById(\'geminNotificationSettings\').remove()">✕</button></div>'+rows+'</div>';
  document.body.appendChild(overlay);
 }
 function geminDownloadBlob(name,blob){
@@ -2263,10 +2259,10 @@ function geminDownloadBlob(name,blob){
 }
 function geminDownloadReport(r){
  const headers=["Transaction ID","Reference ID","Date & Time","Type","Report Class","Description","Account","Category","Original Amount","Currency","Amount LAK"];
- const csvCell=value=>{const v=String(value??"");return /[",\\r\\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+ const csvCell=value=>{const v=String(value??"");return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
  const rows=[["sep=,"],headers];
  (r.transactions||[]).forEach(t=>rows.push([t.transaction_id,t.reference_id,t.occurred_at,t.transaction_type,t.report_class,t.description,t.account_name,t.category_name,t.amount,t.currency,t.amount_lak]));
- const csv="\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n");
+ const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
  geminDownloadBlob("GEMIN_FINANCE_REPORT_"+r.from_date+"_to_"+r.to_date+".csv",new Blob([csv],{type:"text/csv;charset=utf-8"}));
  const summaryRows=[["Metric","Value","Currency"],["Income",Number(r.income_lak||0),"LAK"],["Expense",Number(r.expense_lak||0),"LAK"],["Net Result",Number(r.net_lak||0),"LAK"],["Income Count",Number(r.income_count||0),"Transactions"],["Expense Count",Number(r.expense_count||0),"Transactions"],["From Date",r.from_date,""],["To Date",r.to_date,""]];
  const monthlyRows=[["Month","Type","Total LAK","Count"],...(r.monthly||[]).map(x=>[x.period,x.report_class,Number(x.total_lak||0),Number(x.transaction_count||0)])];
@@ -2304,7 +2300,7 @@ function handleGeminBridgeResponse(payload){
    document.getElementById("time").value=p.preview_input.time;
    document.getElementById("note").value=p.preview_input.note||"";
    updateCurrencies();lastPreview=transferData();document.getElementById("confirmBtn").disabled=false;
-   document.getElementById("conversionNote").innerText="Estimated receive: "+money(p.to_amount)+" "+p.to_currency+"\\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")\\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
+   document.getElementById("conversionNote").innerText="Estimated receive: "+money(p.to_amount)+" "+p.to_currency+"\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
   }
   showGeminToast("Exchange rate preview ready.");
  }else if(payload.type==="GET_TRANSACTION_AUDIT"){
@@ -2343,4 +2339,4 @@ function consumeGeminBridgeReturn(){
 }
 document.addEventListener("DOMContentLoaded",function(){consumeGeminBridgeReturn();});
 window.addEventListener("pageshow",consumeGeminBridgeReturn);
-</script></body></html>
+</script>ript></body></html>
