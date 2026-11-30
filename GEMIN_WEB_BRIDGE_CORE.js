@@ -5777,10 +5777,22 @@ async function __webRunAction(action, engineSource) {
     "GET_FINANCIAL_INSIGHTS","GET_FINANCIAL_REPORT"
   ]);
   if (type === "STATUS" || type === "REFRESH") {
-    const snapshot = await verifyDB(engineSource, fm.read(dbPath).toBase64String());
-    // Send the snapshot once; the previous duplicate data/status payload doubled
-    // the Safari x-success URL without adding any information.
-    return {ok:true,type:"STATUS",status:__webClean(snapshot)};
+    const database = fm.read(dbPath).toBase64String();
+    const snapshot = await verifyDB(engineSource, database);
+    // Match the Scriptable Dashboard's automatic current-month insights load,
+    // but return it in the same iPhone hand-off as the initial DB snapshot.
+    const today = new Date();
+    const localDate = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const insights = await runSQL(engineSource,database,{
+      type:"GET_FINANCIAL_INSIGHTS",
+      data:{
+        from_date:localDate(new Date(today.getFullYear(),today.getMonth(),1)),
+        to_date:localDate(today)
+      },
+      created_at:now
+    });
+    if(!insights.ok)throw new Error(insights.error||"Unable to load initial financial insights");
+    return {ok:true,type:"STATUS",status:__webClean(snapshot),insights:__webClean(insights)};
   }
   if (type === "OPEN_NOTIFICATION_CENTER") {
     const db = fm.read(dbPath).toBase64String();
