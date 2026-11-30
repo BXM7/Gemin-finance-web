@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GEMIN FINANCE">
+<link rel="manifest" href="./manifest.json"><title>GEMIN FINANCE</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#142033;--line:#293b52;--muted:#98a8bd;--text:#f5f7fb;--green:#35d6a0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#142338,#0b1220 420px);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0}.brand{font-size:11px;letter-spacing:.16em;color:var(--muted)}.brand strong{display:block;color:white;font-size:20px;letter-spacing:.03em;margin-top:4px}
+h1{font-size:23px;margin:14px 0 4px}.sub{color:var(--muted);font-size:13px}.balance{background:linear-gradient(135deg,#1b4053,#17463e);border:1px solid #32665c;border-radius:22px;padding:20px;margin:20px 0}.label{font-size:13px;color:#c7dcd9}.amount{font-size:34px;font-weight:750;margin:10px 0}.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid #47746b;border-radius:20px;padding:6px 10px;font-size:12px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 25px}.actions button{background:var(--panel);border:1px solid var(--line);border-radius:14px;color:white;padding:13px 3px;font-size:12px}.actions b{display:block;color:var(--green);font-size:21px;margin-bottom:5px}
+.section{display:flex;justify-content:space-between;margin:22px 0 10px}.section h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.empty{text-align:center;color:var(--muted);line-height:1.7}
+.warning{margin-top:18px;background:#2b251a;border:1px solid #65502d;border-radius:13px;padding:13px;color:#f1d8a6;font-size:12px;line-height:1.5}
+nav{position:fixed;bottom:0;left:0;right:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:#0b1220ee;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}nav button{border:0;background:none;color:var(--muted);padding:8px 0;font-size:11px}nav button:first-child{color:var(--green);background:#1b3540;border-radius:12px}nav b{display:block;font-size:18px;margin-bottom:3px}
+#status{text-align:center;color:var(--muted);font-size:11px;margin:15px}
+</style></head><body>
+<header><div class="brand">PERSONAL FINANCE<strong>GEMIN FINANCE</strong></div><div class="muted" id="month"></div></header>
+<h1>Overview</h1><div class="sub">Your financial picture at a glance</div>
+<section class="balance"><div class="label">Total balance · Local workspace</div><div class="amount">LAK 0</div><div class="pills"><span class="pill">LAK</span><span class="pill">THB</span><span class="pill">USD</span><span class="pill">CNY</span></div></section>
+<div class="actions"><button><b>＋</b>Income</button><button><b>－</b>Expense</button><button><b>⇄</b>Transfer</button><button><b>◎</b>Budget</button></div>
+<div class="section"><h2>Accounts</h2><span class="muted">Local data</span></div><div class="card empty">No accounts imported yet.<br>Original DEV data remains untouched.</div>
+<div class="section"><h2>Recent transactions</h2><span class="muted">Latest activity</span></div><div class="card empty">No transactions loaded.</div>
+<div class="warning"><strong>Migration-safe preview</strong><br>This is only the first Web App shell. Your Scriptable SQLite V27 database and notification queue have not been uploaded, imported, changed, or deleted. Do not enter real transactions yet.</div>
+<div id="status">Checking local browser storage…</div>
+<nav><button><b>⌂</b>Home</button><button><b>▤</b>Accounts</button><button><b>◷</b>Statistics</button><button><b>☰</b>More</button></nav>
+<script>
+document.getElementById('month').textContent=new Date().toLocaleDateString('en-US',{month:'short',year:'numeric'});
+try{let r=indexedDB.open('gemin_finance_web',1);r.onupgradeneeded=()=>r.result.createObjectStore('meta');r.onsuccess=()=>{r.result.close();document.getElementById('status').textContent='Local browser storage available · no ledger imported'};r.onerror=()=>document.getElementById('status').textContent='Local storage unavailable'}catch(e){document.getElementById('status').textContent='Local storage unavailable'}
+</script></body></html>
