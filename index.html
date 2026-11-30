@@ -223,6 +223,12 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .recent-day-label{font-size:11px}
  .recent-day-totals{font-size:9px;gap:2px 7px}
 }
+/* GEMIN LEDGER UI FIX — match the approved Scriptable dashboard layout */
+#ledgerTab .quick-actions{display:none!important}
+#ledgerTab #ledgerRecentSection{margin-top:18px}
+#ledgerTab .ledger-floating-add{display:flex!important}
+#accountsTab #accountsOverviewSection{display:block}
+#statisticsTab #statisticsOverviewSection,#statisticsTab #budgetPreviewSection{display:block}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -271,13 +277,13 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   </div>
 </section>
 
-<section class="section-block">
+<section class="section-block" id="ledgerRecentSection">
   <div class="section-heading"><div><h3>Recent Transactions</h3><small>Latest activity · Tap a row for details</small></div><div style="display:flex;align-items:center;gap:14px"><button class="section-action ledger-search-trigger" type="button" aria-label="Search transactions" title="Search transactions" onclick="openTransactionSearch()"><span class="ledger-search-icon" aria-hidden="true"></span></button></div></div>
   <div class="card recent-card"><div id="recentTransactions"><p class="muted">No recent transactions.</p></div></div>
   <button type="button" class="ledger-floating-add" aria-label="Add manual income or expense" onclick="openManualEntry()">+</button>
 </section>
 
-<section class="section-block">
+<section class="section-block" id="accountsOverviewSection">
   <div class="section-heading"><div><h3>My Accounts</h3><small>Linked accounts and wallets</small></div><span class="section-action" onclick="showDashboardTab('accounts')">View all</span></div>
   <div id="accountCards" class="account-strip"></div>
   <div id="archivedAccounts" class="muted" style="margin-top:10px"></div>
@@ -329,7 +335,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 
 
-<section class="section-block">
+<section class="section-block" id="statisticsOverviewSection">
   <div class="section-heading" id="statisticsSection"><div><h3>Statistics</h3><small>Cash flow and spending insights</small></div><button class="section-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()">Analyze</button></div>
   <div class="card statistics-card">
     <div class="stats-tabs" role="tablist">
@@ -355,7 +361,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 
 
-<section class="section-block">
+<section class="section-block" id="budgetPreviewSection">
   <div class="section-heading"><div><h3>Budget & Goals</h3><small>Monthly spending control</small></div><span class="section-action" onclick="document.getElementById('budgetCard').scrollIntoView({behavior:'smooth'})">Manage</span></div>
   <div class="card goals-card"><div id="budgetPreview"><p class="muted">Choose a month and load your budget dashboard below.</p></div></div>
 </section>
@@ -1915,16 +1921,17 @@ function initializeDashboardTabs(){
  assign('.ledger-selector','ledger');
  assign('.quick-actions','ledger');
  assign('.balance-hero','ledger');
- assign('#recentTransactions','ledger');
+ assign('#ledgerRecentSection','ledger');
  assign('#txSearch','ledger');
  assign('#history','ledger');
- // Accounts: account cards, detail panel, and account creation form.
- assign('#accountCards','accounts');
+ // Accounts: keep the complete My Accounts section together on Accounts tab.
+ assign('#accountsOverviewSection','accounts');
+ // Accounts: account detail panel and account creation form.
  assign('#accountDetailPanel','accounts');
  assign('#newAccountName','accounts');
  // Statistics: all analytics plus the complete Budget Dashboard and editor.
- assign('#statisticsSection','statistics');
- assign('#budgetPreview','statistics');
+ assign('#statisticsOverviewSection','statistics');
+ assign('#budgetPreviewSection','statistics');
  assign('#accountBalancesCard','statistics');
  assign('#reportsCard','statistics');
  assign('#budgetCard','statistics');
