@@ -391,6 +391,13 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .month-picker-overlay:has(.ledger-calendar-panel){padding-left:12px!important;padding-right:12px!important}
  .ledger-calendar-panel{width:calc(100vw - 24px)!important;max-width:none!important;box-sizing:border-box!important}
 }
+
+/* Ensure calendar date cells are interactive on iOS Safari */
+#monthPickerOverlay{z-index:10000!important;pointer-events:auto!important}
+#monthPickerOverlay .ledger-calendar-panel{position:relative;z-index:10001;pointer-events:auto!important}
+#monthPickerOverlay .ledger-calendar-days{position:relative;z-index:2;pointer-events:auto!important}
+#monthPickerOverlay .ledger-calendar-day{position:relative;z-index:3;pointer-events:auto!important;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;appearance:none}
+#monthPickerOverlay .ledger-calendar-day:disabled{cursor:default}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -1681,15 +1688,10 @@ function renderLedgerCalendar(){
    compact=(net>0?"+":net<0?"−":"")+short+" "+cur;
   }else if(dayItems.length)compact=dayItems.length+" tx";
   const cls=["ledger-calendar-day",outside?"outside":"",ledgerSelectedDates.has(key)?"selected":"",key===localToday()?"today":""].filter(Boolean).join(" ");
-  html+='<button type="button" '+(outside?'disabled':'')+' class="'+cls+'" data-calendar-day="'+key+'"><span class="day-number">'+day+'</span>'+(compact?'<span class="day-dot"></span><span class="day-net">'+esc(compact)+'</span>':'')+'</button>';
+  html+='<button type="button" '+(outside?'disabled':'')+' class="'+cls+'" data-calendar-day="'+key+'" onclick="toggleLedgerCalendarDate(\''+key+'\');return false"><span class="day-number">'+day+'</span>'+(compact?'<span class="day-dot"></span><span class="day-net">'+esc(compact)+'</span>':'')+'</button>';
  }
  daysEl.innerHTML=html;
- daysEl.querySelectorAll("[data-calendar-day]").forEach(btn=>btn.addEventListener("click",()=>{
-  const key=btn.dataset.calendarDay;
-  if(ledgerSelectedDates.has(key))ledgerSelectedDates.delete(key);else ledgerSelectedDates.add(key);
-  syncDashboardCalendarFilter();
-  renderLedgerCalendar();
- }));
+
  const chosen=ledgerSelectedDates.size?items.filter(t=>ledgerSelectedDates.has(transactionDayKey(t))):items;
  const selectedLabel=ledgerSelectedDates.size?Array.from(ledgerSelectedDates).sort().map(k=>Number(k.slice(8))).join(", "):"Whole month";
  const balanceByCurrency={};
@@ -1710,6 +1712,13 @@ function renderLedgerCalendar(){
   return '<button type="button" class="ledger-calendar-tx" data-calendar-tx="'+esc(t.transaction_id||"")+'"><span><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(String(t.occurred_at||"").slice(11,16))+' · '+esc(acc?acc.account_name:"Account")+'</small></span><span class="amount" style="color:'+(isIn?'#219a66':'#df526b')+'">'+(isIn?'+':'−')+money(t.amount)+' '+esc(t.currency||"")+'</span></button>';
  }).join("")).join(""):'<p class="muted">No transactions for this selection.</p>');
  txEl.querySelectorAll("[data-calendar-tx]").forEach(btn=>btn.addEventListener("click",()=>{if(btn.dataset.calendarTx)viewTransactionDetails(btn.dataset.calendarTx);}));
+}
+function toggleLedgerCalendarDate(key){
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(key||"")))return;
+ if(ledgerSelectedDates.has(key))ledgerSelectedDates.delete(key);
+ else ledgerSelectedDates.add(key);
+ syncDashboardCalendarFilter();
+ renderLedgerCalendar();
 }
 function openMonthPicker(){
  const p=dashboardMonthParts();ledgerCalendarYear=p.year;ledgerCalendarMonth=p.month;
