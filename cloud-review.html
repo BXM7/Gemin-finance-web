@@ -57,7 +57,7 @@ const KEY="sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r";
 const OWNER="bmountha96@gmail.com";
 const supabase=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}});
 const $=id=>document.getElementById(id);
-let session=null;
+let session=null, accounts=[], categories=[];
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function showSession(s){
  session=s;const ok=!!s?.user&&String(s.user.email||"").toLowerCase()===OWNER;
@@ -68,9 +68,21 @@ function showSession(s){
  else if(ok)$("authStatus").textContent="Signed in as "+s.user.email;
 }
 async function getToken(){const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session)throw Error("Please sign in again.");return data.session.access_token;}
+async function loadOptions(){
+ const [a,c]=await Promise.all([
+  supabase.from("accounts").select("account_id,account_name,currency,status").eq("status","ACTIVE").order("account_name"),
+  supabase.from("categories").select("category_id,category_name,flow_type,status,is_active").eq("status","ACTIVE").eq("is_active",1).order("category_name")
+ ]);
+ if(a.error)throw a.error;if(c.error)throw c.error;accounts=a.data||[];categories=c.data||[];
+}
+async function saveReviewChoice(reviewId,field,value){
+ const patch={};patch[field]=value||null;
+ const {error}=await supabase.from("gemin_transaction_reviews").update(patch).eq("review_id",reviewId).eq("review_status","PENDING");
+ if(error)throw error;
+}
 async function refresh(){
  $("reviewList").innerHTML='<div class="empty">Loading…</div>';
- const {data,error}=await supabase.from("gemin_transaction_reviews").select("review_id,source_app,notification_title,notification_body,raw_notification,parsed_amount,currency,direction,review_reason,review_status,received_at").eq("review_status","PENDING").order("received_at",{ascending:false}).limit(100);
+ const {data,error}=await supabase.from("gemin_transaction_reviews").select("review_id,source_app,notification_title,notification_body,raw_notification,parsed_amount,currency,direction,account_id,category_id,review_reason,review_status,received_at").eq("review_status","PENDING").order("received_at",{ascending:false}).limit(100);
  if(error){$("reviewList").innerHTML='<div class="empty">Could not load Review queue: '+safe(error.message)+'</div>';return;}
  const rows=data||[],parsed=rows.filter(x=>x.parsed_amount!==null&&x.currency&&x.direction);
  $("pendingCount").textContent=rows.length;$("parsedCount").textContent=parsed.length;$("unparsedCount").textContent=rows.length-parsed.length;
@@ -78,8 +90,20 @@ async function refresh(){
  $("reviewList").innerHTML=rows.map(x=>{
   const dir=x.direction==="IN"?"INCOME":x.direction==="OUT"?"EXPENSE":"NEEDS REVIEW";
   const amount=x.parsed_amount===null?"Amount not detected":Number(x.parsed_amount).toLocaleString("en-US")+" "+safe(x.currency);
-  return '<article class="item"><div class="itemtop"><b>'+safe(x.source_app)+' · '+safe(x.notification_title||"Notification")+'</b><span class="tag">'+dir+'</span></div><div class="amount">'+amount+'</div><div class="meta">'+safe(new Date(x.received_at).toLocaleString())+'<br>'+safe(x.review_reason)+'</div><details><summary class="meta">Show original notification</summary><div class="raw">'+safe(x.raw_notification)+'</div></details><div class="status">Ledger confirmation is not enabled yet.</div></article>';
+  const accountOptions=accounts.filter(a=>a.currency===x.currency).map(a=>'<option value="'+safe(a.account_id)+'" '+(a.account_id===x.account_id?'selected':'')+'>'+safe(a.account_name)+' · '+safe(a.currency)+'</option>').join("");
+  const flow=x.direction==="IN"?"INCOME":x.direction==="OUT"?"EXPENSE":"";
+  const categoryOptions=categories.filter(a=>a.flow_type===flow).map(a=>'<option value="'+safe(a.category_id)+'" '+(a.category_id===x.category_id?'selected':'')+'>'+safe(a.category_name)+'</option>').join("");
+  return '<article class="item" data-review="'+safe(x.review_id)+'"><div class="itemtop"><b>'+safe(x.source_app)+' · '+safe(x.notification_title||"Notification")+'</b><span class="tag">'+dir+'</span></div><div class="amount">'+amount+'</div><div class="meta">'+safe(new Date(x.received_at).toLocaleString())+'<br>'+safe(x.review_reason)+'</div><label>Account · matching currency only</label><select class="accountChoice" '+(!accountOptions?'disabled':'')+'><option value="">Select account</option>'+accountOptions+'</select><label>Category · '+safe(flow||"direction required")+'</label><select class="categoryChoice" '+(!categoryOptions?'disabled':'')+'><option value="">Select category</option>'+categoryOptions+'</select><div class="status choiceStatus">'+(!accountOptions?'No active account for this currency. ':'')+(!categoryOptions?'No category available for this direction. ':'')+'Selections are saved as review details only; no Ledger transaction is created.</div><details><summary class="meta">Show original notification</summary><div class="raw">'+safe(x.raw_notification)+'</div></details></article>';
  }).join("");
+ document.querySelectorAll(".item").forEach(card=>{
+  const id=card.dataset.review,status=card.querySelector(".choiceStatus");
+  card.querySelector(".accountChoice")?.addEventListener("change",async e=>{
+   e.target.disabled=true;try{await saveReviewChoice(id,"account_id",e.target.value);status.textContent="Account selection saved. Not posted to Ledger.";}catch(err){status.textContent="Save failed: "+err.message;}finally{e.target.disabled=false;}
+  });
+  card.querySelector(".categoryChoice")?.addEventListener("change",async e=>{
+   e.target.disabled=true;try{await saveReviewChoice(id,"category_id",e.target.value);status.textContent="Category selection saved. Not posted to Ledger.";}catch(err){status.textContent="Save failed: "+err.message;}finally{e.target.disabled=false;}
+  });
+ });
 }
 $("sendLink").addEventListener("click",async()=>{
  const email=$("email").value.trim().toLowerCase();if(email!==OWNER){$("authStatus").textContent="Use the authorized owner email.";return;}
@@ -100,9 +124,9 @@ $("process").addEventListener("click",async()=>{
  }catch(e){$("processStatus").textContent="Processing failed: "+(e.message||String(e));}
  finally{btn.disabled=false;}
 });
-supabase.auth.onAuthStateChange((_event,s)=>showSession(s));
 const {data:{session:initial}}=await supabase.auth.getSession();showSession(initial);
-if(initial?.user?.email?.toLowerCase()===OWNER)await refresh();
+if(initial?.user?.email?.toLowerCase()===OWNER){try{await loadOptions();await refresh();}catch(e){$("processStatus").textContent="Could not load account/category lists: "+e.message;}}
+supabase.auth.onAuthStateChange(async(_event,s)=>{showSession(s);if(s?.user?.email?.toLowerCase()===OWNER){try{await loadOptions();await refresh();}catch(e){$("processStatus").textContent=e.message;}}});
 </script>
 </body>
 </html>
