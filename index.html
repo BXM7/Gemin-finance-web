@@ -230,6 +230,28 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .tx-detail-field b{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
  .tx-detail-grid{min-width:0}
  @media(max-width:600px){.tx-detail-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}}
+
+/* TRANSACTION DETAILS — responsive modal layout */
+#transactionDetailOverlay{padding: max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))!important;overflow-y:auto;overscroll-behavior:contain}
+#transactionDetailOverlay .tx-detail-dialog{width:min(100%,560px)!important;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px)!important;min-width:0}
+#transactionDetailOverlay .tx-detail-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 12px!important;width:100%;min-width:0}
+#transactionDetailOverlay .tx-detail-field{display:block;min-width:0;max-width:100%;overflow:hidden}
+#transactionDetailOverlay .tx-detail-field small{display:block;font-size:12px;line-height:1.35;color:#71819a;margin-bottom:4px}
+#transactionDetailOverlay .tx-detail-field b{display:block;min-width:0;max-width:100%;font-size:15px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+#transactionDetailOverlay pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#transactionDetailOverlay .tx-detail-actions{display:flex;gap:10px}
+#transactionDetailOverlay .tx-detail-actions button{min-width:0;white-space:normal}
+@media(max-width:600px){
+ #transactionDetailOverlay{align-items:center!important;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom))!important}
+ #transactionDetailOverlay .tx-detail-dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)!important;padding:16px!important;border-radius:22px!important}
+ #transactionDetailOverlay .tx-detail-grid{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ #transactionDetailOverlay .tx-detail-field b{font-size:14px}
+ #transactionDetailOverlay .tx-detail-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px!important}
+ #transactionDetailOverlay .tx-detail-actions button{padding:12px 5px!important;font-size:13px!important;line-height:1.25}
+}
+@media(max-width:360px){
+ #transactionDetailOverlay .tx-detail-actions{grid-template-columns:1fr!important}
+}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -1358,7 +1380,7 @@ function viewTransactionDetails(transactionID,auditHistory){
  overlay.id="transactionDetailOverlay";
  overlay.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(15,29,51,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box";
  overlay.innerHTML=
-  '<div role="dialog" aria-modal="true" aria-labelledby="transactionDetailTitle" style="width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.22)">'+
+  '<div class="tx-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="transactionDetailTitle" style="width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.22)">'+
    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><small style="color:#7b8aa3;font-weight:800;letter-spacing:.7px">TRANSACTION DETAIL</small><h2 id="transactionDetailTitle" style="margin:4px 0 0;color:#172642;font-size:21px">Details</h2></div><button type="button" data-detail-close style="width:38px;height:38px;border:0;border-radius:12px;background:#f1f5fa;color:#34445d;font-size:18px">✕</button></div>'+
    '<div style="padding:15px;border-radius:16px;background:#f4f8fe;margin-bottom:14px"><small style="color:#71819a">'+(isTransfer?"TRANSFER":(isIncome?"INCOME":"EXPENSE"))+' · '+escText(t.currency)+'</small><div style="font-size:25px;font-weight:850;color:'+(isTransfer?"#2676d8":(isIncome?"#20a466":"#e94d68"))+';margin-top:5px">'+(isTransfer?"":(isIncome?"+":"−"))+money(amount)+' '+escText(t.currency)+'</div><b style="display:block;color:#172642;margin-top:5px">'+escText(t.description||t.transaction_type)+'</b></div>'+
    '<div class="tx-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+
@@ -1385,7 +1407,7 @@ function viewTransactionDetails(transactionID,auditHistory){
       }).join(""):'<p style="font-size:12px;color:#7b8aa3;margin:10px 0 0">No audit records found for this transaction.</p>'):
       '<button type="button" data-detail-audit style="margin-top:10px;width:100%;border:1px solid #d6e7ff;border-radius:12px;padding:11px;background:#eef5ff;color:#176fe0;font-weight:800">Load Audit History</button>')+
    '</section>'+
-   '<div style="display:flex;gap:10px;margin-top:18px">'+
+   '<div class="tx-detail-actions" style="display:flex;gap:10px;margin-top:18px">'+
     (canEdit?'<button type="button" data-detail-edit style="flex:1;border:0;border-radius:13px;padding:13px;background:#176fe0;color:#fff;font-weight:800">✎ Edit</button>':'')+
     (String(t.status||"").toUpperCase()==="ACTIVE"?'<button type="button" data-detail-delete style="flex:1;border:0;border-radius:13px;padding:13px;background:#b42318;color:#fff;font-weight:800">Delete</button>':'')+
     '<button type="button" data-detail-close style="flex:1;border:1px solid #dce5f0;border-radius:13px;padding:13px;background:#fff;color:#34445d;font-weight:800">'+(canEdit?"Close":"Close")+'</button>'+
