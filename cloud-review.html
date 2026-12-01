@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f8ff">
+<title>GEMIN FINANCE · Cloud Review</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172b49;background:#f4f8ff}
+*{box-sizing:border-box}body{margin:0;padding:calc(18px + env(safe-area-inset-top)) 15px calc(30px + env(safe-area-inset-bottom));max-width:760px;margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:42px;height:42px;border-radius:13px;background:#1675ed;color:#fff;display:grid;place-items:center;font-weight:900;font-size:22px}.brand b{display:block;letter-spacing:1px}.brand small{display:block;color:#7b8ba5;font-size:10px;letter-spacing:1.2px;margin-top:3px}
+.pill{font-size:11px;padding:7px 10px;border-radius:20px;background:#e8f1ff;color:#176bd6}
+h1{font-size:24px;margin:20px 0 5px;letter-spacing:-.5px}.sub{color:#71819a;font-size:13px;line-height:1.5}
+.card{background:#fff;border:1px solid #e1eaf6;border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 7px 22px #244a7810}
+label{display:block;font-size:12px;color:#657792;margin:10px 0 5px}
+input,select{width:100%;padding:13px;border:1px solid #d8e3f1;border-radius:11px;background:#f8fbff;color:#172b49;font-size:15px}
+button{border:0;border-radius:12px;padding:13px 15px;font-size:14px;font-weight:750;background:#eaf2ff;color:#176bd6;cursor:pointer}
+button.primary{background:#176fe5;color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+.status{font-size:12px;color:#687b96;line-height:1.5;margin-top:10px;white-space:pre-wrap}
+.metric{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric div{background:#f4f8ff;border:1px solid #e5edf8;border-radius:12px;padding:11px}.metric b{display:block;font-size:20px}.metric small{font-size:10px;color:#7b8ba5}
+.item{border:1px solid #e2eaf5;border-radius:14px;padding:13px;margin:10px 0;background:#fbfdff}
+.itemtop{display:flex;justify-content:space-between;gap:8px;align-items:center}.itemtop b{font-size:13px}.tag{font-size:10px;padding:5px 8px;border-radius:15px;background:#fff2d9;color:#9b6500}
+.amount{font-size:20px;font-weight:850;margin:12px 0 3px}.meta{font-size:11px;color:#7788a2;line-height:1.6;overflow-wrap:anywhere}
+.raw{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6fc;padding:9px;border-radius:9px;margin-top:9px;color:#51627c}
+.empty{padding:20px;text-align:center;color:#8392a9;font-size:13px}
+.hidden{display:none!important}
+footer{text-align:center;color:#94a1b5;font-size:10px;margin:24px 0}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="mark">G</div><div><b>GEMIN FINANCE</b><small>SECURE CLOUD WORKSPACE</small></div></div><span class="pill" id="connection">Not signed in</span></header>
+<h1>Cloud Review</h1><div class="sub">Review bank notifications before they become Ledger transactions. No automatic transaction creation occurs in this page.</div>
+<section class="card" id="authCard">
+ <b>Owner sign-in</b>
+ <label for="email">Owner email</label><input id="email" type="email" value="bmountha96@gmail.com" autocomplete="email">
+ <div class="actions"><button class="primary" id="sendLink">Send secure sign-in link</button><button id="signOut" class="hidden">Sign out</button></div>
+ <div class="status" id="authStatus">Sign in using the authorized GEMIN FINANCE owner email.</div>
+</section>
+<section id="workspace" class="hidden">
+ <section class="card">
+  <b>Inbox processing</b><div class="sub">Process pending notifications into the Review queue. This does not create Ledger transactions.</div>
+  <div class="actions"><button class="primary" id="process">Process pending Inbox</button><button id="refresh">Refresh Review</button></div>
+  <div class="status" id="processStatus"></div>
+ </section>
+ <section class="card">
+  <div class="metric"><div><b id="pendingCount">—</b><small>Pending review</small></div><div><b id="parsedCount">—</b><small>Parsed amount</small></div><div><b id="unparsedCount">—</b><small>Needs manual parse</small></div></div>
+ </section>
+ <section class="card"><b>Review queue</b><div class="sub">Check the signed amount, direction and currency. Account/category confirmation and Ledger posting remain disabled until the atomic confirmation step is validated.</div><div id="reviewList"><div class="empty">No data loaded.</div></div></section>
+</section>
+<footer>GEMIN FINANCE · Cloud-first · Safari</footer>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const URL="https://psbnttncbajflszfmodz.supabase.co";
+const KEY="sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r";
+const OWNER="bmountha96@gmail.com";
+const supabase=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}});
+const $=id=>document.getElementById(id);
+let session=null;
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showSession(s){
+ session=s;const ok=!!s?.user&&String(s.user.email||"").toLowerCase()===OWNER;
+ $("workspace").classList.toggle("hidden",!ok);
+ $("sendLink").classList.toggle("hidden",ok);$("signOut").classList.toggle("hidden",!ok);
+ $("connection").textContent=ok?"Cloud connected":"Not signed in";
+ if(s?.user&&!ok)$("authStatus").textContent="This account is not authorized.";
+ else if(ok)$("authStatus").textContent="Signed in as "+s.user.email;
+}
+async function getToken(){const {data,error}=await supabase.auth.getSession();if(error)throw error;if(!data.session)throw Error("Please sign in again.");return data.session.access_token;}
+async function refresh(){
+ $("reviewList").innerHTML='<div class="empty">Loading…</div>';
+ const {data,error}=await supabase.from("gemin_transaction_reviews").select("review_id,source_app,notification_title,notification_body,raw_notification,parsed_amount,currency,direction,review_reason,review_status,received_at").eq("review_status","PENDING").order("received_at",{ascending:false}).limit(100);
+ if(error){$("reviewList").innerHTML='<div class="empty">Could not load Review queue: '+safe(error.message)+'</div>';return;}
+ const rows=data||[],parsed=rows.filter(x=>x.parsed_amount!==null&&x.currency&&x.direction);
+ $("pendingCount").textContent=rows.length;$("parsedCount").textContent=parsed.length;$("unparsedCount").textContent=rows.length-parsed.length;
+ if(!rows.length){$("reviewList").innerHTML='<div class="empty">No pending review items.</div>';return;}
+ $("reviewList").innerHTML=rows.map(x=>{
+  const dir=x.direction==="IN"?"INCOME":x.direction==="OUT"?"EXPENSE":"NEEDS REVIEW";
+  const amount=x.parsed_amount===null?"Amount not detected":Number(x.parsed_amount).toLocaleString("en-US")+" "+safe(x.currency);
+  return '<article class="item"><div class="itemtop"><b>'+safe(x.source_app)+' · '+safe(x.notification_title||"Notification")+'</b><span class="tag">'+dir+'</span></div><div class="amount">'+amount+'</div><div class="meta">'+safe(new Date(x.received_at).toLocaleString())+'<br>'+safe(x.review_reason)+'</div><details><summary class="meta">Show original notification</summary><div class="raw">'+safe(x.raw_notification)+'</div></details><div class="status">Ledger confirmation is not enabled yet.</div></article>';
+ }).join("");
+}
+$("sendLink").addEventListener("click",async()=>{
+ const email=$("email").value.trim().toLowerCase();if(email!==OWNER){$("authStatus").textContent="Use the authorized owner email.";return;}
+ $("authStatus").textContent="Sending sign-in link…";
+ const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("?")[0]}});
+ $("authStatus").textContent=error?"Sign-in failed: "+error.message:"Sign-in link sent. Check your email.";
+});
+$("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();$("reviewList").innerHTML="";showSession(null);});
+$("refresh").addEventListener("click",refresh);
+$("process").addEventListener("click",async()=>{
+ const btn=$("process");btn.disabled=true;$("processStatus").textContent="Processing pending notifications…";
+ try{
+  const token=await getToken();
+  const response=await fetch(URL+"/functions/v1/gemin-process",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({limit:50})});
+  const result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||"Processor request failed");
+  $("processStatus").textContent="Scanned: "+result.scanned+" · Moved to Review: "+result.moved_to_review+" · Failed: "+result.failed+" · Ledger transactions created: "+result.ledger_transactions_created;
+  await refresh();
+ }catch(e){$("processStatus").textContent="Processing failed: "+(e.message||String(e));}
+ finally{btn.disabled=false;}
+});
+supabase.auth.onAuthStateChange((_event,s)=>showSession(s));
+const {data:{session:initial}}=await supabase.auth.getSession();showSession(initial);
+if(initial?.user?.email?.toLowerCase()===OWNER)await refresh();
+</script>
+</body>
+</html>
