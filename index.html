@@ -255,6 +255,31 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 @media(max-width:360px){
  #transactionDetailOverlay .tx-detail-actions{grid-template-columns:1fr!important}
 }
+.ledger-calendar-panel{width:min(100%,560px)!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto}
+.ledger-calendar-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;margin:12px 0}
+.ledger-calendar-nav button{width:40px;height:40px;border:0;border-radius:50%;background:#eef5ff;color:#2476df;font-size:27px}
+.ledger-calendar-nav b{font-size:18px;color:#172642}
+.ledger-calendar-weekdays,.ledger-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.ledger-calendar-weekdays span{padding:8px 0;color:#77869e;font-size:11px;font-weight:800}
+.ledger-calendar-day{min-width:0;min-height:58px;margin:2px;padding:5px 1px;border:1px solid transparent;border-radius:12px;background:#fff;color:#263751;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.ledger-calendar-day.outside{opacity:.28}
+.ledger-calendar-day.selected{background:#e8f1ff;border-color:#3c83e8;color:#176bd6}
+.ledger-calendar-day.today{box-shadow:inset 0 0 0 1px #77aaf0}
+.ledger-calendar-day .day-number{font-size:14px;font-weight:750}
+.ledger-calendar-day .day-net{font-size:8px;line-height:1.1;color:#77869e;white-space:nowrap;max-width:100%;overflow:hidden}
+.ledger-calendar-day .day-dot{width:5px;height:5px;border-radius:50%;background:#e95d7f}
+.ledger-calendar-hint{font-size:11px;color:#8290a8;margin:10px 0}
+.ledger-calendar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.ledger-calendar-summary>div{background:#f3f7fd;border-radius:12px;padding:10px 7px;min-width:0}
+.ledger-calendar-summary small{display:block;color:#7a89a1;font-size:10px;margin-bottom:5px}
+.ledger-calendar-summary b{font-size:12px;overflow-wrap:anywhere}
+.ledger-calendar-summary .income{color:#219a66}.ledger-calendar-summary .expense{color:#df526b}
+.ledger-calendar-transactions{border-top:1px solid #e6edf7;padding-top:10px}
+.ledger-calendar-transactions h4{font-size:14px;margin:2px 0 8px}
+.ledger-calendar-tx{display:flex;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px solid #edf1f7;text-align:left;width:100%;background:#fff;color:#172642}
+.ledger-calendar-tx small{display:block;color:#8290a8;font-size:10px;margin-top:3px}
+.ledger-calendar-tx b{font-size:12px}.ledger-calendar-tx .amount{white-space:nowrap;font-size:12px;font-weight:800}
+@media(max-width:390px){.ledger-calendar-day{min-height:52px}.ledger-calendar-day .day-net{font-size:7px}.ledger-calendar-summary b{font-size:10px}}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -262,16 +287,15 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 </header>
 <div class="ledger-selector"><div><b>Default Ledger</b><small>Personal finance overview</small></div><div class="ledger-account-dropdown"><button type="button" id="ledgerAccountDropdownButton" aria-expanded="false" onclick="toggleLedgerAccountDropdown()">All Accounts⌄</button><div id="ledgerAccountDropdownMenu" class="ledger-account-menu" style="display:none"><button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount('ALL')">All Accounts</button></div></div></div>
 <div id="monthPickerOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="monthPickerTitle">
- <div class="month-picker-panel">
-  <div class="month-picker-head"><b id="monthPickerTitle">Select Dashboard Month</b><button type="button" onclick="closeMonthPicker()" aria-label="Close">✕</button></div>
-  <label for="dashboardMonthSelect">Month</label>
-  <select id="dashboardMonthSelect">
-   <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
-  </select>
-  <label for="dashboardYearSelect">Year</label>
-  <input id="dashboardYearSelect" type="number" min="2000" max="2100" inputmode="numeric">
-  <button type="button" class="current-month-button" onclick="goToCurrentDashboardMonth()">↩ Go to Current Month</button>
-  <div class="month-picker-actions"><button type="button" onclick="closeMonthPicker()">Cancel</button><button type="button" class="green" onclick="applyDashboardMonth()">Apply Month</button></div>
+ <div class="month-picker-panel ledger-calendar-panel">
+  <div class="month-picker-head"><b id="monthPickerTitle">Select dates</b><button type="button" onclick="closeMonthPicker()" aria-label="Close">✕</button></div>
+  <div class="ledger-calendar-nav"><button type="button" onclick="moveLedgerCalendarMonth(-1)">‹</button><b id="ledgerCalendarMonthLabel">December 2026</b><button type="button" onclick="moveLedgerCalendarMonth(1)">›</button></div>
+  <div class="ledger-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+  <div id="ledgerCalendarDays" class="ledger-calendar-days"></div>
+  <p class="ledger-calendar-hint">Tap dates to select multiple days. Select none to view the whole month.</p>
+  <div id="ledgerCalendarSummary" class="ledger-calendar-summary"></div>
+  <div id="ledgerCalendarTransactions" class="ledger-calendar-transactions"></div>
+  <div class="month-picker-actions"><button type="button" onclick="clearLedgerCalendarDates()">Clear dates</button><button type="button" onclick="closeMonthPicker()">Cancel</button><button type="button" class="green" onclick="applyDashboardMonth()">Apply</button></div>
  </div>
 </div>
 <div id="dashboardSettingsOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dashboardSettingsTitle">
@@ -665,6 +689,8 @@ let allAccounts=[];
 let accounts=[];
 let totals=[];
 let transactions=[];
+let ledgerCalendarYear=2026,ledgerCalendarMonth=12;
+let ledgerSelectedDates=new Set();
 let allCategories=[];
 let manualIncomeCategories=[];
 let manualExpenseCategories=[];
@@ -934,7 +960,7 @@ function render(){
   const periodTransactions=visibleTransactions.filter(t=>
    String(t.status||"").toUpperCase()==="ACTIVE" &&
    isInSelectedDashboardMonth(t) &&
-   String(t.source_app||"")!=="MANUAL_TRANSFER"
+   String(t.source_app||"")!=="MANUAL_TRANSFER" && (!ledgerSelectedDates.size || ledgerSelectedDates.has(transactionDayKey(t)))
   );
   const summarizeByCurrency=(items)=>{
    const sums={};
@@ -958,7 +984,7 @@ function render(){
   // currently selected account. Internal manual-transfer pairs remain visible
   // as ledger rows but are excluded from daily Income/Expense summaries.
   const allRecent=visibleTransactions.filter(t=>
-   String(t.status||"").toUpperCase()==="ACTIVE" && isInSelectedDashboardMonth(t)
+   String(t.status||"").toUpperCase()==="ACTIVE" && isInSelectedDashboardMonth(t) && (!ledgerSelectedDates.size || ledgerSelectedDates.has(transactionDayKey(t)))
   );
   const recentGroups=groupTransactionsByDate(allRecent);
   const dailySummary=(items,flow)=>{
@@ -1487,59 +1513,106 @@ document.getElementById("budgetMonth").value =
   dashboardInitialPeriod.month;
 document.getElementById("budgetYear").value = dashboardInitialPeriod.year;
 
+function dashboardMonthParts(){
+ const from=document.getElementById("insightFrom")?.value||"";
+ const p=/^\\d{4}-\\d{2}-\\d{2}$/.test(from)?from.slice(0,7).split("-").map(Number):[dashboardInitialPeriod.year,dashboardInitialPeriod.month];
+ return {year:p[0],month:p[1]};
+}
+function calendarCurrencySummary(items,flow){
+ const sums={};
+ (items||[]).forEach(t=>{
+  if(String(t.source_app||"")==="MANUAL_TRANSFER")return;
+  const income=t.direction==="IN"||t.report_class==="INCOME";
+  const expense=t.direction==="OUT"||t.report_class==="EXPENSE";
+  if(flow==="INCOME"&&!income)return;
+  if(flow==="EXPENSE"&&!expense)return;
+  const cur=String(t.currency||"").toUpperCase()||"UNKNOWN";
+  sums[cur]=(sums[cur]||0)+(Number(t.amount)||0);
+ });
+ return Object.keys(sums).sort().map(k=>money(sums[k])+" "+k).join(" · ")||"0";
+}
+function calendarTransactionsForMonth(){
+ const selected=selectedLedgerAccountID==="ALL"?null:accounts.find(a=>String(a.account_id)===String(selectedLedgerAccountID));
+ return (Array.isArray(transactions)?transactions:[]).filter(t=>{
+  if(String(t.status||"").toUpperCase()!=="ACTIVE")return false;
+  if(String(t.occurred_at||"").slice(0,7)!==String(ledgerCalendarYear)+"-"+String(ledgerCalendarMonth).padStart(2,"0"))return false;
+  if(selected&&String(t.account_id)!==String(selected.account_id))return false;
+  return true;
+ });
+}
+function renderLedgerCalendar(){
+ const label=document.getElementById("ledgerCalendarMonthLabel");
+ const daysEl=document.getElementById("ledgerCalendarDays");
+ const summary=document.getElementById("ledgerCalendarSummary");
+ const txEl=document.getElementById("ledgerCalendarTransactions");
+ if(!daysEl||!summary||!txEl)return;
+ const monthName=new Date(ledgerCalendarYear,ledgerCalendarMonth-1,1).toLocaleDateString("en-US",{month:"long",year:"numeric"});
+ if(label)label.textContent=monthName;
+ const items=calendarTransactionsForMonth();
+ const byDay={};
+ items.forEach(t=>{const k=transactionDayKey(t);(byDay[k]||(byDay[k]=[])).push(t);});
+ const first=new Date(ledgerCalendarYear,ledgerCalendarMonth-1,1).getDay();
+ const count=new Date(ledgerCalendarYear,ledgerCalendarMonth,0).getDate();
+ const prevCount=new Date(ledgerCalendarYear,ledgerCalendarMonth-1,0).getDate();
+ let html="";
+ for(let i=0;i<42;i++){
+  let day,month=ledgerCalendarMonth,year=ledgerCalendarYear,outside=false;
+  if(i<first){day=prevCount-first+i+1;month--;outside=true;if(month<1){month=12;year--;}}
+  else if(i>=first+count){day=i-first-count+1;month++;outside=true;if(month>12){month=1;year++;}}
+  else day=i-first+1;
+  const key=String(year)+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  const dayItems=byDay[key]||[];
+  const net=calendarCurrencySummary(dayItems,"INCOME");
+  const out=calendarCurrencySummary(dayItems,"EXPENSE");
+  const compact=dayItems.length?(dayItems.length+" tx"):"";
+  const cls=["ledger-calendar-day",outside?"outside":"",ledgerSelectedDates.has(key)?"selected":"",key===localToday()?"today":""].filter(Boolean).join(" ");
+  html+='<button type="button" class="'+cls+'" data-calendar-day="'+key+'"><span class="day-number">'+day+'</span>'+(compact?'<span class="day-dot"></span><span class="day-net">'+compact+'</span>':'')+'</button>';
+ }
+ daysEl.innerHTML=html;
+ daysEl.querySelectorAll("[data-calendar-day]").forEach(btn=>btn.addEventListener("click",()=>{
+  const key=btn.dataset.calendarDay;
+  if(ledgerSelectedDates.has(key))ledgerSelectedDates.delete(key);else ledgerSelectedDates.add(key);
+  renderLedgerCalendar();
+ }));
+ const chosen=ledgerSelectedDates.size?items.filter(t=>ledgerSelectedDates.has(transactionDayKey(t))):items;
+ const selectedLabel=ledgerSelectedDates.size?Array.from(ledgerSelectedDates).sort().map(k=>Number(k.slice(8))).join(", "):"Whole month";
+ summary.innerHTML='<div><small>Total Income</small><b class="income">'+calendarCurrencySummary(chosen,"INCOME")+'</b></div><div><small>Total Expense</small><b class="expense">'+calendarCurrencySummary(chosen,"EXPENSE")+'</b></div><div><small>Selected</small><b>'+ledgerSelectedDates.size+' day(s)</b></div>';
+ const groups=groupTransactionsByDate(chosen);
+ txEl.innerHTML='<h4>Transactions · '+esc(selectedLabel)+'</h4>'+(groups.length?groups.map(g=>'<div style="font-size:11px;font-weight:800;color:#7888a1;padding:8px 0 3px">'+esc(g.label)+'</div>'+g.items.map(t=>{
+  const isIn=t.direction==="IN"||t.report_class==="INCOME";
+  const acc=accounts.find(a=>String(a.account_id)===String(t.account_id));
+  return '<button type="button" class="ledger-calendar-tx" data-calendar-tx="'+esc(t.transaction_id||"")+'"><span><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(String(t.occurred_at||"").slice(11,16))+' · '+esc(acc?acc.account_name:"Account")+'</small></span><span class="amount" style="color:'+(isIn?'#219a66':'#df526b')+'">'+(isIn?'+':'−')+money(t.amount)+' '+esc(t.currency||"")+'</span></button>';
+ }).join("")).join(""):'<p class="muted">No transactions for this selection.</p>');
+ txEl.querySelectorAll("[data-calendar-tx]").forEach(btn=>btn.addEventListener("click",()=>{if(btn.dataset.calendarTx)viewTransactionDetails(btn.dataset.calendarTx);}));
+}
 function openMonthPicker(){
- const overlay=document.getElementById("monthPickerOverlay");
- const from=document.getElementById("insightFrom").value;
- const now=new Date();
- const localToday=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
- const parts=(from||localToday).split("-").map(Number);
- document.getElementById("dashboardYearSelect").value=parts[0];
- document.getElementById("dashboardMonthSelect").value=String(parts[1]);
- overlay.style.display="flex";
+ const p=dashboardMonthParts();ledgerCalendarYear=p.year;ledgerCalendarMonth=p.month;
+ const monthKey=String(p.year)+"-"+String(p.month).padStart(2,"0");
+ if(ledgerSelectedDates.size&&!Array.from(ledgerSelectedDates).some(k=>k.startsWith(monthKey)))ledgerSelectedDates.clear();
+ document.getElementById("monthPickerOverlay").style.display="flex";
+ renderLedgerCalendar();
 }
-function closeMonthPicker(){
- const overlay=document.getElementById("monthPickerOverlay");
- if(overlay)overlay.style.display="none";
+function closeMonthPicker(){const el=document.getElementById("monthPickerOverlay");if(el)el.style.display="none";}
+function moveLedgerCalendarMonth(delta){
+ ledgerCalendarMonth+=delta;
+ if(ledgerCalendarMonth<1){ledgerCalendarMonth=12;ledgerCalendarYear--;}
+ if(ledgerCalendarMonth>12){ledgerCalendarMonth=1;ledgerCalendarYear++;}
+ ledgerSelectedDates.clear();renderLedgerCalendar();
 }
+function clearLedgerCalendarDates(){ledgerSelectedDates.clear();renderLedgerCalendar();}
 function goToCurrentDashboardMonth(){
- const now=new Date();
- const year=now.getFullYear();
- const month=now.getMonth()+1;
- const mm=String(month).padStart(2,"0");
- const last=new Date(year,month,0).getDate();
- const firstDate=year+"-"+mm+"-01";
- const lastDate=year+"-"+mm+"-"+String(last).padStart(2,"0");
- document.getElementById("dashboardYearSelect").value=String(year);
- document.getElementById("dashboardMonthSelect").value=String(month);
- document.getElementById("insightFrom").value=firstDate;
- document.getElementById("insightTo").value=lastDate;
- document.getElementById("budgetYear").value=year;
- document.getElementById("budgetMonth").value=String(month);
- const chip=document.getElementById("headerPeriodButton");
- if(chip)chip.textContent=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}).toUpperCase()+"⌄";
- closeMonthPicker();
- render();
- // Read-only jump to the device's current calendar month.
- loadFinancialInsights();
+ const now=new Date();ledgerCalendarYear=now.getFullYear();ledgerCalendarMonth=now.getMonth()+1;ledgerSelectedDates.clear();renderLedgerCalendar();
 }
 function applyDashboardMonth(){
- const year=Number(document.getElementById("dashboardYearSelect").value);
- const month=Number(document.getElementById("dashboardMonthSelect").value);
- if(!Number.isInteger(year)||year<2000||year>2100||!Number.isInteger(month)||month<1||month>12){alert("Please select a valid month and year.");return;}
- const mm=String(month).padStart(2,"0");
- const last=new Date(year,month,0).getDate();
- const firstDate=year+"-"+mm+"-01";
- const lastDate=year+"-"+mm+"-"+String(last).padStart(2,"0");
- document.getElementById("insightFrom").value=firstDate;
- document.getElementById("insightTo").value=lastDate;
+ const year=ledgerCalendarYear,month=ledgerCalendarMonth;
+ const mm=String(month).padStart(2,"0"),last=new Date(year,month,0).getDate();
+ document.getElementById("insightFrom").value=year+"-"+mm+"-01";
+ document.getElementById("insightTo").value=year+"-"+mm+"-"+String(last).padStart(2,"0");
  document.getElementById("budgetYear").value=year;
  document.getElementById("budgetMonth").value=String(month);
  const chip=document.getElementById("headerPeriodButton");
  if(chip)chip.textContent=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}).toUpperCase()+"⌄";
- closeMonthPicker();
- render();
- // Read-only month refresh. No budget creation, transaction writes or alert generation.
- loadFinancialInsights();
+ closeMonthPicker();render();loadFinancialInsights();
 }
 
 function budgetPeriod(){
