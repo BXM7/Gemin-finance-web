@@ -213,10 +213,11 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 #recentTransactions{padding:0!important;overflow:hidden}
 .recent-day-group{border-bottom:1px solid #e8eef7}
 .recent-day-group:last-child{border-bottom:0}
-.recent-day-summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;cursor:pointer;background:#fff;color:#172642}
-.recent-day-summary::-webkit-details-marker{display:none}
-.recent-day-chevron{width:0;height:0;flex:0 0 auto;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:7px solid #e65b82;transform:rotate(0deg);transition:transform .16s ease}
-.recent-day-group[open]>.recent-day-summary .recent-day-chevron{transform:rotate(90deg)}
+.recent-day-summary{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;margin:0;border:0;border-radius:0;cursor:pointer;background:#fff;color:#172642;text-align:left;font:inherit}
+.recent-day-summary:active{background:#f4f8ff}
+.recent-day-chevron{width:0;height:0;flex:0 0 auto;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:7px solid #e65b82;transform:rotate(90deg);transition:transform .16s ease}
+.recent-day-summary[aria-expanded="false"] .recent-day-chevron{transform:rotate(0deg)}
+.recent-day-items[hidden]{display:none!important}
 .recent-day-label{font-size:12px;font-weight:800;white-space:nowrap;flex:0 0 auto}
 .recent-day-totals{margin-left:auto;display:flex;align-items:flex-end;justify-content:flex-end;gap:3px 12px;flex-wrap:wrap;text-align:right;font-size:10px;font-weight:700;line-height:1.35}
 .recent-day-income{color:#28a66b}
@@ -1133,8 +1134,18 @@ function render(){
     const label=isTransfer?"TRANSFER":(isIn?"INCOME":"EXPENSE");
     return '<button type="button" class="recent-row recent-row-button" data-transaction-id="'+esc(t.transaction_id||"")+'"><div class="recent-icon '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'⇄':(isIn?'↙':'↗'))+'</div><div class="recent-main"><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(label)+' · '+esc(acc?acc.account_name:"Account")+' · '+esc(String(t.occurred_at||"").slice(11,16))+'</small></div><div class="recent-side"><div class="recent-amount '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'':(isIn?'+':'−'))+money(t.amount)+' '+esc(t.currency||"")+'</div><small>Details ›</small></div></button>';
    }).join("");
-   return '<div class="recent-day-group"><div class="recent-day-summary"><span class="recent-day-label">'+esc(group.label)+'</span><span class="recent-day-totals"><span class="recent-day-income">Income: '+(income.length?income.map(esc).join(" · "):"0")+'</span><span class="recent-day-expense">Expense: '+(expense.length?expense.map(esc).join(" · "):"0")+'</span></span></div><div class="recent-day-items">'+rows+'</div></div>';
+   return '<section class="recent-day-group"><button type="button" class="recent-day-summary" aria-expanded="true"><span class="recent-day-chevron" aria-hidden="true"></span><span class="recent-day-label">'+esc(group.label)+'</span><span class="recent-day-totals"><span class="recent-day-income">Income: '+(income.length?income.map(esc).join(" · "):"0")+'</span><span class="recent-day-expense">Expense: '+(expense.length?expense.map(esc).join(" · "):"0")+'</span></span></button><div class="recent-day-items">'+rows+'</div></section>';
   }).join("")||'<p class="muted">No transactions for the selected month.</p>';
+  // Day groups start expanded on every render; users may collapse each day independently.
+  recentEl.querySelectorAll(".recent-day-summary").forEach(toggle=>{
+   toggle.addEventListener("click",()=>{
+    const items=toggle.nextElementSibling;
+    if(!items||!items.classList.contains("recent-day-items"))return;
+    const expanded=toggle.getAttribute("aria-expanded")==="true";
+    toggle.setAttribute("aria-expanded",expanded?"false":"true");
+    items.hidden=expanded;
+   });
+  });
   recentEl.querySelectorAll(".recent-row-button").forEach(button=>{
    button.addEventListener("click",()=>{
     const txID=button.dataset.transactionId;
