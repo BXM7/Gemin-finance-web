@@ -1688,7 +1688,7 @@ function renderLedgerCalendar(){
    compact=(net>0?"+":net<0?"−":"")+short+" "+cur;
   }else if(dayItems.length)compact=dayItems.length+" tx";
   const cls=["ledger-calendar-day",outside?"outside":"",ledgerSelectedDates.has(key)?"selected":"",key===localToday()?"today":""].filter(Boolean).join(" ");
-  html+='<button type="button" '+(outside?'disabled':'')+' class="'+cls+'" data-calendar-day="'+key><span class="day-number">'+day+'</span>'+(compact?'<span class="day-dot"></span><span class="day-net">'+esc(compact)+'</span>':'')+'</button>';
+  html+='<button type="button" '+(outside?'disabled':'')+' class="'+cls+'" data-calendar-day="'+key+'"><span class="day-number">'+day+'</span>'+(compact?'<span class="day-dot"></span><span class="day-net">'+esc(compact)+'</span>':'')+'</button>';
  }
  daysEl.innerHTML=html;
 
