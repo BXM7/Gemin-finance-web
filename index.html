@@ -1787,7 +1787,6 @@ function submitManualTransaction(){
 function sendAction(action){
  if(window.geminBridgeBusy){showGeminToast("A previous local database request is still running.");return;}
  if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
- if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
  const type=action.type,d=action.data||{};
  const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET","BUDGET_CHECK_ALERTS","MIGRATE_V26","MIGRATE_V27","MIGRATE_BUDGET_V25"]);
  if(writes.has(type)){
