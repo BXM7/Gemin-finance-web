@@ -345,6 +345,13 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 
 
+
+/* Live-filter calendar: remove footer actions and give date grid more room */
+.ledger-calendar-panel .month-picker-actions{display:none!important}
+.ledger-calendar-panel{padding-bottom:16px!important}
+.ledger-calendar-day{min-height:43px!important}
+.ledger-calendar-hint{margin:7px 0!important}
+@media(max-width:390px){.ledger-calendar-day{min-height:40px!important}}
 /* Align month navigation arrows within the calendar header */
 .ledger-calendar-panel .ledger-calendar-nav{
  display:grid!important;
@@ -398,7 +405,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <p class="ledger-calendar-hint">Tap dates to select multiple days. Select none to view the whole month.</p>
   <div id="ledgerCalendarSummary" class="ledger-calendar-summary"></div>
   <div id="ledgerCalendarTransactions" class="ledger-calendar-transactions"></div>
-  <div class="month-picker-actions"><button type="button" onclick="clearLedgerCalendarDates()">Clear dates</button><button type="button" onclick="closeMonthPicker()">Cancel</button><button type="button" class="green" onclick="applyDashboardMonth()">Apply</button></div>
+  
  </div>
 </div>
 <div id="dashboardSettingsOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dashboardSettingsTitle">
@@ -1680,6 +1687,7 @@ function renderLedgerCalendar(){
  daysEl.querySelectorAll("[data-calendar-day]").forEach(btn=>btn.addEventListener("click",()=>{
   const key=btn.dataset.calendarDay;
   if(ledgerSelectedDates.has(key))ledgerSelectedDates.delete(key);else ledgerSelectedDates.add(key);
+  syncDashboardCalendarFilter();
   renderLedgerCalendar();
  }));
  const chosen=ledgerSelectedDates.size?items.filter(t=>ledgerSelectedDates.has(transactionDayKey(t))):items;
@@ -1711,27 +1719,33 @@ function openMonthPicker(){
  renderLedgerCalendar();
 }
 function closeMonthPicker(){const el=document.getElementById("monthPickerOverlay");if(el)el.style.display="none";}
+function syncDashboardCalendarFilter(){
+ const year=ledgerCalendarYear,month=ledgerCalendarMonth;
+ const mm=String(month).padStart(2,"0"),last=new Date(year,month,0).getDate();
+ const from=document.getElementById("insightFrom"),to=document.getElementById("insightTo");
+ if(from)from.value=year+"-"+mm+"-01";
+ if(to)to.value=year+"-"+mm+"-"+String(last).padStart(2,"0");
+ const by=document.getElementById("budgetYear"),bm=document.getElementById("budgetMonth");
+ if(by)by.value=year;if(bm)bm.value=String(month);
+ const chip=document.getElementById("headerPeriodButton");
+ if(chip)chip.textContent=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}).toUpperCase()+"⌄";
+ render();
+ loadFinancialInsights();
+}
 function moveLedgerCalendarMonth(delta){
  ledgerCalendarMonth+=delta;
  if(ledgerCalendarMonth<1){ledgerCalendarMonth=12;ledgerCalendarYear--;}
  if(ledgerCalendarMonth>12){ledgerCalendarMonth=1;ledgerCalendarYear++;}
- ledgerSelectedDates.clear();renderLedgerCalendar();
+ ledgerSelectedDates.clear();
+ syncDashboardCalendarFilter();
+ renderLedgerCalendar();
 }
-function clearLedgerCalendarDates(){ledgerSelectedDates.clear();renderLedgerCalendar();}
+function clearLedgerCalendarDates(){ledgerSelectedDates.clear();syncDashboardCalendarFilter();renderLedgerCalendar();}
 function goToCurrentDashboardMonth(){
- const now=new Date();ledgerCalendarYear=now.getFullYear();ledgerCalendarMonth=now.getMonth()+1;ledgerSelectedDates.clear();renderLedgerCalendar();
+ const now=new Date();ledgerCalendarYear=now.getFullYear();ledgerCalendarMonth=now.getMonth()+1;ledgerSelectedDates.clear();
+ syncDashboardCalendarFilter();renderLedgerCalendar();
 }
-function applyDashboardMonth(){
- const year=ledgerCalendarYear,month=ledgerCalendarMonth;
- const mm=String(month).padStart(2,"0"),last=new Date(year,month,0).getDate();
- document.getElementById("insightFrom").value=year+"-"+mm+"-01";
- document.getElementById("insightTo").value=year+"-"+mm+"-"+String(last).padStart(2,"0");
- document.getElementById("budgetYear").value=year;
- document.getElementById("budgetMonth").value=String(month);
- const chip=document.getElementById("headerPeriodButton");
- if(chip)chip.textContent=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}).toUpperCase()+"⌄";
- closeMonthPicker();render();loadFinancialInsights();
-}
+function applyDashboardMonth(){syncDashboardCalendarFilter();closeMonthPicker();}
 
 function budgetPeriod(){
   return {
