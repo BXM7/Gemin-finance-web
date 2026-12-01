@@ -2533,7 +2533,7 @@ function importCloudNotification(queueID){
  if(!p.ready){showGeminToast("This notification needs manual review.");return;}
  const accountID=document.getElementById("cloudAccount_"+queueID)?.value||"";
  if(!accountID){showGeminToast("Select a Ledger account.");return;}
- const stamp=String(item.received_at||"").replace(" ","T").replace(/(\\.\\d{3})\\d+/,"$1").replace(/([+-]\\d{2})$/,"$1:00");
+ const stamp=String(item.received_at||"").slice(0,19).replace(" ","T")+"Z";
  const d=new Date(stamp);
  if(Number.isNaN(d.getTime())){showGeminToast("Notification date could not be read.");return;}
  const pad=n=>String(n).padStart(2,"0");
