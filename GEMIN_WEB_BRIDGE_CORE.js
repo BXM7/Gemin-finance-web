@@ -5765,8 +5765,22 @@ async function __webReturn(payload) {
     return;
   }
   const sep = __webReturnURL.includes("?") ? "&" : "?";
-  const url = __webReturnURL + sep + "gemin_result=" + encodeURIComponent(JSON.stringify(payload));
-  Safari.open(url);
+  const serialized = JSON.stringify(payload);
+  const encoded = encodeURIComponent(serialized);
+  const url = __webReturnURL + sep + "gemin_result=" + encoded;
+  const diagnostic = new Alert();
+  diagnostic.title = "GEMIN RETURN CHECK";
+  diagnostic.message =
+    "Payload characters: " + serialized.length +
+    "\\nEncoded result characters: " + encoded.length +
+    "\\nFinal URL characters: " + url.length +
+    "\\nResponse type: " + String(payload && payload.type || "unknown") +
+    "\\nAccounts: " + String(payload && payload.status && payload.status.accounts ? payload.status.accounts.length : "n/a") +
+    "\\nTransactions: " + String(payload && payload.status && payload.status.transactions ? payload.status.transactions.length : "n/a");
+  diagnostic.addAction("Open Safari");
+  diagnostic.addCancelAction("Cancel");
+  const choice = await diagnostic.present();
+  if (choice === 0) Safari.open(url);
 }
 async function __webRunAction(action, engineSource) {
   let type = String(action.type || "");
