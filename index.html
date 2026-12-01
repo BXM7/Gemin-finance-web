@@ -2724,6 +2724,10 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOK
 #geminSetupOverlay label{display:block;color:#71819a;font-size:11px;margin:9px 0 4px}
 #geminSetupOverlay input,#geminSetupOverlay select{width:100%;padding:11px;margin:3px 0 8px;background:#f7faff!important;color:#172b49!important;border:1px solid #d6e3f3;border-radius:10px;font-size:14px}
 #geminSetupOverlay button{width:auto;padding:10px 12px;margin:4px 4px 4px 0;font-size:12px;border-radius:10px}
+#geminSetupOverlay button:not(.setup-primary){background:#edf4ff!important;color:#23416d!important;border:1px solid #d4e2f3!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
+#geminSetupOverlay button:not(.setup-primary):active{background:#dceaff!important;color:#173d70!important}
+#geminSetupOverlay button.setup-primary{background:#176fe0!important;color:#fff!important;border:1px solid #176fe0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none}
+#geminSetupOverlay #geminSetupClose{width:38px;height:38px;flex:0 0 38px;padding:0;display:grid;place-items:center;font-size:18px;line-height:1;border-radius:12px}
 #geminSetupOverlay .setup-primary{background:#176fe0!important;color:#fff!important;border:0}
 #geminSetupOverlay .setup-row{border:1px solid #e1eaf6;background:#f8fbff;border-radius:12px;padding:10px;margin:7px 0}
 #geminSetupOverlay .setup-row b{font-size:13px;color:#172b49}
