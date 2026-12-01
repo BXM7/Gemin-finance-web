@@ -390,9 +390,18 @@ const indexNames = rows(
           "SELECT t.*, a.account_name, a.bank_name, c.category_name " +
           "FROM transactions t LEFT JOIN accounts a ON a.account_id=t.account_id " +
           "LEFT JOIN categories c ON c.category_id=t.category_id " +
-          "WHERE t.transaction_id=?", [txID]
+          "WHERE TRIM(CAST(t.transaction_id AS TEXT))=TRIM(?)", [txID]
         )[0];
-        if (!transaction) throw new Error("ไม่พบรายการธุรกรรม");
+        if (!transaction) {
+          const available = rows(
+            "SELECT transaction_id,description FROM transactions " +
+            "ORDER BY occurred_at DESC LIMIT 8", []
+          );
+          throw new Error(
+            "ไม่พบรายการธุรกรรมใน DEV Database. Requested ID: " + txID +
+            ". Recent IDs: " + available.map(x=>String(x.transaction_id||"")).join(" | ")
+          );
+        }
         const auditHistory = rows(
           "SELECT audit_id,transaction_id,action,old_data,new_data,changed_at " +
           "FROM audit_logs WHERE transaction_id=? ORDER BY changed_at ASC,audit_id ASC",
