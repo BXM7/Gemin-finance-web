@@ -2586,16 +2586,56 @@ function renderSession(session){
 async function refreshCloud(){
  const {data:{session}}=await geminSupabase.auth.getSession();
  if(!renderSession(session))return;
- cloudStatus("Loading pending notifications…");
+ cloudStatus("Loading Inbox and Review…");
  const {data:{session:current}}=await geminSupabase.auth.getSession();
- const response=await fetch(GEMIN_SUPABASE_URL+"/functions/v1/gemin-inbox",{
-  method:"GET",headers:{apikey:GEMIN_SUPABASE_KEY,Authorization:"Bearer "+current.access_token}
+ const headers={apikey:GEMIN_SUPABASE_KEY,Authorization:"Bearer "+current.access_token};
+ const [inboxResponse,reviewsResult,accountsResult,categoriesResult]=await Promise.all([
+  fetch(GEMIN_SUPABASE_URL+"/functions/v1/gemin-inbox",{method:"GET",headers}),
+  geminSupabase.from("gemin_transaction_reviews").select("review_id,source_app,notification_title,notification_body,raw_notification,parsed_amount,currency,direction,account_id,category_id,review_reason,review_status,received_at").eq("review_status","PENDING").order("received_at",{ascending:false}).limit(100),
+  geminSupabase.from("accounts").select("account_id,account_name,currency,status").eq("owner_id",current.user.id).eq("status","ACTIVE").order("created_at"),
+  geminSupabase.from("categories").select("category_id,category_name,flow_type,status,is_active").eq("owner_id",current.user.id).eq("status","ACTIVE").eq("is_active",1).order("category_name")
+ ]);
+ let inbox={};try{inbox=await inboxResponse.json();}catch{}
+ if(!inboxResponse.ok||!inbox.ok){cloudStatus(inbox.error||"Could not load Cloud Inbox.");return;}
+ if(reviewsResult.error||accountsResult.error||categoriesResult.error){
+  cloudStatus("Inbox loaded, but Review could not load: "+(reviewsResult.error||accountsResult.error||categoriesResult.error).message);return;
+ }
+ const queueItems=inbox.items||[], reviews=reviewsResult.data||[], activeAccounts=accountsResult.data||[], activeCategories=categoriesResult.data||[];
+ cloudStatus(queueItems.length+" pending notification(s) · "+reviews.length+" need review · Cloud connected");
+ const queueHtml=queueItems.length?queueItems.map(item=>'<article class="gemin-cloud-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escapeCloud(item.source_app)+'</b><small>'+escapeCloud(new Date(item.received_at).toLocaleString())+'</small></div><div style="font-size:13px;line-height:1.5;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeCloud(item.raw_notification)+'</div>'+renderCloudPreview(item)+'<small style="display:block;margin-top:7px">Queue: '+escapeCloud(item.status)+' · '+escapeCloud(item.id)+'</small></article>').join(""):'<p style="color:#71819a;font-size:13px">No new pending notifications.</p>';
+ const reviewHtml='<section style="margin-top:20px;padding-top:16px;border-top:1px solid #e1eaf6"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:17px">Needs Review · '+reviews.length+'</b><span style="font-size:11px;color:#75839a">Review & add to Ledger here</span></div><div id="geminCloudReviewList">'+(reviews.length?reviews.map(x=>{
+  const flow=x.direction==="IN"?"INCOME":x.direction==="OUT"?"EXPENSE":"";
+  const amount=x.parsed_amount===null?"Amount not detected":Number(x.parsed_amount).toLocaleString("en-US")+" "+escapeCloud(x.currency);
+  const accOptions=activeAccounts.filter(a=>a.currency===x.currency).map(a=>'<option value="'+escapeCloud(a.account_id)+'" '+(a.account_id===x.account_id?'selected':'')+'>'+escapeCloud(a.account_name)+' · '+escapeCloud(a.currency)+'</option>').join("");
+  const catOptions=activeCategories.filter(a=>String(a.flow_type).toUpperCase()===flow).map(a=>'<option value="'+escapeCloud(a.category_id)+'" '+(a.category_id===x.category_id?'selected':'')+'>'+escapeCloud(a.category_name)+'</option>').join("");
+  const canConfirm=x.parsed_amount!==null&&!!x.currency&&!!flow&&!!x.account_id&&!!x.category_id;
+  return '<article class="gemin-cloud-item" data-cloud-review="'+escapeCloud(x.review_id)+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+escapeCloud(x.source_app)+' · '+escapeCloud(x.notification_title||"Notification")+'</b><b style="color:'+(flow==="INCOME"?'#16804a':'#bd493f')+'">'+escapeCloud(flow||"NEEDS REVIEW")+'</b></div><div style="font-size:20px;font-weight:850;margin:9px 0">'+amount+'</div><div style="font-size:12px;color:#71819a;line-height:1.5">'+escapeCloud(new Date(x.received_at).toLocaleString())+'<br>'+escapeCloud(x.review_reason||"Check account and category")+'</div><label style="display:block;font-size:12px;margin:10px 0 5px">Account · matching currency only</label><select class="cloudReviewAccount" style="width:100%;padding:11px;border:1px solid #d8e3f1;border-radius:10px;background:#fff;color:#172b49"><option value="">Select account</option>'+accOptions+'</select><label style="display:block;font-size:12px;margin:10px 0 5px">Category · '+escapeCloud(flow||"direction required")+'</label><select class="cloudReviewCategory" style="width:100%;padding:11px;border:1px solid #d8e3f1;border-radius:10px;background:#fff;color:#172b49"><option value="">Select category</option>'+catOptions+'</select><div class="cloudReviewStatus" style="font-size:12px;color:#71819a;margin:8px 0">Selections are saved as review details only. Nothing is posted until you tap Add to Ledger.</div><button type="button" class="cloudReviewConfirm" '+(!canConfirm?'disabled':'')+' style="width:100%;padding:12px;border:0;border-radius:10px;background:'+(canConfirm?'#176fe5':'#e8edf5')+';color:'+(canConfirm?'#fff':'#8995a8')+';font-weight:750">＋ Add to Ledger</button><details style="margin-top:9px"><summary style="font-size:12px;color:#71819a">Original notification</summary><div style="font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f6fc;padding:9px;border-radius:9px;margin-top:7px">'+escapeCloud(x.raw_notification)+'</div></details></article>';
+ }).join(""):'<p style="color:#71819a;font-size:13px">No items need review.</p>')+'</div></section>';
+ window.geminCloudItems=queueItems;
+ itemsBox.innerHTML=queueHtml+reviewHtml;
+ itemsBox.querySelectorAll("[data-cloud-review]").forEach(card=>{
+  const id=card.dataset.cloudReview,account=card.querySelector(".cloudReviewAccount"),category=card.querySelector(".cloudReviewCategory"),button=card.querySelector(".cloudReviewConfirm"),status=card.querySelector(".cloudReviewStatus");
+  const save=async(field,value)=>{
+   const {error}=await geminSupabase.from("gemin_transaction_reviews").update({[field]:value||null,updated_at:new Date().toISOString()}).eq("review_id",id).eq("review_status","PENDING");
+   if(error)throw error;
+  };
+  const updateButton=()=>{const ok=!!account.value&&!!category.value;button.disabled=!ok;button.style.background=ok?"#176fe5":"#e8edf5";button.style.color=ok?"#fff":"#8995a8";};
+  account.addEventListener("change",async()=>{account.disabled=true;try{await save("account_id",account.value);status.textContent="Account saved. Not posted yet."; }catch(e){status.textContent="Could not save account: "+e.message;}finally{account.disabled=false;updateButton();}});
+  category.addEventListener("change",async()=>{category.disabled=true;try{await save("category_id",category.value);status.textContent="Category saved. Not posted yet.";}catch(e){status.textContent="Could not save category: "+e.message;}finally{category.disabled=false;updateButton();}});
+  button.addEventListener("click",async()=>{
+   if(!account.value||!category.value)return;
+   if(!confirm("Add this notification as one Ledger transaction?"))return;
+   button.disabled=true;status.textContent="Confirming and adding to Ledger…";
+   try{
+    const {data:{session:live}}=await geminSupabase.auth.getSession();
+    const response=await fetch(GEMIN_SUPABASE_URL+"/functions/v1/gemin-confirm",{method:"POST",headers:{apikey:GEMIN_SUPABASE_KEY,Authorization:"Bearer "+live.access_token,"Content-Type":"application/json"},body:JSON.stringify({review_id:id})});
+    const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||"Could not add transaction");
+    status.textContent="Added to Ledger successfully.";
+    if(window.geminRefreshCloudLedger)await window.geminRefreshCloudLedger();
+    await refreshCloud();
+   }catch(e){status.textContent="Not added: "+(e.message||String(e));button.disabled=false;updateButton();}
+  });
  });
- let result={};try{result=await response.json();}catch{}
- if(!response.ok||!result.ok){cloudStatus(result.error||"Could not load Cloud Inbox.");return;}
- cloudStatus(result.count+" pending notification(s) · Cloud connected");
- if(!result.items.length){itemsBox.innerHTML='<p style="color:#71819a;font-size:13px">No pending notifications.</p>';return;}
- window.geminCloudItems=result.items;itemsBox.innerHTML=result.items.map(item=>'<article class="gemin-cloud-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escapeCloud(item.source_app)+'</b><small>'+escapeCloud(new Date(item.received_at).toLocaleString())+'</small></div><div style="font-size:13px;line-height:1.5;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeCloud(item.raw_notification)+'</div>'+renderCloudPreview(item)+'<small style="display:block;margin-top:7px">Queue: '+escapeCloud(item.status)+' · '+escapeCloud(item.id)+'</small></article>').join("");
 }
 document.getElementById("geminCloudButton").addEventListener("click",()=>{openCloud();refreshCloud();});
 document.getElementById("geminCloudClose").addEventListener("click",closeCloud);
@@ -2723,6 +2763,7 @@ async function loadGeminCloudLedger(){
  const totals=Object.keys(byCurrency).sort().map(currency=>({currency,total:byCurrency[currency]}));
  window.geminApplyCloudLedger({accounts:accountRows,transactions:tx,totals,categories:cr.data||[]});
 }
+window.geminRefreshCloudLedger=loadGeminCloudLedger;
 loadGeminCloudLedger().catch(e=>{console.error("GEMIN Cloud Ledger load failed",e);const n=document.getElementById("heroBalanceNote");if(n)n.textContent="Cloud Ledger error · "+(e.message||String(e));});
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")setTimeout(()=>loadGeminCloudLedger().catch(console.error),0);});
 </script>
