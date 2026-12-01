@@ -1618,7 +1618,8 @@ function renderLedgerCalendar(){
  const count=new Date(ledgerCalendarYear,ledgerCalendarMonth,0).getDate();
  const prevCount=new Date(ledgerCalendarYear,ledgerCalendarMonth-1,0).getDate();
  let html="";
- for(let i=0;i<42;i++){
+ const calendarCellCount=Math.ceil((first+count)/7)*7;
+ for(let i=0;i<calendarCellCount;i++){
   let day,month=ledgerCalendarMonth,year=ledgerCalendarYear,outside=false;
   if(i<first){day=prevCount-first+i+1;month--;outside=true;if(month<1){month=12;year--;}}
   else if(i>=first+count){day=i-first-count+1;month++;outside=true;if(month>12){month=1;year++;}}
