@@ -2102,7 +2102,12 @@ function submitManualTransaction(){
   return;
  }
  if(typeof window.geminCloudAddManualTransaction!=="function"){showGeminToast("Cloud Ledger is still loading. Please try again.");return;}
- window.geminCloudAddManualTransaction(data).catch(e=>showGeminToast("Manual save failed: "+(e.message||String(e))));
+ const saveButton=document.getElementById("manualSaveButton");
+ if(saveButton){saveButton.disabled=true;saveButton.textContent="Saving…";}
+ window.geminCloudAddManualTransaction(data).catch(e=>{
+  if(saveButton){saveButton.disabled=false;saveButton.textContent="Save Income / Expense";}
+  showGeminToast("Manual save failed: "+(e.message||String(e)));
+ });
  return;
 }
 
@@ -3034,6 +3039,8 @@ window.geminCloudAddManualTransaction = async function(data){
  });
  if(auditError)console.warn("Manual transaction saved but audit insert failed:",auditError.message);
  editingManualTransactionId=null;
+ const saveButton=document.getElementById("manualSaveButton");
+ if(saveButton){saveButton.disabled=false;saveButton.textContent="Save Income / Expense";}
  closeManualEntry();
  try{await loadGeminCloudLedger();}
  catch(refreshError){console.warn("Manual transaction saved; Cloud Ledger refresh failed:",refreshError);showGeminToast("Transaction saved to Cloud Ledger. Refresh the page to update the display.");return inserted;}
