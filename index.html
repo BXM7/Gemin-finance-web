@@ -1068,7 +1068,7 @@ function render(){
  if(archivedEl){
   const archived=(Array.isArray(allAccounts)?allAccounts:[]).filter(a=>String(a.status||"").toUpperCase()!=="ACTIVE");
   archivedEl.innerHTML=archived.length?'<details><summary>Archived Accounts ('+archived.length+')</summary>'+archived.map(a=>'<div class="balance"><b>'+esc(a.account_name)+'</b> · '+esc(a.currency)+' <button type="button" data-reactivate-account="'+esc(a.account_id)+'" style="width:auto;padding:7px 10px;margin-left:8px">Reactivate</button></div>').join('')+'</details>':'';
-  archivedEl.querySelectorAll('[data-reactivate-account]').forEach(b=>b.addEventListener('click',()=>sendAction({type:"REACTIVATE_ACCOUNT",data:{account_id:b.dataset.reactivateAccount}})));
+  archivedEl.querySelectorAll('[data-reactivate-account]').forEach(b=>b.addEventListener('click',()=>{if(!confirm("Reactivate this account?"))return;runCloudAccountManagement("REACTIVATE_ACCOUNT",{account_id:b.dataset.reactivateAccount});}));
  }
  const heroBalance=document.getElementById("heroBalance");
  const heroNote=document.getElementById("heroBalanceNote");
@@ -1250,7 +1250,7 @@ function submitAccountManageForm(){
  if(mode==="EDIT"){
   const data={account_id:a.account_id,account_name:(document.getElementById("amName")||{}).value||"",bank_name:(document.getElementById("amBank")||{}).value||"",account_role:(document.getElementById("amRole")||{}).value||"",currency:(document.getElementById("amCurrency")||{}).value||""};
   if(!data.account_name.trim()){formError("Please enter an account name.");return;}
-  closeAccountManageForm(); sendAction({type:"UPDATE_ACCOUNT",data}); return;
+  runCloudAccountManagement("UPDATE_ACCOUNT",data); return;
  }
  if(mode==="ADJUST"){
   const amount=Number((document.getElementById("amAmount")||{}).value);
@@ -1262,29 +1262,24 @@ function submitAccountManageForm(){
   const dateParts=date.split("-").map(Number);
   const dateCheck=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
   if(dateCheck.getFullYear()!==dateParts[0]||dateCheck.getMonth()!==dateParts[1]-1||dateCheck.getDate()!==dateParts[2]){formError("Please select a valid calendar date.");return;}
-  // Keep the form visible until the native Scriptable bridge receives the action.
-  // This avoids silently losing the user's input if iOS does not intercept navigation.
-  const submit=document.getElementById("btnSubmitAccountManageForm");
-  if(submit){submit.disabled=true;submit.textContent="Sending…";}
-  formError("Sending balance adjustment to Scriptable…");
-  try {
-   sendAction({type:"BALANCE_ADJUSTMENT",data:{account_id:a.account_id,direction,amount,note,date}});
-  } catch(e) {
-   if(submit){submit.disabled=false;submit.textContent="Continue";}
-   formError("Could not send adjustment: "+String(e && e.message ? e.message : e));
-  }
-  return;
+  runCloudAccountManagement("BALANCE_ADJUSTMENT",{account_id:a.account_id,direction,amount,note,date}); return;
  }
  formError("Unknown form. Please close and try again.");
 }
 function archiveSelectedAccount(){
- const a=selectedAccount();
- if(!a){formError("Account selection was lost. Close and reopen Account Detail.");return;}
- sendAction({type:"DELETE_OR_ARCHIVE_ACCOUNT",data:{account_id:a.account_id}});
+ const a=selectedAccount();if(!a){formError("Account selection was lost. Close and reopen Account Detail.");return;}
+ if(!confirm("Archive or delete "+a.account_name+"? Accounts with history will be archived; empty accounts will be deleted."))return;
+ runCloudAccountManagement("DELETE_OR_ARCHIVE_ACCOUNT",{account_id:a.account_id});
 }
-
-// BUILD 10.8.5: bind account-management controls explicitly for iOS WebView.
-// Do not rely on inline onclick/global-name resolution in Scriptable WebView.
+function runCloudAccountManagement(type,data){
+ const submit=document.getElementById("btnSubmitAccountManageForm");if(submit){submit.disabled=true;submit.textContent="Saving…";}
+ formError("Saving to Cloud Ledger…");
+ if(typeof window.geminCloudManageAccount!=="function"){if(submit){submit.disabled=false;submit.textContent="Continue";}formError("Cloud Ledger is still loading. Please try again.");return;}
+ window.geminCloudManageAccount(type,data).then(()=>{
+  if(type==="DELETE_OR_ARCHIVE_ACCOUNT"){closeAccountDetail();closeAccountManageForm();showGeminToast("Account archived or deleted in Cloud Ledger.");}
+  else{closeAccountManageForm();if(selectedAccountDetailID&&accounts.some(x=>String(x.account_id)===String(selectedAccountDetailID)))openAccountDetail(selectedAccountDetailID);showGeminToast(type==="UPDATE_ACCOUNT"?"Account updated in Cloud Ledger.":"Balance adjusted in Cloud Ledger.");}
+ }).catch(e=>formError("Cloud save failed: "+(e.message||String(e)))).finally(()=>{if(submit){submit.disabled=false;submit.textContent="Continue";}});
+}
 function bindAccountManagementControls(){
  const bind=(id,handler,label)=>{
   const el=document.getElementById(id);
@@ -2008,21 +2003,12 @@ async function cancelManualTransaction(id){
  catch(e){showGeminToast("Cloud cancellation failed: "+(e.message||String(e)));}
 }
 function addAccount(){
-  const data = {
-    account_name: document.getElementById("newAccountName").value.trim(),
-    bank_name: document.getElementById("newBankName").value.trim(),
-    account_role: document.getElementById("newAccountRole").value,
-    currency: document.getElementById("newCurrency").value,
-    opening_balance: document.getElementById("newOpeningBalance").value
-  };
-
-  sendAction({
-    type:"ADD_ACCOUNT",
-    data:data
-  });
+ const data={account_name:document.getElementById("newAccountName").value.trim(),bank_name:document.getElementById("newBankName").value.trim(),account_role:document.getElementById("newAccountRole").value,currency:document.getElementById("newCurrency").value,opening_balance:document.getElementById("newOpeningBalance").value};
+ if(!data.account_name){alert("Please enter an account name.");return;}
+ if(typeof window.geminCloudManageAccount!=="function"){showGeminToast("Cloud Ledger is still loading. Please try again.");return;}
+ const button=document.querySelector('button[onclick="addAccount()"]');if(button){button.disabled=true;button.textContent="Saving…";}
+ window.geminCloudManageAccount("ADD_ACCOUNT",data).then(()=>{["newAccountName","newBankName","newOpeningBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});showGeminToast("Account created in Cloud Ledger.");}).catch(e=>showGeminToast("Account creation failed: "+(e.message||String(e)))).finally(()=>{if(button){button.disabled=false;button.textContent="Add Account";}});
 }
-
-
 let editingManualTransactionId = null;
 
 function updateManualCategories(){
@@ -2962,7 +2948,7 @@ if(session&&String(session.user?.email||"").toLowerCase()===GEMIN_OWNER_EMAIL){/
 window.geminApplyCloudLedger = function(payload){
  try{
   accounts=payload.accounts||[];
-  allAccounts=accounts.slice();
+  allAccounts=payload.allAccounts||accounts.slice();
   refreshLedgerAccountDropdown();
   transactions=payload.transactions||[];
   totals=(payload.totals||[]);
@@ -3112,22 +3098,24 @@ async function loadGeminCloudLedger(){
   console.warn("GEMIN Cloud Ledger: sign in with the owner email through Cloud Inbox first.");
   return;
  }
- const [ar,tr,cr]=await Promise.all([
-  db.from("accounts").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE").order("created_at"),
+ const [ar,tr,adj,cr]=await Promise.all([
+  db.from("accounts").select("*").eq("owner_id",session.user.id).order("created_at"),
   db.from("transactions").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE").order("occurred_at",{ascending:false}),
+  db.from("account_adjustments").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE"),
   db.from("categories").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE")
  ]);
- if(ar.error)throw ar.error;if(tr.error)throw tr.error;if(cr.error)throw cr.error;
+ if(ar.error)throw ar.error;if(tr.error)throw tr.error;if(adj.error)throw adj.error;if(cr.error)throw cr.error;
  const tx=(tr.data||[]).map(t=>({...t,occurred_at:String(t.occurred_at||"").replace(" ","T")}));
- const accountRows=(ar.data||[]).map(a=>{
-  const impact=tx.filter(t=>String(t.account_id)===String(a.account_id))
-    .reduce((sum,t)=>sum+Number(t.balance_impact||0),0);
-  return {...a,current_balance:Number(a.opening_balance||0)+impact};
+ const adjustments=adj.data||[];
+ const allAccountRows=(ar.data||[]).map(a=>{
+  const ti=tx.filter(t=>String(t.account_id)===String(a.account_id)).reduce((v,t)=>v+Number(t.balance_impact||0),0);
+  const ai=adjustments.filter(x=>String(x.account_id)===String(a.account_id)).reduce((v,x)=>v+Number(x.balance_impact||0),0);
+  return {...a,current_balance:Number(a.opening_balance||0)+ti+ai};
  });
- const byCurrency={};
- accountRows.forEach(a=>{byCurrency[a.currency]=(byCurrency[a.currency]||0)+Number(a.current_balance||0);});
+ const accountRows=allAccountRows.filter(a=>String(a.status||"").toUpperCase()==="ACTIVE");
+ const byCurrency={};accountRows.forEach(a=>{byCurrency[a.currency]=(byCurrency[a.currency]||0)+Number(a.current_balance||0);});
  const totals=Object.keys(byCurrency).sort().map(currency=>({currency,total:byCurrency[currency]}));
- window.geminApplyCloudLedger({accounts:accountRows,transactions:tx,totals,categories:cr.data||[]});
+ window.geminApplyCloudLedger({accounts:accountRows,allAccounts:allAccountRows,transactions:tx,adjustments,totals,categories:cr.data||[]});
 }
 window.geminRefreshCloudLedger=loadGeminCloudLedger;
 loadGeminCloudLedger().catch(e=>{console.error("GEMIN Cloud Ledger load failed",e);const n=document.getElementById("heroBalanceNote");if(n)n.textContent="Cloud Ledger error · "+(e.message||String(e));});
