@@ -1,6 +1,6 @@
-// GEMIN FINANCE — MINIMAL WEBVIEW TRANSPORT TEST
-// Tests only Scriptable WebView + custom URL interception.
-// No internet request. No GitHub page. No SQLite access.
+// GEMIN FINANCE — MINIMAL WEBVIEW TRANSPORT TEST V2
+// Tests native link navigation interception instead of JavaScript location.href.
+// No internet request. No SQLite access.
 
 const web = new WebView();
 let received = null;
@@ -20,23 +20,24 @@ web.shouldAllowRequest = request => {
   return true;
 };
 
+const payload = encodeURIComponent(JSON.stringify({
+  type: "TRANSPORT_PROBE",
+  message: "hello from native link"
+}));
 const html = `
-<!doctype html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<!doctype html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 body{font-family:-apple-system;padding:24px;background:#10182b;color:white}
-button{width:100%;padding:18px;border:0;border-radius:12px;background:#35c995;color:#061b16;font-size:17px;font-weight:bold}
+a{display:block;text-align:center;text-decoration:none;padding:20px;border-radius:14px;background:#35c995;color:#061b16;font-size:17px;font-weight:bold}
 p{line-height:1.5;color:#cbd5e1}
-</style>
-</head>
-<body>
-<h2>GEMIN WebView Test</h2>
-<p>Tap the button once. This sends a harmless test message to Scriptable.</p>
-<button onclick="location.href='gemin-transfer://submit?data='+encodeURIComponent(JSON.stringify({type:'TRANSPORT_PROBE',message:'hello from WebView'}))">SEND TEST MESSAGE</button>
-</body>
-</html>
+#state{margin-top:18px;color:#ffd479}
+</style></head><body>
+<h2>GEMIN WebView Test V2</h2>
+<p>Tap the green link once. This uses a native link, not JavaScript navigation.</p>
+<a href="gemin-transfer://submit?data=${payload}">SEND TEST MESSAGE</a>
+<p id="state">Waiting for link tap…</p>
+</body></html>
 `;
 
 try {
@@ -44,18 +45,17 @@ try {
   await web.present(true);
 
   const alert = new Alert();
-  alert.title = "GEMIN WEBVIEW TEST";
+  alert.title = "GEMIN WEBVIEW TEST V2";
   if (parseError) {
-    alert.message = "FAIL — URL intercepted but parsing failed:\n" + parseError;
+    alert.message = "INTERCEPTED, BUT PARSE FAILED:\n" + parseError;
   } else if (received) {
     alert.message =
-      "PASS — WebView sent a message to Scriptable.\n\n" +
-      "Type: " + received.type + "\n" +
-      "Message: " + received.message + "\n\n" +
-      "No database was accessed.";
+      "PASS — Scriptable intercepted the native link.\n\n" +
+      "Type: " + received.type + "\nMessage: " + received.message +
+      "\n\nNo database was accessed.";
   } else {
     alert.message =
-      "No message was received. The WebView closed without a test request.";
+      "No custom URL was intercepted. The WebView was closed without a captured request.";
   }
   alert.addAction("OK");
   await alert.present();
