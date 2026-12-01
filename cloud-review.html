@@ -93,7 +93,7 @@ async function refresh(){
   const accountOptions=accounts.filter(a=>a.currency===x.currency).map(a=>'<option value="'+safe(a.account_id)+'" '+(a.account_id===x.account_id?'selected':'')+'>'+safe(a.account_name)+' · '+safe(a.currency)+'</option>').join("");
   const flow=x.direction==="IN"?"INCOME":x.direction==="OUT"?"EXPENSE":"";
   const categoryOptions=categories.filter(a=>a.flow_type===flow).map(a=>'<option value="'+safe(a.category_id)+'" '+(a.category_id===x.category_id?'selected':'')+'>'+safe(a.category_name)+'</option>').join("");
-  return '<article class="item" data-review="'+safe(x.review_id)+'"><div class="itemtop"><b>'+safe(x.source_app)+' · '+safe(x.notification_title||"Notification")+'</b><span class="tag">'+dir+'</span></div><div class="amount">'+amount+'</div><div class="meta">'+safe(new Date(x.received_at).toLocaleString())+'<br>'+safe(x.review_reason)+'</div><label>Account · matching currency only</label><select class="accountChoice" '+(!accountOptions?'disabled':'')+'><option value="">Select account</option>'+accountOptions+'</select><label>Category · '+safe(flow||"direction required")+'</label><select class="categoryChoice" '+(!categoryOptions?'disabled':'')+'><option value="">Select category</option>'+categoryOptions+'</select><div class="status choiceStatus">'+(!accountOptions?'No active account for this currency. ':'')+(!categoryOptions?'No category available for this direction. ':'')+'Selections are saved as review details only; no Ledger transaction is created.</div><details><summary class="meta">Show original notification</summary><div class="raw">'+safe(x.raw_notification)+'</div></details></article>';
+  return '<article class="item" data-review="'+safe(x.review_id)+'"><div class="itemtop"><b>'+safe(x.source_app)+' · '+safe(x.notification_title||"Notification")+'</b><span class="tag">'+dir+'</span></div><div class="amount">'+amount+'</div><div class="meta">'+safe(new Date(x.received_at).toLocaleString())+'<br>'+safe(x.review_reason)+'</div><label>Account · matching currency only</label><select class="accountChoice" '+(!accountOptions?'disabled':'')+'><option value="">Select account</option>'+accountOptions+'</select><label>Category · '+safe(flow||"direction required")+'</label><select class="categoryChoice" '+(!categoryOptions?'disabled':'')+'><option value="">Select category</option>'+categoryOptions+'</select><div class="status choiceStatus">'+(!accountOptions?'No active account for this currency. ':'')+(!categoryOptions?'No category available for this direction. ':'')+'Selections are saved as review details only until confirmation.</div><button class="primary confirmReview" '+(!(x.parsed_amount!==null&&x.currency&&flow&&x.account_id&&x.category_id)?'disabled':'')+'>Confirm to Ledger</button><details><summary class="meta">Show original notification</summary><div class="raw">'+safe(x.raw_notification)+'</div></details></article>';
  }).join("");
  document.querySelectorAll(".item").forEach(card=>{
   const id=card.dataset.review,status=card.querySelector(".choiceStatus");
@@ -102,6 +102,17 @@ async function refresh(){
   });
   card.querySelector(".categoryChoice")?.addEventListener("change",async e=>{
    e.target.disabled=true;try{await saveReviewChoice(id,"category_id",e.target.value);status.textContent="Category selection saved. Not posted to Ledger.";}catch(err){status.textContent="Save failed: "+err.message;}finally{e.target.disabled=false;}
+  });
+  card.querySelector(".confirmReview")?.addEventListener("click",async e=>{
+   if(!confirm("Confirm this notification and create one Ledger transaction?"))return;
+   const btn=e.currentTarget;btn.disabled=true;status.textContent="Confirming atomically…";
+   try{
+    const token=await getToken();
+    const response=await fetch(URL+"/functions/v1/gemin-confirm",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({review_id:id})});
+    const result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||"Confirmation failed");
+    status.textContent="Saved to Ledger: "+result.result.transaction_id;
+    await refresh();
+   }catch(err){status.textContent="Not posted: "+(err.message||String(err));btn.disabled=false;}
   });
  });
 }
