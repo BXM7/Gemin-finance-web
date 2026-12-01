@@ -2582,4 +2582,54 @@ const {data:{session}}=await geminSupabase.auth.getSession();
 renderSession(session);
 if(session&&String(session.user?.email||"").toLowerCase()===GEMIN_OWNER_EMAIL){/* Keep private data hidden until the user opens Cloud Inbox. */}
 </script>
+
+<script>
+/* Cloud Ledger bridge: keep the existing dashboard renderer and UI intact. */
+window.geminApplyCloudLedger = function(payload){
+ try{
+  accounts=payload.accounts||[];
+  allAccounts=accounts.slice();
+  transactions=payload.transactions||[];
+  totals=(payload.totals||[]);
+  allCategories=payload.categories||[];
+  render();
+  const badge=document.getElementById("heroBalanceNote");
+  if(badge) badge.setAttribute("data-source","supabase-cloud");
+  console.info("GEMIN Cloud Ledger loaded",accounts.length,"accounts",transactions.length,"transactions");
+ }catch(e){console.error("GEMIN Cloud Ledger render failed",e);}
+};
+</script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const URL="https://psbnttncbajflszfmodz.supabase.co";
+const KEY="sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r";
+const OWNER="bmountha96@gmail.com";
+const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}});
+async function loadGeminCloudLedger(){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError) throw sessionError;
+ if(!session||String(session.user?.email||"").toLowerCase()!==OWNER){
+  console.warn("GEMIN Cloud Ledger: sign in with the owner email through Cloud Inbox first.");
+  return;
+ }
+ const [ar,tr,cr]=await Promise.all([
+  db.from("accounts").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE").order("created_at"),
+  db.from("transactions").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE").order("occurred_at",{ascending:false}),
+  db.from("categories").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE")
+ ]);
+ if(ar.error)throw ar.error;if(tr.error)throw tr.error;if(cr.error)throw cr.error;
+ const tx=(tr.data||[]).map(t=>({...t,occurred_at:String(t.occurred_at||"").replace(" ","T")}));
+ const accountRows=(ar.data||[]).map(a=>{
+  const impact=tx.filter(t=>String(t.account_id)===String(a.account_id))
+    .reduce((sum,t)=>sum+Number(t.balance_impact||0),0);
+  return {...a,current_balance:Number(a.opening_balance||0)+impact};
+ });
+ const byCurrency={};
+ accountRows.forEach(a=>{byCurrency[a.currency]=(byCurrency[a.currency]||0)+Number(a.current_balance||0);});
+ const totals=Object.keys(byCurrency).sort().map(currency=>({currency,total:byCurrency[currency]}));
+ window.geminApplyCloudLedger({accounts:accountRows,transactions:tx,totals,categories:cr.data||[]});
+}
+loadGeminCloudLedger().catch(e=>{console.error("GEMIN Cloud Ledger load failed",e);const n=document.getElementById("heroBalanceNote");if(n)n.textContent="Cloud Ledger error · "+(e.message||String(e));});
+db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")setTimeout(()=>loadGeminCloudLedger().catch(console.error),0);});
+</script>
 </body></html>
