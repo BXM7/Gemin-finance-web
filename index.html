@@ -396,7 +396,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 #monthPickerOverlay{z-index:10000!important;pointer-events:auto!important}
 #monthPickerOverlay .ledger-calendar-panel{position:relative;z-index:10001;pointer-events:auto!important}
 #monthPickerOverlay .ledger-calendar-days{position:relative;z-index:2;pointer-events:auto!important}
-#monthPickerOverlay .ledger-calendar-day{position:relative;z-index:3;pointer-events:auto!important;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;appearance:none}
+#monthPickerOverlay .ledger-calendar-day{position:relative;z-index:3;pointer-events:auto!important;touch-action:pan-y;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-user-select:none;user-select:none}
 #monthPickerOverlay .ledger-calendar-day:disabled{cursor:default}
 </style></head><body>
 <header class="app-header" id="homeSection">
@@ -1713,6 +1713,29 @@ function renderLedgerCalendar(){
  }).join("")).join(""):'<p class="muted">No transactions for this selection.</p>');
  txEl.querySelectorAll("[data-calendar-tx]").forEach(btn=>btn.addEventListener("click",()=>{if(btn.dataset.calendarTx)viewTransactionDetails(btn.dataset.calendarTx);}));
 }
+let lastCalendarTouchAt=0;
+let lastCalendarTouchKey="";
+function handleCalendarDateActivation(event){
+ const target=event.target&&event.target.closest?event.target.closest("#ledgerCalendarDays [data-calendar-day]"):null;
+ if(!target||target.disabled)return;
+ const key=target.getAttribute("data-calendar-day");
+ if(!key)return;
+ if(event.type==="touchend"){
+  lastCalendarTouchAt=Date.now();lastCalendarTouchKey=key;
+  event.preventDefault();event.stopPropagation();
+  toggleLedgerCalendarDate(key);
+  return;
+ }
+ if(event.type==="click"){
+  if(lastCalendarTouchKey===key&&Date.now()-lastCalendarTouchAt<800){
+   event.preventDefault();event.stopPropagation();return;
+  }
+  event.preventDefault();event.stopPropagation();
+  toggleLedgerCalendarDate(key);
+ }
+}
+document.addEventListener("touchend",handleCalendarDateActivation,{capture:true,passive:false});
+document.addEventListener("click",handleCalendarDateActivation,true);
 function toggleLedgerCalendarDate(key){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(key||"")))return;
  if(ledgerSelectedDates.has(key))ledgerSelectedDates.delete(key);
