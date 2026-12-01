@@ -781,7 +781,7 @@ const indexNames = rows(
         const note = String(d.note||"").trim();
         if (!Number.isFinite(amount)||amount<=0) throw new Error("จำนวนเงินต้องมากกว่า 0");
         if (!["ADD","SUBTRACT"].includes(direction)) throw new Error("ประเภทรายการไม่ถูกต้อง");
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) throw new Error("วันที่ไม่ถูกต้อง");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("วันที่ไม่ถูกต้อง");
         const balance = Number(account.opening_balance) + Number(rows("SELECT COALESCE(SUM(balance_impact),0) AS total FROM (SELECT balance_impact FROM transactions WHERE account_id=? AND status='ACTIVE' UNION ALL SELECT balance_impact FROM account_adjustments WHERE account_id=? AND status='ACTIVE')",[id,id])[0].total||0);
         if (direction === "SUBTRACT" && amount > balance + 0.000001) throw new Error("ยอดคงเหลือไม่เพียงพอ: "+balance+" "+account.currency);
         let rate = 1, rateSource = "BASE";
@@ -997,8 +997,8 @@ const indexNames = rows(
           throw new Error("Income ต้องเลือกหมวดหมู่");
         if (!Number.isFinite(amount) || amount <= 0)
           throw new Error("จำนวนเงินต้องมากกว่า 0");
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) ||
-            !/^\\d{2}:\\d{2}$/.test(time))
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            !/^\d{2}:\d{2}$/.test(time))
           throw new Error("วันที่หรือเวลาไม่ถูกต้อง");
         if (!description)
           throw new Error("กรุณาระบุรายละเอียดรายการ");
@@ -1117,7 +1117,7 @@ const indexNames = rows(
           throw new Error("กรุณากรอกบัญชี รายละเอียด และหมวดหมู่สำหรับ Income");
         if (!Number.isFinite(amount) || amount <= 0)
           throw new Error("จำนวนเงินต้องมากกว่า 0");
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !/^\\d{2}:\\d{2}$/.test(time))
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time))
           throw new Error("วันที่หรือเวลาไม่ถูกต้อง");
 
         const old = rows("SELECT * FROM transactions WHERE transaction_id=?", [txID])[0];
@@ -2067,8 +2067,8 @@ const indexNames = rows(
         const d = op.data || {};
         const fromDate = String(d.from_date || "");
         const toDate = String(d.to_date || "");
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fromDate) ||
-            !/^\\d{4}-\\d{2}-\\d{2}$/.test(toDate) ||
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(toDate) ||
             fromDate > toDate) {
           throw new Error("ช่วงวันที่ไม่ถูกต้อง");
         }
@@ -2129,8 +2129,8 @@ const indexNames = rows(
         const d = op.data || {};
         const fromDate = String(d.from_date || "");
         const toDate = String(d.to_date || "");
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(fromDate) ||
-            !/^\\d{4}-\\d{2}-\\d{2}$/.test(toDate) ||
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDate) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(toDate) ||
             fromDate > toDate) {
           throw new Error("ช่วงวันที่ไม่ถูกต้อง");
         }
