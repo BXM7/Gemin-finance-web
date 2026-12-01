@@ -2096,15 +2096,14 @@ function submitManualTransaction(){
  if(data.flow_type==="INCOME"&&!data.category_id){alert("Please select an income category.");return;}
  if(!data.description){alert("Please enter a description.");return;}
  if(!data.date||!data.time){alert("Please select date and time.");return;}
- if(editingManualTransactionId && typeof window.geminCloudUpdateTransaction==="function"){
+ if(editingManualTransactionId){
+  if(typeof window.geminCloudUpdateTransaction!=="function"){showGeminToast("Cloud Ledger is still loading. Please try again.");return;}
   window.geminCloudUpdateTransaction(data).catch(e=>showGeminToast("Cloud update failed: "+(e.message||String(e))));
   return;
  }
- if(!editingManualTransactionId && typeof window.geminCloudAddManualTransaction==="function"){
-  window.geminCloudAddManualTransaction(data).catch(e=>showGeminToast("Manual save failed: "+(e.message||String(e))));
-  return;
- }
- sendAction({type:editingManualTransactionId?"UPDATE_MANUAL_TRANSACTION":"ADD_MANUAL_TRANSACTION",data});
+ if(typeof window.geminCloudAddManualTransaction!=="function"){showGeminToast("Cloud Ledger is still loading. Please try again.");return;}
+ window.geminCloudAddManualTransaction(data).catch(e=>showGeminToast("Manual save failed: "+(e.message||String(e))));
+ return;
 }
 
 function sendAction(action){
