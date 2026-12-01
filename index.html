@@ -2007,7 +2007,7 @@ function addAccount(){
  if(!data.account_name){alert("Please enter an account name.");return;}
  if(typeof window.geminCloudManageAccount!=="function"){showGeminToast("Cloud Ledger is still loading. Please try again.");return;}
  const button=document.querySelector('button[onclick="addAccount()"]');if(button){button.disabled=true;button.textContent="Saving…";}
- window.geminCloudManageAccount("ADD_ACCOUNT",data).then(()=>{["newAccountName","newBankName","newOpeningBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});showGeminToast("Account created in Cloud Ledger.");}).catch(e=>showGeminToast("Account creation failed: "+(e.message||String(e)))).finally(()=>{if(button){button.disabled=false;button.textContent="Add Account";}});
+ window.geminCloudManageAccount("ADD_ACCOUNT",data).then(()=>{["newAccountName","newBankName","newOpeningBalance"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});showGeminToast("Account created in Cloud Ledger.");}).catch(e=>showGeminToast("Account creation failed: "+(e.message||String(e)))).finally(()=>{if(button){button.disabled=false;button.textContent="+ Add New Account";}});
 }
 let editingManualTransactionId = null;
 
