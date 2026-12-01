@@ -5793,30 +5793,8 @@ async function __webRunAction(action, engineSource) {
   if (type === "STATUS" || type === "REFRESH") {
     const database = fm.read(dbPath).toBase64String();
     const snapshot = await verifyDB(engineSource, database);
-    const today = new Date();
-    const localDate = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-    const insights = await runSQL(engineSource,database,{
-      type:"GET_FINANCIAL_INSIGHTS",
-      data:{from_date:localDate(new Date(today.getFullYear(),today.getMonth(),1)),to_date:localDate(today)},
-      created_at:now
-    });
-    if(!insights.ok)throw new Error(insights.error||"Unable to load initial financial insights");
-    // Keep the initial callback URL small. The full transaction ledger remains untouched in DEV SQLite.
-    // Initial dashboard handshake carries account/totals/category data and the latest 8 rows only.
-    const compactStatus = {
-      version:snapshot.version,
-      tables:snapshot.tables,
-      integrity:snapshot.integrity,
-      accounts:snapshot.accounts || [],
-      totals:snapshot.totals || [],
-      incomeCategories:snapshot.incomeCategories || [],
-      expenseCategories:snapshot.expenseCategories || [],
-      allCategories:snapshot.allCategories || [],
-      transactions:(snapshot.transactions || []).slice(0,8)
-    };
-    // First handshake returns metadata only; never place ledger data in a URL.
-    // Return only the dashboard essentials. Full schema diagnostics and transaction
-    // history stay in Scriptable/SQLite and will be fetched separately in pages.
+    // Keep the initial callback URL compact while returning the dashboard's
+    // recent ledger rows and category lists. No DEV SQLite data is modified.
     const dashboardStatus = {
       version:Number(snapshot.version),
       tables:Number(snapshot.tables),
