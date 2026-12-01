@@ -2226,7 +2226,14 @@ function showGeminToast(message){
  n.textContent=String(message||"");n.style.display="block";
  clearTimeout(window.geminToastTimer);window.geminToastTimer=setTimeout(()=>{n.style.display="none";},4500);
 }
-function connectGeminDatabase(){sendAction({type:"STATUS"});}
+function connectGeminDatabase(){
+ const action=encodeURIComponent(JSON.stringify({type:"STATUS"}));
+ const returnURL=window.location.origin+window.location.pathname+"?gemin_return=1";
+ const bridgeURL="scriptable:///run?scriptName=GEMIN_WEB_BRIDGE&geminAction="+action+"&x-success="+encodeURIComponent(returnURL);
+ const status=document.getElementById("geminBridgeStatus");
+ if(status)status.textContent="Opening Scriptable to verify local DEV database…";
+ window.location.href=bridgeURL;
+}
 function geminFillSelect(id,items,firstLabel,valueOf,labelOf){
  const el=document.getElementById(id);if(!el)return;
  const before=el.value;
@@ -2331,7 +2338,7 @@ function handleGeminBridgeResponse(payload){
  if(payload.type==="STATUS"){
   if(!payload.status)applyGeminStatus(data);
   if(payload.insights)renderFinancialInsights(payload.insights);
-  showGeminToast("Connected to local SQLite (IndexedDB).");
+  showGeminToast("Connected to Scriptable local DEV SQLite.");
  }else if(payload.type==="MIGRATE_V26"){
   showGeminToast("V26 migration "+(data.migrated?"completed":"already installed")+". Backup: "+(data.backup||"not required"));
  }else if(payload.type==="MIGRATE_V27"){
@@ -2402,7 +2409,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   finally{picker.value="";}
  });
  if(exportBtn)exportBtn.addEventListener("click",()=>window.GeminDB.exportDatabase().then(()=>showGeminToast("Local SQLite backup exported.")).catch(e=>showGeminToast(String(e.message||e))));
- connectGeminDatabase();
+ // Connect to Scriptable only after the user explicitly taps Connect DEV Database.
 });
 </script>
 <style>
