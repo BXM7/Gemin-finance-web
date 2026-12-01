@@ -279,6 +279,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <div class="settings-group"><b>Statistics Dashboard</b><label for="defaultStatsView">Default view</label><select id="defaultStatsView"><option value="spending">Monthly Spending</option><option value="cashflow">Cash Flow</option></select><small>Choose which Statistics view opens by default.</small></div>
   <div class="settings-group"><b>Accounts Dashboard</b><small>Account balances and transaction history remain unchanged.</small></div>
   <div class="settings-group"><b>Budget Dashboard</b><small>Budget month follows the selected dashboard month.</small></div>
+  <button type="button" class="green" onclick="openGeminSetup()" style="width:100%;margin:10px 0">Manage Categories · Banks · Auto Rules</button>
   <div class="month-picker-actions"><button type="button" onclick="closeDashboardSettings()">Cancel</button><button type="button" class="green" onclick="saveDashboardSettings()">Save Settings</button></div>
  </div>
 </div>
@@ -2713,4 +2714,146 @@ async function loadGeminCloudLedger(){
 loadGeminCloudLedger().catch(e=>{console.error("GEMIN Cloud Ledger load failed",e);const n=document.getElementById("heroBalanceNote");if(n)n.textContent="Cloud Ledger error · "+(e.message||String(e));});
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")setTimeout(()=>loadGeminCloudLedger().catch(console.error),0);});
 </script>
+
+<style>
+#geminSetupOverlay{position:fixed;inset:0;z-index:40000;background:rgba(17,35,62,.48);display:none;align-items:flex-end;justify-content:center;padding:10px}
+#geminSetupOverlay.open{display:flex}
+#geminSetupOverlay .setup-sheet{width:100%;max-width:680px;max-height:92dvh;overflow:auto;background:#fff;color:#172b49;border-radius:22px;padding:16px;box-shadow:0 18px 60px #102b5033}
+#geminSetupOverlay h3{color:#172b49;margin:18px 0 8px;font-size:16px}
+#geminSetupOverlay p{font-size:12px;color:#71819a;line-height:1.45}
+#geminSetupOverlay label{display:block;color:#71819a;font-size:11px;margin:9px 0 4px}
+#geminSetupOverlay input,#geminSetupOverlay select{width:100%;padding:11px;margin:3px 0 8px;background:#f7faff!important;color:#172b49!important;border:1px solid #d6e3f3;border-radius:10px;font-size:14px}
+#geminSetupOverlay button{width:auto;padding:10px 12px;margin:4px 4px 4px 0;font-size:12px;border-radius:10px}
+#geminSetupOverlay .setup-primary{background:#176fe0!important;color:#fff!important;border:0}
+#geminSetupOverlay .setup-row{border:1px solid #e1eaf6;background:#f8fbff;border-radius:12px;padding:10px;margin:7px 0}
+#geminSetupOverlay .setup-row b{font-size:13px;color:#172b49}
+#geminSetupOverlay .setup-row small{display:block;color:#71819a;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+#geminSetupOverlay .setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#geminSetupOverlay .setup-section{border-top:1px solid #e6edf7;padding-top:8px;margin-top:12px}
+#geminSetupStatus{font-size:12px;color:#176bd6;min-height:18px;margin:8px 0}
+@media(max-width:430px){#geminSetupOverlay .setup-grid{grid-template-columns:1fr}}
+</style>
+<div id="geminSetupOverlay" role="dialog" aria-modal="true" aria-labelledby="geminSetupTitle">
+ <div class="setup-sheet">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+   <div><b id="geminSetupTitle" style="font-size:18px">GEMIN Setup Manager</b><p style="margin:4px 0 0">Manage categories, bank/app mappings and automatic category rules.</p></div>
+   <button type="button" id="geminSetupClose" aria-label="Close">✕</button>
+  </div>
+  <div id="geminSetupStatus" aria-live="polite">Sign in through Cloud Inbox to manage settings.</div>
+  <section class="setup-section">
+   <h3>Categories</h3>
+   <p>Create and deactivate income or expense categories. Existing transactions are retained.</p>
+   <div class="setup-grid">
+    <div><label for="setupCategoryName">Category name</label><input id="setupCategoryName" placeholder="e.g. Groceries"></div>
+    <div><label for="setupCategoryFlow">Flow type</label><select id="setupCategoryFlow"><option value="EXPENSE">Expense</option><option value="INCOME">Income</option></select></div>
+   </div>
+   <button class="setup-primary" id="setupAddCategory" type="button">+ Add Category</button>
+   <div id="setupCategoryList"></div>
+  </section>
+  <section class="setup-section">
+   <h3>Source App / Bank Mapping</h3>
+   <p>Map the notification app name to a bank/provider. Account matching then uses the bank and transaction currency dynamically.</p>
+   <div class="setup-grid">
+    <div><label for="setupSourceApp">Notification app name</label><input id="setupSourceApp" placeholder="e.g. ACLEDA"></div>
+    <div><label for="setupInstitution">Bank / institution name</label><input id="setupInstitution" placeholder="Must match account Bank / Provider"></div>
+   </div>
+   <label for="setupAliases">Aliases (comma separated)</label><input id="setupAliases" placeholder="e.g. ACLEDA Bank, ACLEDA Mobile">
+   <button class="setup-primary" id="setupAddMapping" type="button">+ Add Mapping</button>
+   <div id="setupMappingList"></div>
+  </section>
+  <section class="setup-section">
+   <h3>Dynamic Category Rules</h3>
+   <p>Rules only suggest a category when exactly one active rule matches the notification and direction. Conflicting rules stay in Review.</p>
+   <div class="setup-grid">
+    <div><label for="setupRuleSource">Source app (optional)</label><input id="setupRuleSource" placeholder="Blank = any app"></div>
+    <div><label for="setupRuleDirection">Direction</label><select id="setupRuleDirection"><option value="OUT">Money Out / Expense</option><option value="IN">Money In / Income</option></select></div>
+   </div>
+   <div class="setup-grid">
+    <div><label for="setupRuleMatchType">Match type</label><select id="setupRuleMatchType"><option value="CONTAINS">Contains phrase</option><option value="EXACT">Exact text</option></select></div>
+    <div><label for="setupRuleText">Text to match</label><input id="setupRuleText" placeholder="e.g. Fund transfer sent"></div>
+   </div>
+   <label for="setupRuleCategory">Category</label><select id="setupRuleCategory"></select>
+   <button class="setup-primary" id="setupAddRule" type="button">+ Add Category Rule</button>
+   <div id="setupRuleList"></div>
+  </section>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" id="geminSetupRefresh">Refresh</button><button type="button" id="geminSetupDone" class="setup-primary">Done</button></div>
+ </div>
+</div>
+<script type="module">
+import { createClient as createGeminSetupClient } from "https://esm.sh/@supabase/supabase-js@2";
+const setupDb=createGeminSetupClient("https://psbnttncbajflszfmodz.supabase.co","sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}});
+const setupOwnerEmail="bmountha96@gmail.com";
+const setupOverlay=document.getElementById("geminSetupOverlay");
+const setupStatus=document.getElementById("geminSetupStatus");
+let setupOwner=null,setupCategories=[],setupMappings=[],setupRules=[];
+const setupEsc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setupSay(s){setupStatus.textContent=s;}
+window.openGeminSetup=function(){setupOverlay.classList.add("open");setupLoad().catch(e=>setupSay(e.message||String(e)));};
+function closeGeminSetup(){setupOverlay.classList.remove("open");}
+document.getElementById("geminSetupClose").addEventListener("click",closeGeminSetup);
+document.getElementById("geminSetupDone").addEventListener("click",closeGeminSetup);
+setupOverlay.addEventListener("click",e=>{if(e.target===setupOverlay)closeGeminSetup();});
+document.getElementById("geminSetupRefresh").addEventListener("click",()=>setupLoad().catch(e=>setupSay(e.message||String(e))));
+async function setupSession(){
+ const {data:{session},error}=await setupDb.auth.getSession();if(error)throw error;
+ if(!session||String(session.user?.email||"").toLowerCase()!==setupOwnerEmail)throw new Error("Please sign in to the owner account through Cloud Inbox first.");
+ setupOwner=session.user;return session.user;
+}
+async function setupLoad(){
+ setupSay("Loading settings…");await setupSession();
+ const [c,m,r]=await Promise.all([
+  setupDb.from("categories").select("*").eq("owner_id",setupOwner.id).order("flow_type").order("category_name"),
+  setupDb.from("gemin_source_app_mappings").select("*").eq("owner_id",setupOwner.id).order("source_app"),
+  setupDb.from("gemin_category_rules").select("*").eq("owner_id",setupOwner.id).order("priority").order("match_text")
+ ]);
+ if(c.error)throw c.error;if(m.error)throw m.error;if(r.error)throw r.error;
+ setupCategories=c.data||[];setupMappings=m.data||[];setupRules=r.data||[];
+ setupRender();setupSay("Connected · "+setupCategories.length+" categories · "+setupMappings.length+" app mappings · "+setupRules.length+" category rules");
+}
+function setupRender(){
+ const activeCats=setupCategories.filter(c=>c.status==="ACTIVE"&&Number(c.is_active)!==0);
+ document.getElementById("setupCategoryList").innerHTML=setupCategories.map(c=>'<div class="setup-row"><b>'+setupEsc(c.category_name)+'</b><small>'+setupEsc(c.flow_type)+' · '+(c.status==="ACTIVE"&&Number(c.is_active)!==0?"Active":"Inactive")+(Number(c.is_system)===1?" · System":"")+'</small>'+(c.status==="ACTIVE"&&Number(c.is_active)!==0?'<button type="button" data-cat-off="'+setupEsc(c.category_id)+'">Deactivate</button>':'<button type="button" data-cat-on="'+setupEsc(c.category_id)+'">Activate</button>')+'</div>').join("")||'<p>No categories found.</p>';
+ const catSelect=document.getElementById("setupRuleCategory");
+ const old=catSelect.value;
+ catSelect.innerHTML=activeCats.map(c=>'<option value="'+setupEsc(c.category_id)+'" data-flow="'+setupEsc(c.flow_type)+'">'+setupEsc(c.category_name)+' · '+setupEsc(c.flow_type)+'</option>').join("");
+ if(activeCats.some(c=>c.category_id===old))catSelect.value=old;
+ document.getElementById("setupMappingList").innerHTML=setupMappings.map(m=>'<div class="setup-row"><b>'+setupEsc(m.source_app)+' → '+setupEsc(m.institution_name)+'</b><small>Aliases: '+setupEsc((m.aliases||[]).join(", ")||"None")+' · '+(m.is_active?"Active":"Inactive")+'</small><button type="button" data-map-toggle="'+setupEsc(m.mapping_id)+'" data-next="'+(!m.is_active)+'">'+(m.is_active?"Deactivate":"Activate")+'</button></div>').join("")||'<p>No app mappings yet.</p>';
+ document.getElementById("setupRuleList").innerHTML=setupRules.map(r=>{const c=setupCategories.find(x=>x.category_id===r.category_id);return '<div class="setup-row"><b>'+setupEsc(r.match_text)+' → '+setupEsc(c?.category_name||r.category_id)+'</b><small>'+(r.source_app?setupEsc(r.source_app):"Any app")+' · '+setupEsc(r.direction)+' · '+setupEsc(r.match_type)+' · Priority '+setupEsc(r.priority)+' · '+(r.is_active?"Active":"Inactive")+'</small><button type="button" data-rule-toggle="'+setupEsc(r.rule_id)+'" data-next="'+(!r.is_active)+'">'+(r.is_active?"Deactivate":"Activate")+'</button><button type="button" data-rule-delete="'+setupEsc(r.rule_id)+'">Delete</button></div>';}).join("")||'<p>No category rules yet.</p>';
+}
+document.getElementById("setupAddCategory").addEventListener("click",async()=>{
+ try{await setupSession();const name=document.getElementById("setupCategoryName").value.trim();const flow=document.getElementById("setupCategoryFlow").value;if(!name)throw new Error("Enter a category name.");
+ const id="CAT_"+crypto.randomUUID().replace(/-/g,"").toUpperCase();
+ const {error}=await setupDb.from("categories").insert({category_id:id,owner_id:setupOwner.id,category_name:name,flow_type:flow,status:"ACTIVE",is_system:0,is_active:1});
+ if(error)throw error;document.getElementById("setupCategoryName").value="";await setupLoad();setupSay("Category added.");}catch(e){setupSay(e.message||String(e));}
+});
+document.getElementById("setupCategoryList").addEventListener("click",async e=>{
+ const off=e.target.closest("[data-cat-off]"),on=e.target.closest("[data-cat-on]");if(!off&&!on)return;
+ try{await setupSession();const id=(off||on).dataset.catOff||(off||on).dataset.catOn;const active=!!on;
+ const {error}=await setupDb.from("categories").update({status:active?"ACTIVE":"INACTIVE",is_active:active?1:0,updated_at:new Date().toISOString()}).eq("category_id",id).eq("owner_id",setupOwner.id);
+ if(error)throw error;await setupLoad();setupSay(active?"Category activated.":"Category deactivated; historical transactions are retained.");}catch(e){setupSay(e.message||String(e));}
+});
+document.getElementById("setupAddMapping").addEventListener("click",async()=>{
+ try{await setupSession();const source=document.getElementById("setupSourceApp").value.trim(),institution=document.getElementById("setupInstitution").value.trim(),aliases=document.getElementById("setupAliases").value.split(",").map(x=>x.trim()).filter(Boolean);
+ if(!source||!institution)throw new Error("Enter both notification app name and bank/provider name.");
+ const {error}=await setupDb.from("gemin_source_app_mappings").upsert({owner_id:setupOwner.id,source_app:source,institution_name:institution,aliases,is_active:true,updated_at:new Date().toISOString()},{onConflict:"owner_id,source_app"});
+ if(error)throw error;["setupSourceApp","setupInstitution","setupAliases"].forEach(id=>document.getElementById(id).value="");await setupLoad();setupSay("Source app mapping saved.");}catch(e){setupSay(e.message||String(e));}
+});
+document.getElementById("setupMappingList").addEventListener("click",async e=>{
+ const b=e.target.closest("[data-map-toggle]");if(!b)return;
+ try{await setupSession();const {error}=await setupDb.from("gemin_source_app_mappings").update({is_active:b.dataset.next==="true",updated_at:new Date().toISOString()}).eq("mapping_id",b.dataset.mapToggle).eq("owner_id",setupOwner.id);if(error)throw error;await setupLoad();}catch(e){setupSay(e.message||String(e));}
+});
+document.getElementById("setupAddRule").addEventListener("click",async()=>{
+ try{await setupSession();const source=document.getElementById("setupRuleSource").value.trim()||null,direction=document.getElementById("setupRuleDirection").value,matchType=document.getElementById("setupRuleMatchType").value,matchText=document.getElementById("setupRuleText").value.trim(),categoryId=document.getElementById("setupRuleCategory").value;
+ if(!matchText||!categoryId)throw new Error("Enter matching text and select a category.");
+ const cat=setupCategories.find(c=>c.category_id===categoryId);if(!cat||cat.flow_type!==(direction==="IN"?"INCOME":"EXPENSE"))throw new Error("Category flow type must match the selected money direction.");
+ const {error}=await setupDb.from("gemin_category_rules").insert({owner_id:setupOwner.id,source_app:source,direction,match_type:matchType,match_text:matchText,category_id:categoryId,priority:100,is_active:true});
+ if(error)throw error;document.getElementById("setupRuleText").value="";await setupLoad();setupSay("Category rule added. Matching notifications will still require Review confirmation.");}catch(e){setupSay(e.message||String(e));}
+});
+document.getElementById("setupRuleList").addEventListener("click",async e=>{
+ const t=e.target.closest("[data-rule-toggle]"),d=e.target.closest("[data-rule-delete]");if(!t&&!d)return;
+ try{await setupSession();let q;if(t)q=await setupDb.from("gemin_category_rules").update({is_active:t.dataset.next==="true",updated_at:new Date().toISOString()}).eq("rule_id",t.dataset.ruleToggle).eq("owner_id",setupOwner.id);else q=await setupDb.from("gemin_category_rules").delete().eq("rule_id",d.dataset.ruleDelete).eq("owner_id",setupOwner.id);if(q.error)throw q.error;await setupLoad();setupSay(t?"Category rule updated.":"Category rule deleted.");}catch(e){setupSay(e.message||String(e));}
+});
+window.addEventListener("gemin-open-setup",()=>window.openGeminSetup());
+</script>
+
 </body></html>
