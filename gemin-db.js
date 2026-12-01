@@ -73,8 +73,12 @@
       const safe = String(row.name).replace(/"/g, '""');
       counts[row.name] = Number(queryRows(database, 'SELECT COUNT(*) AS n FROM "' + safe + '"')[0]?.n || 0);
     }
-    const accounts = queryRows(database, "SELECT a.account_id,a.account_name,a.bank_name,a.account_role,a.currency,a.opening_balance,a.status,a.opening_balance + COALESCE((SELECT SUM(x.balance_impact) FROM (SELECT t.balance_impact FROM transactions t WHERE t.account_id=a.account_id AND t.status='ACTIVE' UNION ALL SELECT aa.balance_impact FROM account_adjustments aa WHERE aa.account_id=a.account_id AND aa.status='ACTIVE') x),0) AS current_balance FROM accounts a ORDER BY a.created_at");
-    const totals = queryRows(database, "SELECT a.currency,SUM(a.opening_balance + COALESCE((SELECT SUM(x.balance_impact) FROM (SELECT t.balance_impact FROM transactions t WHERE t.account_id=a.account_id AND t.status='ACTIVE' UNION ALL SELECT aa.balance_impact FROM account_adjustments aa WHERE aa.account_id=a.account_id AND aa.status='ACTIVE') x),0)) AS total FROM accounts a WHERE a.status='ACTIVE' GROUP BY a.currency");
+    const hasAdjustments=queryRows(database,"SELECT name FROM sqlite_master WHERE type='table' AND name='account_adjustments'").length>0;
+    const impactSQL=hasAdjustments
+      ? "(SELECT SUM(x.balance_impact) FROM (SELECT t.balance_impact FROM transactions t WHERE t.account_id=a.account_id AND t.status='ACTIVE' UNION ALL SELECT aa.balance_impact FROM account_adjustments aa WHERE aa.account_id=a.account_id AND aa.status='ACTIVE') x)"
+      : "(SELECT SUM(t.balance_impact) FROM transactions t WHERE t.account_id=a.account_id AND t.status='ACTIVE')";
+    const accounts = queryRows(database, "SELECT a.account_id,a.account_name,a.bank_name,a.account_role,a.currency,a.opening_balance,a.status,a.opening_balance + COALESCE("+impactSQL+",0) AS current_balance FROM accounts a ORDER BY a.created_at");
+    const totals = queryRows(database, "SELECT a.currency,SUM(a.opening_balance + COALESCE("+impactSQL+",0)) AS total FROM accounts a WHERE a.status='ACTIVE' GROUP BY a.currency");
     const transactions = queryRows(database, "SELECT t.*,a.account_name,a.currency,c.category_name FROM transactions t LEFT JOIN accounts a ON a.account_id=t.account_id LEFT JOIN categories c ON c.category_id=t.category_id WHERE t.status='ACTIVE' ORDER BY t.occurred_at DESC LIMIT 100");
     const categories = queryRows(database, "SELECT category_id,category_name,flow_type FROM categories ORDER BY category_name");
     return {version,tables,integrity:"ok",counts,accounts,totals,transactions,allCategories:categories,incomeCategories:categories.filter(x=>x.flow_type==="INCOME"),expenseCategories:categories.filter(x=>x.flow_type==="EXPENSE")};
@@ -88,7 +92,7 @@
       const version = Number(queryRows(candidate, "PRAGMA user_version")[0]?.user_version || 0);
       const names = queryRows(candidate, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
       if (integrity !== "ok") throw new Error("ไฟล์ฐานข้อมูลไม่ผ่าน integrity_check");
-      if (version !== 27) throw new Error("ไฟล์นี้ต้องเป็น SQLite V27 ตาม Source V27; พบ V" + version);
+      const expectedTables={24:9,25:11,26:15,27:16};\n      if (expectedTables[version]!==names.length) throw new Error("Schema/table mismatch: V"+version+" / "+names.length+" tables");
       const required = ["accounts","transactions","categories","audit_logs"];
       for (const name of required) if (!names.some(x=>x.name===name)) throw new Error("ฐานข้อมูลไม่มีตาราง " + name);
       if (version === 27 && !names.some(x=>x.name==="account_adjustments")) throw new Error("V27 ต้องมี account_adjustments");
@@ -146,7 +150,9 @@
       const version=Number(queryRows(candidate,"PRAGMA user_version")[0]?.user_version||0);
       const tables=queryRows(candidate,"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").length;
       if(integrity!=="ok")throw new Error("SQLite integrity check failed after "+type);
-      if(version!==27||tables!==16)throw new Error("Expected V27 / 16 tables after "+type+"; found V"+version+" / "+tables);
+      const expected={MIGRATE_BUDGET_V25:[25,11],MIGRATE_V26:[26,15],MIGRATE_V27:[27,16]};
+      const target=expected[type]||[Number(queryRows(database,"PRAGMA user_version")[0]?.user_version||0),Number(queryRows(database,"SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")[0]?.n||0)];
+      if(version!==target[0]||tables!==target[1])throw new Error("Schema verification failed after "+type+": V"+version+" / "+tables+" tables");
     } finally { candidate.close(); }
     if(!READ_ONLY.has(type))await backupCurrent();
     await saveBytes(nextBytes);
