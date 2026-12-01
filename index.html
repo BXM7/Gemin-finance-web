@@ -1730,7 +1730,7 @@ function syncDashboardCalendarFilter(){
  const chip=document.getElementById("headerPeriodButton");
  if(chip)chip.textContent=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short",year:"numeric"}).toUpperCase()+"⌄";
  render();
- loadFinancialInsights();
+ // Filter from transactions already loaded in this page. Do not invoke Scriptable bridge.
 }
 function moveLedgerCalendarMonth(delta){
  ledgerCalendarMonth+=delta;
