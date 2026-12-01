@@ -41,7 +41,10 @@
   }
   async function loadEngine() {
     if (SQL) return SQL;
-    if (!window.runSourceOperation) {\n      await new Promise((resolve, reject) => { const s=document.createElement("script"); s.src="./gemin-sql-operations.js"; s.onload=resolve; s.onerror=()=>reject(new Error("Could not load source SQL operation engine.")); document.head.appendChild(s); });\n    }\n    if (!window.initSqlJs) {
+    if (!window.runSourceOperation) {
+      await new Promise((resolve, reject) => { const s=document.createElement("script"); s.src="./gemin-sql-operations.js"; s.onload=resolve; s.onerror=()=>reject(new Error("Could not load source SQL operation engine.")); document.head.appendChild(s); });
+    }
+    if (!window.initSqlJs) {
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = SQL_JS; s.onload = resolve; s.onerror = () => reject(new Error("Could not load SQL.js engine. Connect to the internet and reload."));
@@ -49,6 +52,7 @@
       });
     }
     SQL = await window.initSqlJs({ locateFile: () => SQL_WASM });
+    window.GeminSQL = SQL;
     return SQL;
   }
   function queryRows(database, sql, params = []) {
