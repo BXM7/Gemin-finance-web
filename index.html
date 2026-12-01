@@ -344,6 +344,41 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 }
 
 
+
+/* Align month navigation arrows within the calendar header */
+.ledger-calendar-panel .ledger-calendar-nav{
+ display:grid!important;
+ grid-template-columns:32px minmax(0,1fr) 32px!important;
+ width:100%!important;
+ align-items:center!important;
+ justify-items:stretch!important;
+ gap:4px!important;
+ margin:4px 0 6px!important;
+}
+.ledger-calendar-panel .ledger-calendar-nav button{
+ position:static!important;
+ inset:auto!important;
+ transform:none!important;
+ float:none!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ justify-self:center!important;
+ width:30px!important;
+ min-width:30px!important;
+ max-width:30px!important;
+ height:30px!important;
+ margin:0!important;
+ padding:0!important;
+ border-radius:50%!important;
+ box-sizing:border-box!important;
+}
+.ledger-calendar-panel .ledger-calendar-nav b{
+ display:block!important;
+ min-width:0!important;
+ text-align:center!important;
+ white-space:nowrap!important;
+}
 /* Calendar panel: use nearly the full phone width while retaining compact height */
 @media(max-width:600px){
  .month-picker-overlay:has(.ledger-calendar-panel){padding-left:12px!important;padding-right:12px!important}
@@ -1649,7 +1684,17 @@ function renderLedgerCalendar(){
  }));
  const chosen=ledgerSelectedDates.size?items.filter(t=>ledgerSelectedDates.has(transactionDayKey(t))):items;
  const selectedLabel=ledgerSelectedDates.size?Array.from(ledgerSelectedDates).sort().map(k=>Number(k.slice(8))).join(", "):"Whole month";
- summary.innerHTML='<div><small>Total Income</small><b class="income">'+calendarCurrencySummary(chosen,"INCOME")+'</b></div><div><small>Total Expense</small><b class="expense">'+calendarCurrencySummary(chosen,"EXPENSE")+'</b></div><div><small>Selected</small><b>'+ledgerSelectedDates.size+' day(s)</b></div>';
+ const balanceByCurrency={};
+ chosen.forEach(t=>{
+  if(String(t.source_app||"")==="MANUAL_TRANSFER")return;
+  const isIn=t.direction==="IN"||t.report_class==="INCOME";
+  const isOut=t.direction==="OUT"||t.report_class==="EXPENSE";
+  if(!isIn&&!isOut)return;
+  const cur=String(t.currency||"").toUpperCase()||"UNKNOWN";
+  balanceByCurrency[cur]=(balanceByCurrency[cur]||0)+(isIn?1:-1)*(Number(t.amount)||0);
+ });
+ const balanceText=Object.keys(balanceByCurrency).sort().map(cur=>money(balanceByCurrency[cur])+" "+cur).join(" · ")||"0";
+ summary.innerHTML='<div><small>Total Income</small><b class="income">'+calendarCurrencySummary(chosen,"INCOME")+'</b></div><div><small>Total Expense</small><b class="expense">'+calendarCurrencySummary(chosen,"EXPENSE")+'</b></div><div><small>Balance</small><b class="'+(Object.values(balanceByCurrency).every(v=>v>=0)?"income":"expense")+'">'+balanceText+'</b></div>';
  const groups=groupTransactionsByDate(chosen);
  txEl.innerHTML='<h4>Transactions · '+esc(selectedLabel)+'</h4>'+(groups.length?groups.map(g=>'<div style="font-size:11px;font-weight:800;color:#7888a1;padding:8px 0 3px">'+esc(g.label)+'</div>'+g.items.map(t=>{
   const isIn=t.direction==="IN"||t.report_class==="INCOME";
