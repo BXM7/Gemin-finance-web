@@ -1515,7 +1515,7 @@ document.getElementById("budgetYear").value = dashboardInitialPeriod.year;
 
 function dashboardMonthParts(){
  const from=document.getElementById("insightFrom")?.value||"";
- const p=/^\\d{4}-\\d{2}-\\d{2}$/.test(from)?from.slice(0,7).split("-").map(Number):[dashboardInitialPeriod.year,dashboardInitialPeriod.month];
+ const p=/^\d{4}-\d{2}-\d{2}$/.test(from)?from.slice(0,7).split("-").map(Number):[dashboardInitialPeriod.year,dashboardInitialPeriod.month];
  return {year:p[0],month:p[1]};
 }
 function calendarCurrencySummary(items,flow){
@@ -1562,11 +1562,15 @@ function renderLedgerCalendar(){
   else day=i-first+1;
   const key=String(year)+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
   const dayItems=byDay[key]||[];
-  const net=calendarCurrencySummary(dayItems,"INCOME");
-  const out=calendarCurrencySummary(dayItems,"EXPENSE");
-  const compact=dayItems.length?(dayItems.length+" tx"):"";
+  const currencies=[...new Set(dayItems.map(t=>String(t.currency||"").toUpperCase()))];
+  let compact="";
+  if(dayItems.length&&currencies.length===1){
+   const cur=currencies[0],inc=dayItems.filter(t=>t.source_app!=="MANUAL_TRANSFER"&&(t.direction==="IN"||t.report_class==="INCOME")).reduce((s,t)=>s+Number(t.amount||0),0),out=dayItems.filter(t=>t.source_app!=="MANUAL_TRANSFER"&&(t.direction==="OUT"||t.report_class==="EXPENSE")).reduce((s,t)=>s+Number(t.amount||0),0),net=inc-out;
+   const short=Math.abs(net)>=1000000?(Math.abs(net)/1000000).toFixed(1)+"M":Math.abs(net)>=1000?(Math.abs(net)/1000).toFixed(1)+"K":money(Math.abs(net));
+   compact=(net>0?"+":net<0?"−":"")+short+" "+cur;
+  }else if(dayItems.length)compact=dayItems.length+" tx";
   const cls=["ledger-calendar-day",outside?"outside":"",ledgerSelectedDates.has(key)?"selected":"",key===localToday()?"today":""].filter(Boolean).join(" ");
-  html+='<button type="button" class="'+cls+'" data-calendar-day="'+key+'"><span class="day-number">'+day+'</span>'+(compact?'<span class="day-dot"></span><span class="day-net">'+compact+'</span>':'')+'</button>';
+  html+='<button type="button" '+(outside?'disabled':'')+' class="'+cls+'" data-calendar-day="'+key+'"><span class="day-number">'+day+'</span>'+(compact?'<span class="day-dot"></span><span class="day-net">'+esc(compact)+'</span>':'')+'</button>';
  }
  daysEl.innerHTML=html;
  daysEl.querySelectorAll("[data-calendar-day]").forEach(btn=>btn.addEventListener("click",()=>{
