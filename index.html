@@ -2487,20 +2487,24 @@ function escapeCloud(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;"
 function parseCloudNotification(item){
  const raw=String(item.raw_notification||"");
  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- const get=(label)=>{const line=lines.find(x=>new RegExp("^"+label+"\s*:","i").test(x));return line?line.replace(new RegExp("^"+label+"\s*:\s*","i"),"").trim():"";};
+ const get=(label)=>{
+  const prefix=label.toLowerCase()+":";
+  const line=lines.find(x=>x.toLowerCase().startsWith(prefix));
+  return line?line.slice(line.indexOf(":")+1).trim():"";
+ };
  const title=get("Title");
  const body=get("Body");
  const source=title+" "+body+" "+raw;
  const money=source.match(/([+-]?\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?)\s*(LAK|THB|USD|CNY)\b/i);
- let amount=null,currency="";
- if(money){amount=Math.abs(Number(money[1].replace(/[+,\s]/g,"")));currency=money[2].toUpperCase();}
+ let amount=null,currency="",signedAmount="";
+ if(money){signedAmount=money[1].replace(/\s/g,"");amount=Math.abs(Number(signedAmount.replace(/[+,]/g,"")));currency=money[2].toUpperCase();}
  const transferIn=/transfer\s+received/i.test(title+" "+body);
  const transferOut=/transfer\s+sent/i.test(title+" "+body);
  let flow="REVIEW",transactionType="UNCLASSIFIED";
  if(transferIn){flow="INCOME";transactionType="TRANSFER_IN";}
  else if(transferOut){flow="EXPENSE";transactionType="TRANSFER_OUT";}
- else if(money&&money[1].trim().startsWith("+")){flow="INCOME";transactionType="INCOME";}
- else if(money&&money[1].trim().startsWith("-")){flow="EXPENSE";transactionType="EXPENSE";}
+ else if(money&&signedAmount.startsWith("+")){flow="INCOME";transactionType="INCOME";}
+ else if(money&&signedAmount.startsWith("-")){flow="EXPENSE";transactionType="EXPENSE";}
  const reference=get("Reference")||get("Transaction ID")||get("Ref");
  const merchant=get("Merchant")||get("Merchant reference");
  const description=get("Description")||merchant||title||"";
