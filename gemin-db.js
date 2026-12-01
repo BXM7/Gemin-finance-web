@@ -41,7 +41,7 @@
   }
   async function loadEngine() {
     if (SQL) return SQL;
-    if (!window.initSqlJs) {
+    if (!window.runSourceOperation) {\n      await new Promise((resolve, reject) => { const s=document.createElement("script"); s.src="./gemin-sql-operations.js"; s.onload=resolve; s.onerror=()=>reject(new Error("Could not load source SQL operation engine.")); document.head.appendChild(s); });\n    }\n    if (!window.initSqlJs) {
       await new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = SQL_JS; s.onload = resolve; s.onerror = () => reject(new Error("Could not load SQL.js engine. Connect to the internet and reload."));
@@ -88,7 +88,7 @@
       const version = Number(queryRows(candidate, "PRAGMA user_version")[0]?.user_version || 0);
       const names = queryRows(candidate, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
       if (integrity !== "ok") throw new Error("ไฟล์ฐานข้อมูลไม่ผ่าน integrity_check");
-      if (![24,25,26,27].includes(version)) throw new Error("ไม่รองรับ SQLite schema V" + version + " จาก Source V27");
+      if (version !== 27) throw new Error("ไฟล์นี้ต้องเป็น SQLite V27 ตาม Source V27; พบ V" + version);
       const required = ["accounts","transactions","categories","audit_logs"];
       for (const name of required) if (!names.some(x=>x.name===name)) throw new Error("ฐานข้อมูลไม่มีตาราง " + name);
       if (version === 27 && !names.some(x=>x.name==="account_adjustments")) throw new Error("V27 ต้องมี account_adjustments");
@@ -106,12 +106,54 @@
     setTimeout(()=>URL.revokeObjectURL(url),30000);
     await saveBytes(bytes);
   }
+  function encodeBase64(bytes) {
+    let binary=""; const step=0x8000;
+    for(let i=0;i<bytes.length;i+=step) binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+step,bytes.length)));
+    return btoa(binary);
+  }
+  function decodeBase64(value) {
+    const raw=atob(value), out=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+    return out;
+  }
+  async function backupCurrent() {
+    const bytes=await readBytes(); if(!bytes)return;
+    const idb=await openStore();
+    return new Promise((resolve,reject)=>{
+      const tx=idb.transaction(STORE,"readwrite");
+      tx.objectStore(STORE).put(bytes,"backup-"+new Date().toISOString().replace(/[:.]/g,"-"));
+      tx.oncomplete=()=>{idb.close();resolve(true);};
+      tx.onerror=()=>{idb.close();reject(tx.error);};
+    });
+  }
+  const READ_ONLY=new Set(["STATUS","GET_TRANSACTION_AUDIT","RATE_PREVIEW","GET_NOTIFICATION_HISTORY","GET_NOTIFICATION_SETTINGS","BUDGET_OVERVIEW","BUDGET_CHECK_ALERTS","GET_FINANCIAL_INSIGHTS","GET_FINANCIAL_REPORT"]);
   async function dispatch(action) {
-    const type = action && action.type;
-    if (type === "IMPORT_DATABASE") return {ok:true,type,status:await importDatabase(action.file)};
-    if (type === "EXPORT_DATABASE") { await exportDatabase(); return {ok:true,type,data:{message:"Local SQLite backup exported."}}; }
-    if (type === "STATUS" || type === "REFRESH") return {ok:true,type,status:await status()};
-    throw new Error("Action " + type + " ยังไม่ได้พอร์ตจาก Scriptable source; ไม่มีการจำลองผลลัพธ์หรือเขียนข้อมูล");
+    let type=action&&action.type;
+    if(type==="IMPORT_DATABASE") return {ok:true,type,status:await importDatabase(action.file)};
+    if(type==="EXPORT_DATABASE") { await exportDatabase(); return {ok:true,type,data:{message:"Local SQLite backup exported."}}; }
+    if(type==="STATUS"||type==="REFRESH") return {ok:true,type,status:await status()};
+    if(type==="OPEN_NOTIFICATION_CENTER") { type="GET_NOTIFICATION_HISTORY"; action={...action,type}; }
+    if(type==="GET_TRANSACTION_AUDIT_INLINE") { type="GET_TRANSACTION_AUDIT"; action={...action,type}; }
+    const database=await ensureLoaded();
+    const bytes=database.export(), input=encodeBase64(bytes);
+    const operation={...action,type,created_at:new Date().toISOString()};
+    const result=await window.runSourceOperation(input,operation);
+    if(!result||result.ok!==true||!result.base64)throw new Error("Source SQL operation returned an invalid result.");
+    const nextBytes=decodeBase64(result.base64);
+    const engine=await loadEngine(), candidate=new engine.Database(nextBytes);
+    try {
+      const integrity=queryRows(candidate,"PRAGMA integrity_check")[0]?.integrity_check;
+      const version=Number(queryRows(candidate,"PRAGMA user_version")[0]?.user_version||0);
+      const tables=queryRows(candidate,"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").length;
+      if(integrity!=="ok")throw new Error("SQLite integrity check failed after "+type);
+      if(version!==27||tables!==16)throw new Error("Expected V27 / 16 tables after "+type+"; found V"+version+" / "+tables);
+    } finally { candidate.close(); }
+    if(!READ_ONLY.has(type))await backupCurrent();
+    await saveBytes(nextBytes);
+    if(db)db.close(); db=null;
+    const snapshot=await status();
+    const data={...result}; delete data.ok; delete data.base64;
+    return {ok:true,type,status:snapshot,data};
   }
   window.GeminDB = {
     dispatch(action) { const run = busy.then(()=>dispatch(action)); busy = run.catch(()=>{}); return run; },
