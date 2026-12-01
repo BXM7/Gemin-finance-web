@@ -1171,6 +1171,61 @@ const indexNames = rows(
 
 
       // ======================================================
+      // CLOUD INBOX IMPORT — idempotent queue-based Ledger write
+      // ======================================================
+      if (op.type === "IMPORT_CLOUD_NOTIFICATION") {
+        const d = op.data || {};
+        const queueID = String(d.queue_id || "").trim();
+        const flow = String(d.flow_type || "").toUpperCase();
+        const transactionType = String(d.transaction_type || "").toUpperCase();
+        const accountID = String(d.account_id || "");
+        const amount = Number(d.amount);
+        const currency = String(d.currency || "").toUpperCase();
+        const date = String(d.date || "");
+        const time = String(d.time || "");
+        const description = String(d.description || "").trim();
+        const sourceApp = String(d.source_app || "UNKNOWN");
+        const raw = String(d.raw_notification || "");
+        if (!queueID) throw new Error("Cloud queue ID is required.");
+        if (!["INCOME","EXPENSE"].includes(flow)) throw new Error("Invalid Income / Expense mapping.");
+        if (!["INCOME","EXPENSE","TRANSFER_IN","TRANSFER_OUT"].includes(transactionType)) throw new Error("Unsupported transaction type.");
+        if ((transactionType==="TRANSFER_IN" && flow!=="INCOME") || (transactionType==="TRANSFER_OUT" && flow!=="EXPENSE")) throw new Error("Transfer direction does not match P&L classification.");
+        if (!Number.isFinite(amount) || amount<=0) throw new Error("Invalid transaction amount.");
+        if (!["LAK","THB","USD","CNY"].includes(currency)) throw new Error("Unsupported currency.");
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || !/^\\d{2}:\\d{2}$/.test(time)) throw new Error("Invalid notification date or time.");
+        if (!description) throw new Error("Transaction description is required.");
+        const account = rows("SELECT * FROM accounts WHERE account_id=? AND status='ACTIVE'",[accountID])[0];
+        if (!account) throw new Error("Select an active Ledger account.");
+        if (String(account.currency).toUpperCase()!==currency) throw new Error("Selected account currency must match notification currency.");
+        const already = rows("SELECT transaction_id FROM transactions WHERE source_app='CLOUD_INBOX' AND raw_notification LIKE ? LIMIT 1",["%"+queueID+"%"])[0];
+        if (already) {
+          send({message:"Already imported; duplicate prevented.",duplicate:true,transaction_id:already.transaction_id,queue_id:queueID});
+          return;
+        }
+        const rateInfo = getRate(currency,"SOURCE",date);
+        const amountLak = Math.round(amount*rateInfo.rate);
+        const balanceImpact = flow==="INCOME"?amount:-amount;
+        const pnlImpact = flow==="INCOME"?amountLak:-amountLak;
+        const txID = makeID("TX");
+        const occurred = date+"T"+time+":00";
+        const rawMeta = JSON.stringify({queue_id:queueID,source_app:sourceApp,raw_notification:raw,parser_version:2,rate_id:rateInfo.rate_id,rate_source:rateInfo.source});
+        let budgetEvents = {created:0,group_id:null};
+        db.run("BEGIN TRANSACTION");
+        try {
+          execute(
+            "INSERT INTO transactions (transaction_id,reference_id,source_app,notification_title,transaction_type,direction,report_class,pnl_class,amount,currency,account_id,category_id,description,occurred_at,status,duplicate_status,exchange_rate_to_lak,amount_lak,balance_impact,profit_loss_impact,raw_notification,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            [txID,queueID,"CLOUD_INBOX",String(d.title||""),transactionType,flow==="INCOME"?"IN":"OUT",flow,flow,amount,currency,accountID,null,description,occurred,"ACTIVE","CLEAR",rateInfo.rate,amountLak,balanceImpact,pnlImpact,rawMeta,op.created_at,op.created_at]
+          );
+          audit(txID,"CLOUD_NOTIFICATION_IMPORTED",{queue_id:queueID,source_app:sourceApp,transaction_type:transactionType,flow_type:flow,amount,currency,account_id:accountID,amount_lak:amountLak,exchange_rate:rateInfo.rate,rate_source:rateInfo.source});
+          const createdTx = rows("SELECT * FROM transactions WHERE transaction_id=?",[txID])[0];
+          budgetEvents = flow==="EXPENSE" ? createBudgetEventsForChange(null,createdTx,op.processing_cycle_id) : {created:0,group_id:null};
+          db.run("COMMIT");
+        } catch(e) { db.run("ROLLBACK"); throw e; }
+        send({message:"Cloud notification imported",transaction_id:txID,queue_id:queueID,flow_type:flow,transaction_type:transactionType,amount,currency,amount_lak:amountLak,exchange_rate:rateInfo.rate,rate_source:rateInfo.source,budget_events_created:budgetEvents.created});
+        return;
+      }
+
+      // ======================================================
       // MANUAL INCOME / EXPENSE — DEVELOPMENT BUILD 09.5
       // ======================================================
       if (op.type === "ADD_MANUAL_TRANSACTION") {
