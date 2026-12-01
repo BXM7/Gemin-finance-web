@@ -1372,8 +1372,10 @@ function viewTransactionDetails(transactionID,auditHistory){
  const isIncome=t.direction==="IN";
  const canEdit=!isTransfer && String(t.status||"").toUpperCase()==="ACTIVE";
  const amount=Number(t.amount||0);
+ const amountLak=Math.abs(Number(t.amount_lak||0));
  const balanceImpact=Number(t.balance_impact||0);
- const pnlImpact=isTransfer?0:Number(t.profit_loss_impact||0);
+ const reportClass=String(t.report_class||"").toUpperCase();
+ const pnlImpact=isTransfer?0:(reportClass==="INCOME"?amountLak:(reportClass==="EXPENSE"?-amountLak:0));
  const escText=value=>esc(value===null||value===undefined||value===""?"-":String(value));
  const row=(label,value)=>'<div class="tx-detail-field"><small>'+label+'</small><b>'+escText(value)+'</b></div>';
  const overlay=document.createElement("div");
