@@ -999,7 +999,7 @@ const indexNames = rows(
           throw new Error("จำนวนเงินต้องมากกว่า 0");
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
             !/^\d{2}:\d{2}$/.test(time))
-          throw new Error("วันที่หรือเวลาไม่ถูกต้อง");
+          throw new Error("วันที่หรือเวลาไม่ถูกต้อง · date="+JSON.stringify(date)+" · time="+JSON.stringify(time)+" · dateLength="+date.length+" · timeLength="+time.length);
         if (!description)
           throw new Error("กรุณาระบุรายละเอียดรายการ");
 
@@ -1118,7 +1118,7 @@ const indexNames = rows(
         if (!Number.isFinite(amount) || amount <= 0)
           throw new Error("จำนวนเงินต้องมากกว่า 0");
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time))
-          throw new Error("วันที่หรือเวลาไม่ถูกต้อง");
+          throw new Error("วันที่หรือเวลาไม่ถูกต้อง · date="+JSON.stringify(date)+" · time="+JSON.stringify(time)+" · dateLength="+date.length+" · timeLength="+time.length);
 
         const old = rows("SELECT * FROM transactions WHERE transaction_id=?", [txID])[0];
         if (!old || String(old.transaction_type||"").startsWith("TRANSFER_") ||
