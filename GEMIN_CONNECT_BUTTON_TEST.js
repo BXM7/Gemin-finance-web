@@ -1,5 +1,6 @@
-// GEMIN FINANCE — CONNECT BUTTON TRANSPORT TEST (COMPATIBILITY FIX)
-// Captures the real Dashboard Connect URL and parses it without URLSearchParams.
+// GEMIN FINANCE — CONNECT BUTTON TRANSPORT TEST V2
+// Captures the real Dashboard Connect URL.
+// Avoids URLSearchParams and avoids decoding the encoded action.
 // Does NOT launch GEMIN_WEB_BRIDGE and does NOT access SQLite.
 
 const DASHBOARD_URL = "https://bxm7.github.io/Gemin-finance-web/";
@@ -13,25 +14,8 @@ async function showResult(title, message) {
   await alert.present();
 }
 
-function getQueryParameter(url, key) {
-  const queryStart = url.indexOf("?");
-  if (queryStart < 0) return null;
-  const query = url.slice(queryStart + 1).split("#")[0];
-  const parts = query.split("&");
-  for (let i = 0; i < parts.length; i++) {
-    const equals = parts[i].indexOf("=");
-    const rawKey = equals < 0 ? parts[i] : parts[i].slice(0, equals);
-    if (decodeURIComponent(rawKey.replace(/\+/g, " ")) === key) {
-      const rawValue = equals < 0 ? "" : parts[i].slice(equals + 1);
-      return decodeURIComponent(rawValue.replace(/\+/g, " "));
-    }
-  }
-  return null;
-}
-
-let capturedAction = null;
+let capturedActionRaw = null;
 let capturedURL = null;
-let parseError = null;
 
 try {
   const request = new Request(DASHBOARD_URL);
@@ -42,14 +26,15 @@ try {
   const web = new WebView();
   web.shouldAllowRequest = navigation => {
     const url = String(navigation.url || "");
-    if (url.startsWith("scriptable:///run?scriptName=GEMIN_WEB_BRIDGE")) {
+    const prefix = "scriptable:///run?scriptName=GEMIN_WEB_BRIDGE";
+    if (url.indexOf(prefix) === 0) {
       capturedURL = url;
-      try {
-        const raw = getQueryParameter(url, "geminAction");
-        if (!raw) throw new Error("geminAction parameter was missing.");
-        capturedAction = JSON.parse(raw);
-      } catch (error) {
-        parseError = String(error);
+      const marker = "geminAction=";
+      const start = url.indexOf(marker);
+      if (start >= 0) {
+        const valueStart = start + marker.length;
+        const end = url.indexOf("&", valueStart);
+        capturedActionRaw = url.slice(valueStart, end < 0 ? url.length : end);
       }
       return false;
     }
@@ -59,25 +44,32 @@ try {
   await web.loadHTML(html, DASHBOARD_URL);
   await web.present(true);
 
-  if (parseError) {
-    await showResult("GEMIN CONNECT BUTTON TEST", "Connect request was intercepted, but parsing failed:\n" + parseError);
-  } else if (capturedAction) {
+  if (capturedURL && capturedActionRaw !== null) {
+    const looksLikeStatus =
+      capturedActionRaw.indexOf("STATUS") >= 0 &&
+      capturedActionRaw.indexOf("type") >= 0;
     await showResult(
-      "GEMIN CONNECT BUTTON TEST",
-      "PASS — Real Dashboard Connect button request captured.\n\n" +
-      "Action type: " + String(capturedAction.type) +
-      "\nAction JSON: " + JSON.stringify(capturedAction) +
-      "\nCaptured URL characters: " + capturedURL.length +
+      "GEMIN CONNECT BUTTON TEST V2",
+      "PASS — Connect URL captured by Scriptable.\n\n" +
+      "Action parameter found: YES" +
+      "\nLooks like STATUS action: " + (looksLikeStatus ? "YES" : "CHECK RAW VALUE") +
+      "\nEncoded action: " + capturedActionRaw +
+      "\nURL length: " + capturedURL.length +
       "\n\nBridge was NOT launched. SQLite was NOT accessed."
+    );
+  } else if (capturedURL) {
+    await showResult(
+      "GEMIN CONNECT BUTTON TEST V2",
+      "Connect URL intercepted, but geminAction was absent.\n\nURL: " + capturedURL
     );
   } else {
     await showResult(
-      "GEMIN CONNECT BUTTON TEST",
+      "GEMIN CONNECT BUTTON TEST V2",
       "No Connect request was captured. Tap Connect DEV Database once before closing the Dashboard."
     );
   }
 } catch (error) {
-  await showResult("GEMIN CONNECT BUTTON TEST ERROR", String(error) + "\n\nNo SQLite database was accessed.");
+  await showResult("GEMIN CONNECT BUTTON TEST V2 ERROR", String(error) + "\n\nNo SQLite database was accessed.");
 }
 
 Script.complete();
