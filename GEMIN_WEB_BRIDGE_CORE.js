@@ -5804,7 +5804,20 @@ async function __webRunAction(action, engineSource) {
       created_at:now
     });
     if(!insights.ok)throw new Error(insights.error||"Unable to load initial financial insights");
-    return {ok:true,type:"STATUS",status:__webClean(snapshot),insights:__webClean(insights)};
+    // Keep the initial callback URL small. The full transaction ledger remains untouched in DEV SQLite.
+    // Initial dashboard handshake carries account/totals/category data and the latest 8 rows only.
+    const compactStatus = {
+      version:snapshot.version,
+      tables:snapshot.tables,
+      integrity:snapshot.integrity,
+      accounts:snapshot.accounts || [],
+      totals:snapshot.totals || [],
+      incomeCategories:snapshot.incomeCategories || [],
+      expenseCategories:snapshot.expenseCategories || [],
+      allCategories:snapshot.allCategories || [],
+      transactions:(snapshot.transactions || []).slice(0,8)
+    };
+    return {ok:true,type:"STATUS",status:__webClean(compactStatus),insights:__webClean(insights)};
   }
   if (type === "OPEN_NOTIFICATION_CENTER") {
     const db = fm.read(dbPath).toBase64String();
