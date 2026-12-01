@@ -5749,6 +5749,23 @@ const __webQuery = args.queryParameters || {};
 const __webActionRaw = __webQuery.geminAction || "";
 const __webReturnURL = __webQuery["x-success"] || "";
 
+const __webDebugAlert = new Alert();
+__webDebugAlert.title = "GEMIN BRIDGE DIAGNOSTIC";
+let __webDebugActionType = "ไม่พบ";
+try {
+  const __webParsed = typeof __webActionRaw === "string" ? JSON.parse(__webActionRaw) : __webActionRaw;
+  __webDebugActionType = __webParsed && __webParsed.type ? String(__webParsed.type) : "ไม่มี type";
+} catch (_) {
+  __webDebugActionType = "รูปแบบ geminAction ไม่ใช่ JSON";
+}
+__webDebugAlert.message =
+  "ได้รับ query keys: " + Object.keys(__webQuery).join(", ") +
+  "\\nมี geminAction: " + Boolean(__webActionRaw) +
+  "\\nAction type: " + __webDebugActionType +
+  "\\nมี x-success: " + Boolean(__webReturnURL);
+__webDebugAlert.addAction("ดำเนินการต่อ");
+await __webDebugAlert.present();
+
 function __webClean(value) {
   if (Array.isArray(value)) return value.map(__webClean);
   if (!value || typeof value !== "object") return value;
