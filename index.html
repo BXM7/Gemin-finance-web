@@ -1307,6 +1307,19 @@ function renderHistory(){
  ).join("")||'<p class="muted">No transactions match these filters</p>';
 }
 let selectedLedgerAccountID="ALL";
+function refreshLedgerAccountDropdown(){
+ const menu=document.getElementById("ledgerAccountDropdownMenu");
+ const button=document.getElementById("ledgerAccountDropdownButton");
+ if(!menu||!button)return;
+ const list=Array.isArray(accounts)?accounts:[];
+ if(selectedLedgerAccountID!=="ALL"&&!list.some(a=>String(a.account_id)===String(selectedLedgerAccountID)))selectedLedgerAccountID="ALL";
+ const selected=list.find(a=>String(a.account_id)===String(selectedLedgerAccountID));
+ button.textContent=(selected?(selected.account_name+" · "+selected.currency):"All Accounts")+"⌄";
+ button.setAttribute("aria-label",selected?"Filter by account: "+selected.account_name:"Filter by all accounts");
+ menu.innerHTML='<button type="button" data-ledger-account="ALL" '+(selectedLedgerAccountID==="ALL"?'aria-current="true"':'')+'>All Accounts <small>Show every account</small></button>'+
+  list.map(a=>'<button type="button" data-ledger-account="'+esc(a.account_id)+'" '+(String(a.account_id)===String(selectedLedgerAccountID)?'aria-current="true"':'')+'>'+esc(a.account_name)+'<small>'+esc(a.bank_name||a.account_role||"Account")+' · '+esc(a.currency)+'</small></button>').join("");
+ menu.querySelectorAll("[data-ledger-account]").forEach(item=>item.addEventListener("click",()=>selectLedgerAccount(item.dataset.ledgerAccount)));
+}
 function toggleLedgerAccountDropdown(){
  const menu=document.getElementById("ledgerAccountDropdownMenu");
  const button=document.getElementById("ledgerAccountDropdownButton");
@@ -1320,11 +1333,8 @@ function selectLedgerAccount(accountID){
  const menu=document.getElementById("ledgerAccountDropdownMenu");
  const button=document.getElementById("ledgerAccountDropdownButton");
  if(menu)menu.style.display="none";
- if(button){
-  button.setAttribute("aria-expanded","false");
-  const selected=accounts.find(a=>String(a.account_id)===selectedLedgerAccountID);
-  button.textContent=selected?selected.account_name+"⌄":"All Accounts⌄";
- }
+ if(button)button.setAttribute("aria-expanded","false");
+ refreshLedgerAccountDropdown();
  const accountFilter=document.getElementById("txAccount");
  if(accountFilter)accountFilter.value=selectedLedgerAccountID==="ALL"?"":selectedLedgerAccountID;
  closeAccountDetail();
@@ -2298,9 +2308,7 @@ function applyGeminStatus(snapshot){
  allCategories=Array.isArray(snapshot.allCategories)?snapshot.allCategories:[];
  manualIncomeCategories=Array.isArray(snapshot.incomeCategories)?snapshot.incomeCategories:allCategories.filter(c=>String(c.flow_type||"").toUpperCase()==="INCOME");
  manualExpenseCategories=Array.isArray(snapshot.expenseCategories)?snapshot.expenseCategories:allCategories.filter(c=>String(c.flow_type||"").toUpperCase()==="EXPENSE");
- const menu=document.getElementById("ledgerAccountDropdownMenu");
- if(menu)menu.innerHTML='<button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount(\'ALL\')">All Accounts</button>'+
-  accounts.map(a=>'<button type="button" data-ledger-account="'+esc(a.account_id)+'" onclick="selectLedgerAccount(&quot;'+esc(a.account_id)+'&quot;)">'+esc(a.account_name)+' · '+esc(a.currency)+'</button>').join("");
+ refreshLedgerAccountDropdown();
  geminFillSelect("manualAccount",accounts,null,a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
  geminFillSelect("fromAccount",accounts,"Select source account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
  geminFillSelect("toAccount",accounts,"Select destination account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
@@ -2609,6 +2617,7 @@ window.geminApplyCloudLedger = function(payload){
  try{
   accounts=payload.accounts||[];
   allAccounts=accounts.slice();
+  refreshLedgerAccountDropdown();
   transactions=payload.transactions||[];
   totals=(payload.totals||[]);
   allCategories=payload.categories||[];
@@ -2874,5 +2883,10 @@ body button:disabled{background:#edf1f7!important;color:#8b96a8!important;border
 .bottom-nav button.active{background:#eaf3ff!important;color:#176fe0!important}
 .stats-tabs button{background:transparent!important;color:#71809a!important;border-color:transparent!important}
 .stats-tabs button.active{background:#dcecff!important;color:#176bd6!important}
+#ledgerAccountDropdownMenu button{display:block;width:100%;text-align:left;background:#fff!important;color:#203653!important;border:0!important;border-radius:10px;padding:11px 12px;margin:0;font-size:14px;font-weight:700;box-shadow:none!important}
+#ledgerAccountDropdownMenu button+button{border-top:1px solid #edf2f8!important}
+#ledgerAccountDropdownMenu button small{display:block;margin-top:3px;color:#8492a8;font-size:11px;font-weight:500}
+#ledgerAccountDropdownMenu button[aria-current="true"]{background:#eaf3ff!important;color:#176bd6!important}
+#ledgerAccountDropdownButton{max-width:58vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </body></html>
