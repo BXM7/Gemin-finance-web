@@ -2246,8 +2246,8 @@ function applyGeminStatus(snapshot){
  totals=Array.isArray(snapshot.totals)?snapshot.totals:[];
  transactions=Array.isArray(snapshot.transactions)?snapshot.transactions:[];
  allCategories=Array.isArray(snapshot.allCategories)?snapshot.allCategories:[];
- manualIncomeCategories=Array.isArray(snapshot.incomeCategories)?snapshot.incomeCategories:[];
- manualExpenseCategories=Array.isArray(snapshot.expenseCategories)?snapshot.expenseCategories:[];
+ manualIncomeCategories=Array.isArray(snapshot.incomeCategories)?snapshot.incomeCategories:allCategories.filter(c=>String(c.flow_type||"").toUpperCase()==="INCOME");
+ manualExpenseCategories=Array.isArray(snapshot.expenseCategories)?snapshot.expenseCategories:allCategories.filter(c=>String(c.flow_type||"").toUpperCase()==="EXPENSE");
  const menu=document.getElementById("ledgerAccountDropdownMenu");
  if(menu)menu.innerHTML='<button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount(\'ALL\')">All Accounts</button>'+
   accounts.map(a=>'<button type="button" data-ledger-account="'+esc(a.account_id)+'" onclick="selectLedgerAccount(&quot;'+esc(a.account_id)+'&quot;)">'+esc(a.account_name)+' · '+esc(a.currency)+'</button>').join("");
