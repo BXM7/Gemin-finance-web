@@ -355,9 +355,8 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <div class="header-actions"><button type="button" class="period-chip" id="headerPeriodButton" onclick="openMonthPicker()" aria-label="Change dashboard month">DEC 2026⌄</button><button type="button" class="notification-bell" id="geminCloudBell" aria-label="Open notifications and Cloud Inbox">🔔<span id="geminReviewBadge" class="gemin-review-badge" aria-hidden="true">0</span></button><button type="button" class="dashboard-settings-button" onclick="openDashboardSettings()" aria-label="Dashboard settings">⚙</button><span class="avatar">G</span></div>
 </header>
 <div class="ledger-selector"><div><b>Default Ledger</b><small>Personal finance overview</small></div><div class="ledger-account-dropdown"><button type="button" id="ledgerAccountDropdownButton" aria-expanded="false" onclick="toggleLedgerAccountDropdown()">All Accounts⌄</button><div id="ledgerAccountDropdownMenu" class="ledger-account-menu" style="display:none"><button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount('ALL')">All Accounts</button></div></div></div>
-<div id="monthPickerOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="monthPickerTitle">
+<div id="monthPickerOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" onclick="if(event.target===this)closeMonthPicker()">
  <div class="month-picker-panel ledger-calendar-panel">
-  <div class="month-picker-head"><b id="monthPickerTitle">Select dates</b><button type="button" onclick="closeMonthPicker()" aria-label="Close">✕</button></div>
   <div class="ledger-calendar-nav"><button type="button" onclick="moveLedgerCalendarMonth(-1)">‹</button><b id="ledgerCalendarMonthLabel">December 2026</b><button type="button" onclick="moveLedgerCalendarMonth(1)">›</button></div>
   <div class="ledger-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
   <div id="ledgerCalendarDays" class="ledger-calendar-days"></div>
