@@ -4,7 +4,8 @@ window.runSourceOperation = async function runSourceOperation(base64, operation)
   return new Promise(async (resolve, reject) => {
     let db = null;
     try {
-      const SQL = await initSqlJs();
+      const SQL = window.GeminSQL;
+      if (!SQL) throw new Error("SQL.js engine is not initialized by the local database adapter.");
       const raw = atob(base64);
       const bytes = new Uint8Array(raw.length);
 
