@@ -1,7 +1,8 @@
-// GEMIN FINANCE — GITHUB DASHBOARD WEBVIEW TEST V2
-// Loads GitHub Pages HTML, injects one native test link before parsing,
-// and tests WebView -> Scriptable interception.
-// No JavaScript evaluation after page load. No SQLite access.
+// GEMIN FINANCE — GITHUB DASHBOARD WEBVIEW TEST V3
+// Loads the real Dashboard HTML/CSS but removes all scripts and external modules.
+// This isolates WebView rendering from Supabase, SQLite WASM, and app JavaScript.
+// Adds a native custom-URL link to test Scriptable interception.
+// No SQLite access or writes.
 
 const DASHBOARD_URL = "https://bxm7.github.io/Gemin-finance-web/";
 const TIMEOUT_SECONDS = 20;
@@ -21,62 +22,65 @@ try {
   const request = new Request(DASHBOARD_URL);
   request.timeoutInterval = TIMEOUT_SECONDS;
   let html = await request.loadString();
+  if (!html || html.length < 1000) throw new Error("GitHub Pages returned an empty document.");
 
-  if (!html || html.length < 1000) {
-    throw new Error("GitHub Pages returned an empty document.");
-  }
+  const originalLength = html.length;
+  // Remove all inline, external, and module scripts. Keep original Dashboard markup and CSS.
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "");
+  html = html.replace(/<script\b[^>]*\/\s*>/gi, "");
 
   const payload = encodeURIComponent(JSON.stringify({
-    type: "DASHBOARD_TRANSPORT_PROBE",
-    message: "GitHub HTML with native link"
+    type: "DASHBOARD_HTML_TRANSPORT_PROBE",
+    message: "Script-free GitHub Dashboard HTML"
   }));
 
-  const testPanel = `
-<div id="gemin-transport-test" style="position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:12px;background:#35c995;color:#061b16;border-radius:14px;font: bold 15px -apple-system;text-align:center;box-shadow:0 4px 18px #0008">
+  const panel = `
+<div style="position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:12px;background:#35c995;color:#061b16;border-radius:14px;font: bold 15px -apple-system;text-align:center;box-shadow:0 4px 18px #0008">
 <a style="display:block;color:#061b16;text-decoration:none;padding:8px" href="gemin-transfer://submit?data=${payload}">SCRIPTABLE TRANSPORT TEST — TAP HERE</a>
 </div>`;
 
-  const bodyPosition = html.toLowerCase().indexOf("<body");
-  if (bodyPosition < 0) throw new Error("Could not locate the Dashboard body tag.");
-  const bodyEnd = html.indexOf(">", bodyPosition);
+  const bodyAt = html.toLowerCase().indexOf("<body");
+  if (bodyAt < 0) throw new Error("Dashboard body tag was not found.");
+  const bodyEnd = html.indexOf(">", bodyAt);
   if (bodyEnd < 0) throw new Error("Dashboard body tag is incomplete.");
-  html = html.slice(0, bodyEnd + 1) + testPanel + html.slice(bodyEnd + 1);
+  html = html.slice(0, bodyEnd + 1) + panel + html.slice(bodyEnd + 1);
 
   const web = new WebView();
   web.shouldAllowRequest = navigation => {
     const url = String(navigation.url || "");
     const prefix = "gemin-transfer://submit?data=";
     if (url.startsWith(prefix)) {
-      try {
-        received = JSON.parse(decodeURIComponent(url.slice(prefix.length)));
-      } catch (error) {
-        parseError = String(error);
-      }
+      try { received = JSON.parse(decodeURIComponent(url.slice(prefix.length))); }
+      catch (error) { parseError = String(error); }
       return false;
     }
     return true;
   };
 
-  await web.loadHTML(html, DASHBOARD_URL);
+  await web.loadHTML(html);
   await web.present(true);
 
   if (parseError) {
-    await showResult("GEMIN DASHBOARD TEST V2", "Intercepted but payload parsing failed:\n" + parseError);
+    await showResult("GEMIN DASHBOARD TEST V3", "Intercepted, but payload parsing failed:\n" + parseError);
   } else if (received) {
     await showResult(
-      "GEMIN DASHBOARD TEST V2",
-      "PASS — GitHub Dashboard WebView sent a native link to Scriptable.\n\n" +
+      "GEMIN DASHBOARD TEST V3",
+      "PASS — Scriptable received a native link from the real Dashboard HTML.\n\n" +
       "Action: " + received.type + "\nMessage: " + received.message +
-      "\n\nNo SQLite database was accessed."
+      "\nOriginal HTML: " + originalLength + " characters" +
+      "\nAfter removing scripts: " + html.length + " characters" +
+      "\n\nNo Dashboard JavaScript or SQLite was run."
     );
   } else {
     await showResult(
-      "GEMIN DASHBOARD TEST V2",
-      "Dashboard closed without a captured request. The test link was not activated."
+      "GEMIN DASHBOARD TEST V3",
+      "The HTML view closed without a captured request.\n\n" +
+      "Original HTML: " + originalLength + " characters" +
+      "\nAfter removing scripts: " + html.length + " characters"
     );
   }
 } catch (error) {
-  await showResult("GEMIN DASHBOARD TEST V2 ERROR", String(error) + "\n\nNo SQLite database was accessed.");
+  await showResult("GEMIN DASHBOARD TEST V3 ERROR", String(error) + "\n\nNo SQLite database was accessed.");
 }
 
 Script.complete();
