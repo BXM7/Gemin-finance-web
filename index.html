@@ -280,6 +280,32 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 .ledger-calendar-tx small{display:block;color:#8290a8;font-size:10px;margin-top:3px}
 .ledger-calendar-tx b{font-size:12px}.ledger-calendar-tx .amount{white-space:nowrap;font-size:12px;font-weight:800}
 @media(max-width:390px){.ledger-calendar-day{min-height:52px}.ledger-calendar-day .day-net{font-size:7px}.ledger-calendar-summary b{font-size:10px}}
+
+/* BUILD 12.2 — Compact date picker; keep transaction list in its original Ledger section */
+.ledger-calendar-panel{width:min(calc(100vw - 28px),430px)!important;max-height:min(78dvh,560px)!important;padding:16px!important;overflow-y:auto}
+.ledger-calendar-panel .month-picker-head{margin-bottom:4px}
+.ledger-calendar-nav{margin:5px 0 3px!important;grid-template-columns:36px 1fr 36px!important}
+.ledger-calendar-nav button{width:32px!important;height:32px!important;font-size:22px!important}
+.ledger-calendar-nav b{font-size:15px!important}
+.ledger-calendar-weekdays span{padding:4px 0!important;font-size:10px!important}
+.ledger-calendar-day{min-height:38px!important;margin:1px!important;padding:2px 0!important;gap:1px!important;border-radius:9px!important}
+.ledger-calendar-day .day-number{font-size:12px!important}
+.ledger-calendar-day .day-net{font-size:7px!important}
+.ledger-calendar-day .day-dot{width:4px!important;height:4px!important}
+.ledger-calendar-hint{font-size:10px!important;margin:5px 0!important}
+.ledger-calendar-summary{margin:7px 0!important;gap:5px!important}
+.ledger-calendar-summary>div{padding:7px 6px!important}
+.ledger-calendar-summary small{font-size:9px!important;margin-bottom:3px!important}
+.ledger-calendar-summary b{font-size:10px!important;line-height:1.25}
+.ledger-calendar-transactions{display:none!important}
+.ledger-calendar-panel .month-picker-actions{margin-top:8px!important;gap:6px!important}
+.ledger-calendar-panel .month-picker-actions button{padding:9px 10px!important;font-size:12px!important}
+@media(max-width:390px){
+ .ledger-calendar-panel{width:calc(100vw - 24px)!important;padding:13px!important;max-height:74dvh!important}
+ .ledger-calendar-day{min-height:35px!important}
+ .ledger-calendar-summary b{font-size:9px!important}
+}
+
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
