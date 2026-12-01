@@ -2997,7 +2997,7 @@ window.geminCloudAddManualTransaction = async function(data){
  if(!(amount>0)||!Number.isFinite(amount))throw new Error("Enter a valid amount.");
  const description=String(data.description||"").trim();
  if(!description)throw new Error("Please enter a description.");
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(data.date||""))||!/^\\d{2}:\\d{2}$/.test(String(data.time||"")))throw new Error("Select a valid date and time.");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date||""))||! /^\d{2}:\d{2}$/.test(String(data.time||"")))throw new Error("Select a valid date and time.");
  let rate=1,rateID=null,rateSource="LAK_BASE",rateDate=data.date;
  if(String(account.currency)!=="LAK"){
   const baseQuery=()=>db.from("exchange_rates").select("rate_id,exchange_rate,rate_source,effective_date,created_at")
