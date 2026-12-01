@@ -1,28 +1,47 @@
-// GEMIN FINANCE — WEBVIEW TRANSPORT PROBE
+// GEMIN FINANCE — WEBVIEW TRANSPORT PROBE (LOAD-TIMEOUT BUILD)
 // Read-only transport test. Does NOT open, read, or modify SQLite.
-// Run this Scriptable script to test GitHub Pages -> Scriptable WebView navigation interception.
+// Uses Request with a timeout before creating the WebView, so a network stall
+// produces a visible error instead of leaving Scriptable's spinner running.
 
 const DASHBOARD_URL = "https://bxm7.github.io/Gemin-finance-web/";
-const web = new WebView();
-let received = null;
-let transportError = null;
+const LOAD_TIMEOUT_SECONDS = 25;
 
-web.shouldAllowRequest = request => {
-  const url = String(request.url || "");
-  const prefix = "gemin-transfer://submit?data=";
-  if (url.startsWith(prefix)) {
-    try {
-      received = JSON.parse(decodeURIComponent(url.slice(prefix.length)));
-    } catch (error) {
-      transportError = String(error);
-    }
-    return false;
-  }
-  return true;
-};
+async function showResult(title, message) {
+  const alert = new Alert();
+  alert.title = title;
+  alert.message = String(message);
+  alert.addAction("OK");
+  await alert.present();
+}
 
 try {
-  await web.loadURL(DASHBOARD_URL);
+  const request = new Request(DASHBOARD_URL);
+  request.timeoutInterval = LOAD_TIMEOUT_SECONDS;
+  const html = await request.loadString();
+
+  if (!html || html.length < 1000 || !/<html[\s>]/i.test(html)) {
+    throw new Error("GitHub Pages returned an empty or invalid HTML document.");
+  }
+
+  const web = new WebView();
+  let received = null;
+  let transportError = null;
+
+  web.shouldAllowRequest = request => {
+    const url = String(request.url || "");
+    const prefix = "gemin-transfer://submit?data=";
+    if (url.startsWith(prefix)) {
+      try {
+        received = JSON.parse(decodeURIComponent(url.slice(prefix.length)));
+      } catch (error) {
+        transportError = String(error);
+      }
+      return false;
+    }
+    return true;
+  };
+
+  await web.loadHTML(html, DASHBOARD_URL);
   await web.evaluateJavaScript(`
     (() => {
       window.GeminDB = {
@@ -39,30 +58,31 @@ try {
       return true;
     })()
   `, true);
+
   await web.present(true);
 
-  const alert = new Alert();
-  alert.title = "GEMIN WEBVIEW TRANSPORT";
   if (transportError) {
-    alert.message = "URL interception ran, but payload parsing failed:\n" + transportError;
+    await showResult("GEMIN WEBVIEW TRANSPORT", "Intercepted navigation, but payload parsing failed:\n" + transportError);
   } else if (received) {
-    alert.message =
-      "PASS — Scriptable intercepted the Dashboard request.\n\n" +
-      "Action: " + String(received.type || "unknown") + "\n" +
-      "Payload characters: " + JSON.stringify(received).length + "\n\n" +
-      "No SQLite database was opened or changed.";
+    await showResult(
+      "GEMIN WEBVIEW TRANSPORT",
+      "PASS — Scriptable intercepted the Dashboard request.\n\nAction: " +
+      String(received.type || "unknown") + "\nPayload characters: " +
+      JSON.stringify(received).length + "\n\nNo SQLite database was opened or changed."
+    );
   } else {
-    alert.message =
-      "No request was intercepted.\n\n" +
-      "Open the Dashboard and tap Connect DEV Database to run the probe.";
+    await showResult(
+      "GEMIN WEBVIEW TRANSPORT",
+      "The Dashboard opened, but no request was intercepted. Tap Connect DEV Database once inside the page."
+    );
   }
-  alert.addAction("OK");
-  await alert.present();
 } catch (error) {
-  const alert = new Alert();
-  alert.title = "GEMIN WEBVIEW TRANSPORT ERROR";
-  alert.message = String(error);
-  alert.addAction("OK");
-  await alert.present();
+  await showResult(
+    "GEMIN WEBVIEW PROBE ERROR",
+    "The probe stopped instead of waiting indefinitely.\n\n" +
+    String(error) + "\n\nIf this is a timeout, GitHub Pages did not respond within " +
+    LOAD_TIMEOUT_SECONDS + " seconds."
+  );
 }
+
 Script.complete();
