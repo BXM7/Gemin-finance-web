@@ -343,6 +343,12 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .ledger-calendar-summary b{font-size:9px!important}
 }
 
+
+/* Calendar panel: use nearly the full phone width while retaining compact height */
+@media(max-width:600px){
+ .month-picker-overlay:has(.ledger-calendar-panel){padding-left:12px!important;padding-right:12px!important}
+ .ledger-calendar-panel{width:calc(100vw - 24px)!important;max-width:none!important;box-sizing:border-box!important}
+}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
