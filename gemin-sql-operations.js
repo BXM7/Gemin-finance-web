@@ -189,7 +189,9 @@ const indexNames = rows(
             "ORDER BY flow_type,category_name", []
           ),
           transactions: rows(
-            "SELECT * FROM transactions ORDER BY occurred_at DESC",
+            "SELECT transaction_id,account_id,category_id,transaction_type,direction,report_class," +
+            "amount,currency,description,reference_id,occurred_at,status,source_app,balance_impact " +
+            "FROM transactions ORDER BY occurred_at DESC LIMIT 20",
             []
           )
         });
