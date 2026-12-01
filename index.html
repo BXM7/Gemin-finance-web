@@ -2645,18 +2645,16 @@ async function refreshCloud(){
    try{
     const {data:{session:live}}=await geminSupabase.auth.getSession();
     if(!live)throw new Error("Please sign in again.");
-    if(x.queue_id){
-     const {error:queueMarkError}=await geminSupabase.from("gemin_notification_queue").update({status:"ignored",processed_at:new Date().toISOString(),error_message:"Deleted by owner from Cloud Inbox Review."}).eq("id",x.queue_id).eq("status","review");
-     if(queueMarkError)throw queueMarkError;
-    }
-    const {error:reviewDeleteError}=await geminSupabase.from("gemin_transaction_reviews").delete().eq("review_id",id).eq("owner_id",live.user.id).eq("review_status","PENDING");
-    if(reviewDeleteError)throw reviewDeleteError;
-    if(x.queue_id){
-     const {error:queueDeleteError}=await geminSupabase.from("gemin_notification_queue").delete().eq("id",x.queue_id).eq("status","ignored");
-     if(queueDeleteError)throw queueDeleteError;
-    }
-    status.textContent="Notification deleted.";
+    const response=await fetch(GEMIN_SUPABASE_URL+"/functions/v1/gemin-delete-review",{
+     method:"POST",
+     headers:{apikey:GEMIN_SUPABASE_KEY,Authorization:"Bearer "+live.access_token,"Content-Type":"application/json"},
+     body:JSON.stringify({review_id:id})
+    });
+    const result=await response.json();
+    if(!response.ok||!result.ok)throw new Error(result.error||"Could not delete notification");
+    status.textContent="Notification permanently deleted.";
     await refreshCloud();
+    await refreshNeedsReviewBadge(live);
    }catch(e){status.textContent="Could not delete: "+(e.message||String(e));deleteButton.disabled=false;updateButton();}
   });
   const save=async(field,value)=>{
