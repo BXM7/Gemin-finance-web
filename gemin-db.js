@@ -94,7 +94,7 @@
       const version = Number(queryRows(candidate, "PRAGMA user_version")[0]?.user_version || 0);
       const names = queryRows(candidate, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
       if (integrity !== "ok") throw new Error("ไฟล์ฐานข้อมูลไม่ผ่าน integrity_check");
-      const expectedTables={24:9,25:11,26:15,27:16};
+      const expectedTables={25:11,26:15,27:16};
       if (expectedTables[version]!==names.length) throw new Error("Schema/table mismatch: V"+version+" / "+names.length+" tables");
       const required = ["accounts","transactions","categories","audit_logs"];
       for (const name of required) if (!names.some(x=>x.name===name)) throw new Error("ฐานข้อมูลไม่มีตาราง " + name);
