@@ -2487,7 +2487,7 @@ function escapeCloud(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;"
 function parseCloudNotification(item){
  const raw=String(item.raw_notification||"");
  const lines=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
- const get=(label)=>{const line=lines.find(x=>new RegExp("^"+label+"\\\\s*:","i").test(x));return line?line.replace(new RegExp("^"+label+"\\\\s*:\\s*","i"),"").trim():"";};
+ const get=(label)=>{const line=lines.find(x=>new RegExp("^"+label+"\\s*:","i").test(x));return line?line.replace(new RegExp("^"+label+"\\s*:\\s*","i"),"").trim():"";};
  const title=get("Title");
  const body=get("Body");
  const source=title+" "+body+" "+raw;
