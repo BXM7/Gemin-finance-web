@@ -5793,13 +5793,13 @@ async function __webRunAction(action, engineSource) {
   if (type === "STATUS" || type === "REFRESH") {
     const database = fm.read(dbPath).toBase64String();
     const snapshot = await verifyDB(engineSource, database);
-    // Keep the initial callback URL compact while returning the dashboard's
-    // recent ledger rows and category lists. No DEV SQLite data is modified.
+    // Minimal Safari callback snapshot. Categories are sent once; income/expense
+    // lists are derived by the Dashboard. Omit unused transaction metadata to
+    // keep the x-success URL below iOS URL-length limits.
     const dashboardStatus = {
       version:Number(snapshot.version),
       tables:Number(snapshot.tables),
       integrity:String(snapshot.integrity),
-      counts:snapshot.counts || {},
       accounts:(snapshot.accounts || []).map(a=>({
         account_id:a.account_id,
         account_name:a.account_name,
@@ -5813,11 +5813,7 @@ async function __webRunAction(action, engineSource) {
         currency:t.currency,
         total:t.total
       })),
-      incomeCategories:snapshot.incomeCategories || [],
-      expenseCategories:snapshot.expenseCategories || [],
       allCategories:snapshot.allCategories || [],
-      // Return only the latest 8 compact rows in the first callback.
-      // Full DEV SQLite history remains untouched; this keeps the callback URL bounded.
       transactions:(snapshot.transactions || []).slice(0,8).map(t=>({
         transaction_id:t.transaction_id,
         account_id:t.account_id,
@@ -5828,10 +5824,8 @@ async function __webRunAction(action, engineSource) {
         amount:t.amount,
         currency:t.currency,
         description:t.description,
-        reference_id:t.reference_id,
         occurred_at:t.occurred_at,
         status:t.status,
-        source_app:t.source_app,
         balance_impact:t.balance_impact
       }))
     };
