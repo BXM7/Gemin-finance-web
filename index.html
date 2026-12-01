@@ -392,6 +392,10 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .ledger-calendar-panel{width:calc(100vw - 24px)!important;max-width:none!important;box-sizing:border-box!important}
 }
 
+
+/* Calendar stays readable without dimming or blurring the Ledger behind it */
+#monthPickerOverlay{background:rgba(3,7,18,.08)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#monthPickerOverlay .ledger-calendar-panel{box-shadow:0 8px 24px rgba(20,35,60,.16)!important}
 /* Ensure calendar date cells are interactive on iOS Safari */
 #monthPickerOverlay{z-index:10000!important;pointer-events:auto!important}
 #monthPickerOverlay .ledger-calendar-panel{position:relative;z-index:10001;pointer-events:auto!important}
@@ -1129,7 +1133,7 @@ function render(){
     const label=isTransfer?"TRANSFER":(isIn?"INCOME":"EXPENSE");
     return '<button type="button" class="recent-row recent-row-button" data-transaction-id="'+esc(t.transaction_id||"")+'"><div class="recent-icon '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'⇄':(isIn?'↙':'↗'))+'</div><div class="recent-main"><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(label)+' · '+esc(acc?acc.account_name:"Account")+' · '+esc(String(t.occurred_at||"").slice(11,16))+'</small></div><div class="recent-side"><div class="recent-amount '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'':(isIn?'+':'−'))+money(t.amount)+' '+esc(t.currency||"")+'</div><small>Details ›</small></div></button>';
    }).join("");
-   return '<details class="recent-day-group" '+(isToday?'open':'')+'><summary class="recent-day-summary"><span class="recent-day-chevron" aria-hidden="true"></span><span class="recent-day-label">'+esc(group.label)+'</span><span class="recent-day-totals"><span class="recent-day-income">Income: '+(income.length?income.map(esc).join(" · "):"0")+'</span><span class="recent-day-expense">Expense: '+(expense.length?expense.map(esc).join(" · "):"0")+'</span></span></summary><div class="recent-day-items">'+rows+'</div></details>';
+   return '<div class="recent-day-group"><div class="recent-day-summary"><span class="recent-day-label">'+esc(group.label)+'</span><span class="recent-day-totals"><span class="recent-day-income">Income: '+(income.length?income.map(esc).join(" · "):"0")+'</span><span class="recent-day-expense">Expense: '+(expense.length?expense.map(esc).join(" · "):"0")+'</span></span></div><div class="recent-day-items">'+rows+'</div></div>';
   }).join("")||'<p class="muted">No transactions for the selected month.</p>';
   recentEl.querySelectorAll(".recent-row-button").forEach(button=>{
    button.addEventListener("click",()=>{
