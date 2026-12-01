@@ -1786,7 +1786,7 @@ function submitManualTransaction(){
 
 function sendAction(action){
  if(window.geminBridgeBusy){showGeminToast("A previous local database request is still running.");return;}
- if(!window.GeminDB){showGeminToast("Local database adapter is not loaded.");return;}
+ if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
  if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
  const type=action.type,d=action.data||{};
  const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET","BUDGET_CHECK_ALERTS","MIGRATE_V26","MIGRATE_V27","MIGRATE_BUDGET_V25"]);
@@ -1804,15 +1804,11 @@ function sendAction(action){
  window.geminBridgeBusy=true;
  const status=document.getElementById("geminBridgeStatus");
  if(status)status.textContent="Processing locally: "+type+"…";
- window.GeminDB.dispatch(action).then(payload=>{
-   window.geminBridgeBusy=false;
-   handleGeminBridgeResponse(payload);
- }).catch(error=>{
-   window.geminBridgeBusy=false;
-   const message=String(error&&error.message||error);
-   if(status)status.textContent="Local database · "+message;
-   showGeminToast(message);
- });
+ const returnURL=window.location.origin+window.location.pathname+"?gemin_return=1";
+ const bridgeURL="scriptable:///run?scriptName=GEMIN_WEB_BRIDGE&geminAction="+
+   encodeURIComponent(JSON.stringify(action))+"&x-success="+encodeURIComponent(returnURL);
+ if(status)status.textContent="Waiting for Scriptable local DEV database…";
+ window.location.href=bridgeURL;
 }
 
 // Render SQLite-backed dashboard sections before optional form initialization.
