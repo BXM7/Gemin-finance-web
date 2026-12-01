@@ -1324,6 +1324,9 @@ function toggleLedgerAccountDropdown(){
  const menu=document.getElementById("ledgerAccountDropdownMenu");
  const button=document.getElementById("ledgerAccountDropdownButton");
  if(!menu||!button)return;
+ // Rebuild the options at the moment the user opens the menu so it always
+ // reflects the latest active accounts loaded from Supabase / local snapshot.
+ refreshLedgerAccountDropdown();
  const opening=menu.style.display==="none"||!menu.style.display;
  menu.style.display=opening?"block":"none";
  button.setAttribute("aria-expanded",opening?"true":"false");
