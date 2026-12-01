@@ -5808,11 +5808,22 @@ async function __webRunAction(action, engineSource) {
       tables:Number(snapshot.tables),
       integrity:String(snapshot.integrity),
       counts:snapshot.counts || {},
-      accounts:snapshot.accounts || [],
-      totals:snapshot.totals || [],
-      incomeCategories:snapshot.incomeCategories || [],
-      expenseCategories:snapshot.expenseCategories || [],
-      allCategories:snapshot.allCategories || [],
+      accounts:(snapshot.accounts || []).map(a=>({
+        account_id:a.account_id,
+        account_name:a.account_name,
+        bank_name:a.bank_name,
+        account_role:a.account_role,
+        currency:a.currency,
+        current_balance:a.current_balance,
+        status:a.status
+      })),
+      totals:(snapshot.totals || []).map(t=>({
+        currency:t.currency,
+        total:t.total
+      })),
+      incomeCategories:[],
+      expenseCategories:[],
+      allCategories:[],
       transactions:[]
     };
     return {ok:true,type:"STATUS",status:__webClean(dashboardStatus)};
