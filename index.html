@@ -3034,6 +3034,50 @@ window.geminCloudAddManualTransaction = async function(data){
  return inserted;
 };
 
+window.geminCloudManageAccount = async function(type,data){
+ const {data:{session},error:se}=await db.auth.getSession();if(se)throw se;
+ if(!session||String(session.user?.email||"").toLowerCase()!==OWNER)throw new Error("Please sign in to the owner Cloud account through Cloud Inbox first.");
+ const d=data||{},now=new Date().toISOString(),owner=session.user.id;
+ const getAccount=async(id)=>{const {data:row,error}=await db.from("accounts").select("*").eq("account_id",String(id||"")).eq("owner_id",owner).maybeSingle();if(error)throw error;if(!row)throw new Error("Account not found in Cloud Ledger.");return row;};
+ const audit=async(id,action,oldData,newData)=>{const {error}=await db.from("audit_logs").insert({audit_id:"AUD_ACCOUNT_"+String(id)+"_"+Date.now(),owner_id:owner,transaction_id:null,action,old_data:oldData||null,new_data:newData||null,changed_at:now});if(error)console.warn("Account change saved but audit log insert failed:",error.message);};
+ if(type==="ADD_ACCOUNT"){
+  const name=String(d.account_name||"").trim(),bank=String(d.bank_name||"").trim(),role=String(d.account_role||"").toUpperCase(),currency=String(d.currency||"").toUpperCase(),opening=Number(d.opening_balance??0);
+  if(!name)throw new Error("Please enter an account name.");if(!["BANK","CASH","E-WALLET","SAVINGS","OTHER"].includes(role))throw new Error("Invalid account role.");if(!["LAK","THB","USD","CNY"].includes(currency))throw new Error("Unsupported currency.");if(!Number.isFinite(opening)||opening<0)throw new Error("Opening balance must be zero or greater.");
+  const id="ACC_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),row={account_id:id,owner_id:owner,account_name:name,bank_name:bank,account_role:role,currency,opening_balance:opening,status:"ACTIVE",created_at:now,updated_at:now};
+  const {data:inserted,error}=await db.from("accounts").insert(row).select("*").single();if(error)throw error;await audit(id,"ACCOUNT_CREATED",null,inserted);await loadGeminCloudLedger();return inserted;
+ }
+ if(type==="UPDATE_ACCOUNT"){
+  const old=await getAccount(d.account_id);if(String(old.status).toUpperCase()!=="ACTIVE")throw new Error("This account is archived.");
+  const name=String(d.account_name||"").trim(),bank=String(d.bank_name||"").trim(),role=String(d.account_role||"").toUpperCase(),currency=String(d.currency||"").toUpperCase();
+  if(!name)throw new Error("Please enter an account name.");if(!["BANK","CASH","E-WALLET","SAVINGS","OTHER"].includes(role))throw new Error("Invalid account role.");if(!["LAK","THB","USD","CNY"].includes(currency))throw new Error("Unsupported currency.");
+  if(currency!==old.currency){const [tx,adj]=await Promise.all([db.from("transactions").select("transaction_id",{count:"exact",head:true}).eq("owner_id",owner).eq("account_id",old.account_id),db.from("account_adjustments").select("adjustment_id",{count:"exact",head:true}).eq("owner_id",owner).eq("account_id",old.account_id)]);if(tx.error)throw tx.error;if(adj.error)throw adj.error;if((tx.count||0)>0||(adj.count||0)>0||Math.abs(Number(old.opening_balance||0))>0.000001)throw new Error("Currency cannot be changed because this account has an opening balance or transaction history.");}
+  const {data:updated,error}=await db.from("accounts").update({account_name:name,bank_name:bank,account_role:role,currency,updated_at:now}).eq("account_id",old.account_id).eq("owner_id",owner).eq("status","ACTIVE").select("*").single();if(error)throw error;await audit(old.account_id,"ACCOUNT_UPDATED",old,updated);await loadGeminCloudLedger();return updated;
+ }
+ if(type==="BALANCE_ADJUSTMENT"){
+  const account=await getAccount(d.account_id);if(String(account.status).toUpperCase()!=="ACTIVE")throw new Error("This account is not active.");
+  const amount=Number(d.amount),direction=String(d.direction||"").toUpperCase(),date=String(d.date||""),note=String(d.note||"").trim();
+  if(!Number.isFinite(amount)||amount<=0)throw new Error("Amount must be greater than zero.");if(!["ADD","SUBTRACT"].includes(direction))throw new Error("Invalid adjustment type.");if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))throw new Error("Select a valid date.");
+  const parts=date.split("-").map(Number),check=new Date(parts[0],parts[1]-1,parts[2]);if(check.getFullYear()!==parts[0]||check.getMonth()!==parts[1]-1||check.getDate()!==parts[2])throw new Error("Select a valid calendar date.");
+  const [tx,adj]=await Promise.all([db.from("transactions").select("balance_impact").eq("owner_id",owner).eq("account_id",account.account_id).eq("status","ACTIVE"),db.from("account_adjustments").select("balance_impact").eq("owner_id",owner).eq("account_id",account.account_id).eq("status","ACTIVE")]);if(tx.error)throw tx.error;if(adj.error)throw adj.error;
+  const balance=Number(account.opening_balance||0)+(tx.data||[]).reduce((v,x)=>v+Number(x.balance_impact||0),0)+(adj.data||[]).reduce((v,x)=>v+Number(x.balance_impact||0),0);if(direction==="SUBTRACT"&&amount>balance+0.000001)throw new Error("Insufficient balance: "+balance+" "+account.currency);
+  let rate=1,rateSource="LAK_BASE",rateID=null,rateDate=date;
+  if(account.currency!=="LAK"){const base=()=>db.from("exchange_rates").select("rate_id,exchange_rate,rate_source,effective_date,created_at").eq("owner_id",owner).eq("from_currency",account.currency).eq("to_currency","LAK").lte("effective_date",date).order("effective_date",{ascending:false}).order("created_at",{ascending:false});let result=await base().like("rate_source","MANUAL_BUYING:%").limit(1);if(result.error)throw result.error;let chosen=(result.data||[])[0];if(!chosen){result=await base().like("rate_source","ONLINE:%").limit(1);if(result.error)throw result.error;chosen=(result.data||[])[0];}if(!chosen||!(Number(chosen.exchange_rate)>0))throw new Error("No valid "+account.currency+" to LAK exchange rate is available for "+date+". Adjustment was not saved.");rate=Number(chosen.exchange_rate);rateID=chosen.rate_id||null;rateSource=chosen.rate_source||"ONLINE_REFERENCE";rateDate=chosen.effective_date;}
+  const impact=direction==="ADD"?amount:-amount,id="ADJ_"+Date.now()+"_"+Math.random().toString(36).slice(2,8),row={adjustment_id:id,owner_id:owner,legacy_transaction_id:null,account_id:account.account_id,direction,amount,currency:account.currency,balance_impact:impact,exchange_rate_to_lak:rate,amount_lak:amount*rate,note:note||(direction==="ADD"?"Balance adjustment (add)":"Balance adjustment (subtract)"),occurred_at:new Date(date+"T12:00:00+07:00").toISOString(),status:"ACTIVE",raw_data:{rate_id:rateID,rate_source:rateSource,rate_effective_date:rateDate},created_at:now,updated_at:now};
+  const {data:inserted,error}=await db.from("account_adjustments").insert(row).select("*").single();if(error)throw error;await audit(id,"BALANCE_ADJUSTMENT",{account_id:account.account_id,account_name:account.account_name,balance_before:balance},{...inserted,balance_after:balance+impact});await loadGeminCloudLedger();return inserted;
+ }
+ if(type==="DELETE_OR_ARCHIVE_ACCOUNT"){
+  const old=await getAccount(d.account_id);if(String(old.status).toUpperCase()!=="ACTIVE")throw new Error("This account is already archived.");
+  const checks=await Promise.all([db.from("transactions").select("transaction_id",{count:"exact",head:true}).eq("owner_id",owner).eq("account_id",old.account_id),db.from("account_adjustments").select("adjustment_id",{count:"exact",head:true}).eq("owner_id",owner).eq("account_id",old.account_id),db.from("gemin_transaction_reviews").select("review_id",{count:"exact",head:true}).eq("owner_id",owner).eq("account_id",old.account_id)]);checks.forEach(x=>{if(x.error)throw x.error;});const refs=checks.reduce((sum,x)=>sum+(x.count||0),0);
+  if(refs===0){const {error}=await db.from("accounts").delete().eq("account_id",old.account_id).eq("owner_id",owner);if(error)throw error;await audit(old.account_id,"ACCOUNT_DELETED",old,{deleted:true,hard_delete:true});}
+  else{const {data:updated,error}=await db.from("accounts").update({status:"INACTIVE",updated_at:now}).eq("account_id",old.account_id).eq("owner_id",owner).eq("status","ACTIVE").select("*").single();if(error)throw error;await audit(old.account_id,"ACCOUNT_ARCHIVED",old,{...updated,reference_count:refs});}
+  await loadGeminCloudLedger();return {archived:refs>0,reference_count:refs};
+ }
+ if(type==="REACTIVATE_ACCOUNT"){
+  const old=await getAccount(d.account_id);if(String(old.status).toUpperCase()==="ACTIVE")throw new Error("This account is already active.");const {data:updated,error}=await db.from("accounts").update({status:"ACTIVE",updated_at:now}).eq("account_id",old.account_id).eq("owner_id",owner).neq("status","ACTIVE").select("*").single();if(error)throw error;await audit(old.account_id,"ACCOUNT_REACTIVATED",old,updated);await loadGeminCloudLedger();return updated;
+ }
+ throw new Error("Unsupported account action: "+String(type));
+};
+
 window.geminCloudCancelTransaction = async function(transactionID){
  const {data:{session},error:se}=await db.auth.getSession();
  if(se)throw se;
