@@ -2860,4 +2860,19 @@ document.getElementById("setupRuleList").addEventListener("click",async e=>{
 window.addEventListener("gemin-open-setup",()=>window.openGeminSetup());
 </script>
 
+
+<style id="gemin-global-button-contrast-fix">
+/* Global light-theme button contrast: prevent legacy dark button fills with dark text. */
+body button:not([class]){background:#eaf3ff;color:#176bd6;border:1px solid #d6e7ff;box-shadow:none}
+body button:not([class]):active{background:#dcecff;color:#1459b5}
+body button:disabled{background:#edf1f7!important;color:#8b96a8!important;border-color:#dce4ef!important;opacity:1!important}
+/* Account actions */
+.account-manage-actions button:not(.danger-action){background:#eaf3ff!important;color:#176bd6!important;border:1px solid #d6e7ff!important}
+.account-manage-actions button.danger-action{background:#fff0f2!important;color:#c93652!important;border:1px solid #ffd5dc!important}
+/* Preserve intentionally transparent / selected navigation and tab controls. */
+.bottom-nav button{background:transparent!important;color:#77849c!important;border-color:transparent!important}
+.bottom-nav button.active{background:#eaf3ff!important;color:#176fe0!important}
+.stats-tabs button{background:transparent!important;color:#71809a!important;border-color:transparent!important}
+.stats-tabs button.active{background:#dcecff!important;color:#176bd6!important}
+</style>
 </body></html>
