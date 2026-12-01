@@ -2203,7 +2203,7 @@ function showGeminDatabaseStatus(){
  const snapshot=window.geminLastDatabaseStatus;
  if(!snapshot){showGeminToast("Connect the DEV database first.");return;}
  let old=document.getElementById("geminDbStatusOverlay");if(old)old.remove();
- const lines=["SQLite: "+snapshot.integrity,"Version: "+snapshot.version,"Tables: "+snapshot.tables,"Transactions: "+(snapshot.counts&&snapshot.counts.transactions!==undefined?snapshot.counts.transactions:"—"),"","ACCOUNTS"];
+ const lines=["SQLite: "+snapshot.integrity,"Version: "+snapshot.version,"Tables: "+snapshot.tables,"Payload keys: "+Object.keys(snapshot).join(", "),"Accounts in payload: "+(Array.isArray(snapshot.accounts)?snapshot.accounts.length:"MISSING"),"Transactions in payload: "+(Array.isArray(snapshot.transactions)?snapshot.transactions.length:"MISSING"),"Transactions in DB: "+(snapshot.counts&&snapshot.counts.transactions!==undefined?snapshot.counts.transactions:"MISSING"),"","ACCOUNTS"];
  (snapshot.accounts||[]).forEach(a=>lines.push(a.account_name+": "+Number(a.current_balance||0).toLocaleString()+" "+a.currency+" · "+a.status));
  lines.push("","TABLE SCHEMA");
  Object.keys(snapshot.schema||{}).forEach(name=>{lines.push("["+name+"]");(snapshot.schema[name]||[]).forEach(col=>lines.push(col.name+" ("+col.type+")"+(Number(col.primary_key)?" PK":"")));});
