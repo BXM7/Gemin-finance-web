@@ -2812,7 +2812,7 @@ async function setupLoad(){
 }
 function setupRender(){
  const activeCats=setupCategories.filter(c=>c.status==="ACTIVE"&&Number(c.is_active)!==0);
- document.getElementById("setupCategoryList").innerHTML=setupCategories.map(c=>'<div class="setup-row"><b>'+setupEsc(c.category_name)+'</b><small>'+setupEsc(c.flow_type)+' · '+(c.status==="ACTIVE"&&Number(c.is_active)!==0?"Active":"Inactive")+(Number(c.is_system)===1?" · System":"")+'</small>'+(c.status==="ACTIVE"&&Number(c.is_active)!==0?'<button type="button" data-cat-off="'+setupEsc(c.category_id)+'">Deactivate</button>':'<button type="button" data-cat-on="'+setupEsc(c.category_id)+'">Activate</button>')+'</div>').join("")||'<p>No categories found.</p>';
+ document.getElementById("setupCategoryList").innerHTML=setupCategories.map(c=>'<div class="setup-row"><b>'+setupEsc(c.category_name)+'</b><small>'+setupEsc(c.flow_type)+' · '+(c.status==="ACTIVE"&&Number(c.is_active)!==0?"Active":"Inactive")+(Number(c.is_system)===1?" · System":"")+'</small>'+(c.status==="ACTIVE"&&Number(c.is_active)!==0?'<button type="button" data-cat-edit="'+setupEsc(c.category_id)+'">Rename</button><button type="button" data-cat-off="'+setupEsc(c.category_id)+'">Deactivate</button>':'<button type="button" data-cat-on="'+setupEsc(c.category_id)+'">Activate</button>')+'</div>').join("")||'<p>No categories found.</p>';
  const catSelect=document.getElementById("setupRuleCategory");
  const old=catSelect.value;
  catSelect.innerHTML=activeCats.map(c=>'<option value="'+setupEsc(c.category_id)+'" data-flow="'+setupEsc(c.flow_type)+'">'+setupEsc(c.category_name)+' · '+setupEsc(c.flow_type)+'</option>').join("");
@@ -2827,8 +2827,8 @@ document.getElementById("setupAddCategory").addEventListener("click",async()=>{
  if(error)throw error;document.getElementById("setupCategoryName").value="";await setupLoad();setupSay("Category added.");}catch(e){setupSay(e.message||String(e));}
 });
 document.getElementById("setupCategoryList").addEventListener("click",async e=>{
- const off=e.target.closest("[data-cat-off]"),on=e.target.closest("[data-cat-on]");if(!off&&!on)return;
- try{await setupSession();const id=(off||on).dataset.catOff||(off||on).dataset.catOn;const active=!!on;
+ const off=e.target.closest("[data-cat-off]"),on=e.target.closest("[data-cat-on]"),edit=e.target.closest("[data-cat-edit]");if(!off&&!on&&!edit)return;
+ try{await setupSession();if(edit){const item=setupCategories.find(c=>c.category_id===edit.dataset.catEdit);const name=prompt("Rename category",item?.category_name||"");if(name===null)return;if(!name.trim())throw new Error("Category name cannot be empty.");const {error}=await setupDb.from("categories").update({category_name:name.trim(),updated_at:new Date().toISOString()}).eq("category_id",edit.dataset.catEdit).eq("owner_id",setupOwner.id);if(error)throw error;await setupLoad();setupSay("Category renamed.");return;}const id=(off||on).dataset.catOff||(off||on).dataset.catOn;const active=!!on;
  const {error}=await setupDb.from("categories").update({status:active?"ACTIVE":"INACTIVE",is_active:active?1:0,updated_at:new Date().toISOString()}).eq("category_id",id).eq("owner_id",setupOwner.id);
  if(error)throw error;await setupLoad();setupSay(active?"Category activated.":"Category deactivated; historical transactions are retained.");}catch(e){setupSay(e.message||String(e));}
 });
