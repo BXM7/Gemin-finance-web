@@ -2484,6 +2484,40 @@ function cloudStatus(t){statusEl.textContent=t;}
 function openCloud(){panel.classList.add("open");panel.setAttribute("aria-hidden","false");}
 function closeCloud(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");}
 function escapeCloud(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function parseCloudNotification(item){
+ const raw=String(item.raw_notification||"");
+ const lines=raw.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+ const get=(label)=>{const line=lines.find(x=>new RegExp("^"+label+"\\\\s*:","i").test(x));return line?line.replace(new RegExp("^"+label+"\\\\s*:\\s*","i"),"").trim():"";};
+ const title=get("Title");
+ const body=get("Body");
+ const source=title+" "+body+" "+raw;
+ const money=source.match(/([+-]?\\s*[0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(LAK|THB|USD|CNY)\\b/i);
+ let amount=null,currency="";
+ if(money){amount=Math.abs(Number(money[1].replace(/[+,\\s]/g,"")));currency=money[2].toUpperCase();}
+ const transferIn=/transfer\\s+received/i.test(title+" "+body);
+ const transferOut=/transfer\\s+sent/i.test(title+" "+body);
+ let flow="REVIEW",transactionType="UNCLASSIFIED";
+ if(transferIn){flow="INCOME";transactionType="TRANSFER_IN";}
+ else if(transferOut){flow="EXPENSE";transactionType="TRANSFER_OUT";}
+ else if(money&&money[1].trim().startsWith("+")){flow="INCOME";transactionType="INCOME";}
+ else if(money&&money[1].trim().startsWith("-")){flow="EXPENSE";transactionType="EXPENSE";}
+ const reference=get("Reference")||get("Transaction ID")||get("Ref");
+ const merchant=get("Merchant")||get("Merchant reference");
+ const description=get("Description")||merchant||title||"";
+ return {flow,transactionType,amount,currency,title,description,reference,merchant,occurredAt:item.received_at,ready:flow!=="REVIEW"&&amount!==null&&!!currency};
+}
+function renderCloudPreview(item){
+ const p=parseCloudNotification(item);
+ const amount=p.amount===null?"—":p.amount.toLocaleString("en-US")+" "+p.currency;
+ const flowLabel=p.flow==="INCOME"?"INCOME":p.flow==="EXPENSE"?"EXPENSE":"NEEDS REVIEW";
+ const color=p.flow==="INCOME"?"#16804a":p.flow==="EXPENSE"?"#bd493f":"#a36b12";
+ return '<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff;border:1px solid #e3eaf3">'+
+ '<div style="display:flex;justify-content:space-between;gap:8px"><b style="color:'+color+'">'+flowLabel+'</b><b>'+escapeCloud(amount)+'</b></div>'+
+ '<div style="font-size:12px;margin-top:6px">Type: '+escapeCloud(p.transactionType)+'</div>'+
+ (p.description?'<div style="font-size:12px;margin-top:4px">Description: '+escapeCloud(p.description)+'</div>':'')+
+ (p.reference?'<div style="font-size:12px;margin-top:4px">Reference: '+escapeCloud(p.reference)+'</div>':'')+
+ '<small style="display:block;margin-top:7px;color:'+(p.ready?"#16804a":"#a36b12")+'">'+(p.ready?"Parser preview · not saved to Ledger":"Incomplete data · manual review required")+'</small></div>';
+}
 function renderSession(session){
  const user=session?.user;
  const allowed=!!user && String(user.email||"").toLowerCase()===GEMIN_OWNER_EMAIL;
@@ -2507,7 +2541,7 @@ async function refreshCloud(){
  if(!response.ok||!result.ok){cloudStatus(result.error||"Could not load Cloud Inbox.");return;}
  cloudStatus(result.count+" pending notification(s) · Cloud connected");
  if(!result.items.length){itemsBox.innerHTML='<p style="color:#71819a;font-size:13px">No pending notifications.</p>';return;}
- itemsBox.innerHTML=result.items.map(item=>'<article class="gemin-cloud-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escapeCloud(item.source_app)+'</b><small>'+escapeCloud(new Date(item.received_at).toLocaleString())+'</small></div><div style="font-size:13px;line-height:1.5;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeCloud(item.raw_notification)+'</div><small style="display:block;margin-top:7px">Status: '+escapeCloud(item.status)+' · '+escapeCloud(item.id)+'</small></article>').join("");
+ itemsBox.innerHTML=result.items.map(item=>'<article class="gemin-cloud-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escapeCloud(item.source_app)+'</b><small>'+escapeCloud(new Date(item.received_at).toLocaleString())+'</small></div><div style="font-size:13px;line-height:1.5;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeCloud(item.raw_notification)+'</div>'+renderCloudPreview(item)+'<small style="display:block;margin-top:7px">Queue: '+escapeCloud(item.status)+' · '+escapeCloud(item.id)+'</small></article>').join("");
 }
 document.getElementById("geminCloudButton").addEventListener("click",()=>{openCloud();refreshCloud();});
 document.getElementById("geminCloudClose").addEventListener("click",closeCloud);
