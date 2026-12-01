@@ -70,22 +70,20 @@
   }
   async function status() {
     const database = await ensureLoaded();
-    const version = Number(queryRows(database, "PRAGMA user_version")[0]?.user_version || 0);
-    const tables = queryRows(database, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").length;
-    const counts = {};
-    for (const row of queryRows(database, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")) {
-      const safe = String(row.name).replace(/"/g, '""');
-      counts[row.name] = Number(queryRows(database, 'SELECT COUNT(*) AS n FROM "' + safe + '"')[0]?.n || 0);
-    }
-    const hasAdjustments=queryRows(database,"SELECT name FROM sqlite_master WHERE type='table' AND name='account_adjustments'").length>0;
-    const impactSQL=hasAdjustments
-      ? "(SELECT SUM(x.balance_impact) FROM (SELECT t.balance_impact FROM transactions t WHERE t.account_id=a.account_id AND t.status='ACTIVE' UNION ALL SELECT aa.balance_impact FROM account_adjustments aa WHERE aa.account_id=a.account_id AND aa.status='ACTIVE') x)"
-      : "(SELECT SUM(t.balance_impact) FROM transactions t WHERE t.account_id=a.account_id AND t.status='ACTIVE')";
-    const accounts = queryRows(database, "SELECT a.account_id,a.account_name,a.bank_name,a.account_role,a.currency,a.opening_balance,a.status,a.opening_balance + COALESCE("+impactSQL+",0) AS current_balance FROM accounts a ORDER BY a.created_at");
-    const totals = queryRows(database, "SELECT a.currency,SUM(a.opening_balance + COALESCE("+impactSQL+",0)) AS total FROM accounts a WHERE a.status='ACTIVE' GROUP BY a.currency");
-    const transactions = queryRows(database, "SELECT t.*,a.account_name,a.currency,c.category_name FROM transactions t LEFT JOIN accounts a ON a.account_id=t.account_id LEFT JOIN categories c ON c.category_id=t.category_id WHERE t.status='ACTIVE' ORDER BY t.occurred_at DESC LIMIT 100");
-    const categories = queryRows(database, "SELECT category_id,category_name,flow_type FROM categories ORDER BY category_name");
-    return {version,tables,integrity:"ok",counts,accounts,totals,transactions,allCategories:categories,incomeCategories:categories.filter(x=>x.flow_type==="INCOME"),expenseCategories:categories.filter(x=>x.flow_type==="EXPENSE")};
+    const result = await window.runSourceOperation(encodeBase64(database.export()), {
+      type:"STATUS", created_at:new Date().toISOString()
+    });
+    if(!result || result.ok!==true || !result.base64) throw new Error("Source V27 STATUS verification failed.");
+    const check=decodeBase64(result.base64);
+    const engine=await loadEngine(), verify=new engine.Database(check);
+    try {
+      const integrity=queryRows(verify,"PRAGMA integrity_check")[0]?.integrity_check;
+      const version=Number(queryRows(verify,"PRAGMA user_version")[0]?.user_version||0);
+      const tables=queryRows(verify,"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").length;
+      if(integrity!=="ok"||version<24||version>27)throw new Error("Unsupported local database status.");
+    } finally { verify.close(); }
+    const snapshot={...result}; delete snapshot.ok; delete snapshot.base64;
+    return snapshot;
   }
   async function importDatabase(file) {
     if (!file || !/\\.(sqlite|db)$/i.test(file.name)) throw new Error("เลือกไฟล์ .sqlite หรือ .db เท่านั้น");
