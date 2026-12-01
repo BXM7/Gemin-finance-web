@@ -86,7 +86,7 @@
     return snapshot;
   }
   async function importDatabase(file) {
-    if (!file || !/\\.(sqlite|db)$/i.test(file.name)) throw new Error("เลือกไฟล์ .sqlite หรือ .db เท่านั้น");
+    if (!file || !/\.(sqlite|db)$/i.test(file.name)) throw new Error("เลือกไฟล์ .sqlite หรือ .db เท่านั้น");
     const bytes = new Uint8Array(await file.arrayBuffer());
     const engine = await loadEngine(), candidate = new engine.Database(bytes);
     try {
