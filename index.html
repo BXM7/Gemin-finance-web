@@ -2100,6 +2100,10 @@ function submitManualTransaction(){
   window.geminCloudUpdateTransaction(data).catch(e=>showGeminToast("Cloud update failed: "+(e.message||String(e))));
   return;
  }
+ if(!editingManualTransactionId && typeof window.geminCloudAddManualTransaction==="function"){
+  window.geminCloudAddManualTransaction(data).catch(e=>showGeminToast("Manual save failed: "+(e.message||String(e))));
+  return;
+ }
  sendAction({type:editingManualTransactionId?"UPDATE_MANUAL_TRANSACTION":"ADD_MANUAL_TRANSACTION",data});
 }
 
@@ -2977,6 +2981,67 @@ const URL="https://psbnttncbajflszfmodz.supabase.co";
 const KEY="sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r";
 const OWNER="bmountha96@gmail.com";
 const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}});
+window.geminCloudAddManualTransaction = async function(data){
+ const {data:{session},error:se}=await db.auth.getSession();
+ if(se)throw se;
+ if(!session||String(session.user?.email||"").toLowerCase()!==OWNER)throw new Error("Please sign in to the owner Cloud account through Cloud Inbox first.");
+ const flow=String(data.flow_type||"").toUpperCase();
+ if(flow!=="INCOME"&&flow!=="EXPENSE")throw new Error("Invalid transaction type.");
+ const account=accounts.find(a=>String(a.account_id)===String(data.account_id)&&String(a.status||"ACTIVE").toUpperCase()==="ACTIVE");
+ if(!account)throw new Error("Select an active account.");
+ const categoryID=String(data.category_id||"");
+ const category=categoryID?allCategories.find(c=>String(c.category_id)===categoryID):null;
+ if(flow==="INCOME"&&!category)throw new Error("Please select an income category.");
+ if(category&&String(category.flow_type||"").toUpperCase()!==flow)throw new Error("Category does not match transaction type.");
+ const amount=Number(data.amount);
+ if(!(amount>0)||!Number.isFinite(amount))throw new Error("Enter a valid amount.");
+ const description=String(data.description||"").trim();
+ if(!description)throw new Error("Please enter a description.");
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(data.date||""))||!/^\\d{2}:\\d{2}$/.test(String(data.time||"")))throw new Error("Select a valid date and time.");
+ let rate=1,rateID=null,rateSource="LAK_BASE",rateDate=data.date;
+ if(String(account.currency)!=="LAK"){
+  const baseQuery=()=>db.from("exchange_rates").select("rate_id,exchange_rate,rate_source,effective_date,created_at")
+   .eq("from_currency",account.currency).eq("to_currency","LAK").lte("effective_date",data.date)
+   .order("effective_date",{ascending:false}).order("created_at",{ascending:false});
+  let rateRowsResult=await baseQuery().like("rate_source","MANUAL_BUYING:%").limit(1);
+  if(rateRowsResult.error)throw new Error("Could not verify Manual Buying exchange rate: "+rateRowsResult.error.message);
+  let chosen=(rateRowsResult.data||[])[0];
+  if(!chosen){rateRowsResult=await baseQuery().like("rate_source","ONLINE:%").limit(1);
+   if(rateRowsResult.error)throw new Error("Could not verify Online Reference exchange rate: "+rateRowsResult.error.message);
+   chosen=(rateRowsResult.data||[])[0];}
+  if(!chosen||!(Number(chosen.exchange_rate)>0))throw new Error("No valid "+account.currency+" to LAK exchange rate is available for "+data.date+". The transaction was not saved.");
+  rate=Number(chosen.exchange_rate);rateID=chosen.rate_id||null;rateSource=chosen.rate_source;rateDate=chosen.effective_date;
+ }
+ const amountLak=String(account.currency)==="LAK"?Math.round(amount):Math.round(amount*rate);
+ const sign=flow==="INCOME"?1:-1;
+ const occurred=new Date(data.date+"T"+data.time+":00+07:00");
+ if(Number.isNaN(occurred.getTime()))throw new Error("Invalid transaction date or time.");
+ const now=new Date().toISOString();
+ const transactionID="TX_MANUAL_"+Date.now()+"_"+Math.random().toString(36).slice(2,8);
+ const meta={entry_type:"MANUAL_"+flow,rate_id:rateID,rate_source:rateSource,rate_effective_date:rateDate};
+ const row={
+  transaction_id:transactionID,owner_id:session.user.id,reference_id:null,source_app:"MANUAL_ENTRY",notification_title:null,
+  transaction_type:"MANUAL_"+flow,direction:flow==="INCOME"?"IN":"OUT",report_class:flow,pnl_class:flow,
+  amount,currency:account.currency,account_id:account.account_id,category_id:category?category.category_id:null,
+  description,occurred_at:occurred.toISOString(),status:"ACTIVE",duplicate_status:"CLEAR",
+  exchange_rate_to_lak:rate,amount_lak:amountLak,balance_impact:sign*amount,profit_loss_impact:sign*amountLak,
+  raw_notification:JSON.stringify(meta),created_at:now,updated_at:now
+ };
+ const {data:inserted,error}=await db.from("transactions").insert(row).select("transaction_id").single();
+ if(error)throw error;
+ const {error:auditError}=await db.from("audit_logs").insert({
+  audit_id:"AUD_MANUAL_"+transactionID,owner_id:session.user.id,transaction_id:transactionID,
+  action:"MANUAL_"+flow+"_CREATED",old_data:null,new_data:row,changed_at:now
+ });
+ if(auditError)console.warn("Manual transaction saved but audit insert failed:",auditError.message);
+ editingManualTransactionId=null;
+ closeManualEntry();
+ try{await loadGeminCloudLedger();}
+ catch(refreshError){console.warn("Manual transaction saved; Cloud Ledger refresh failed:",refreshError);showGeminToast("Transaction saved to Cloud Ledger. Refresh the page to update the display.");return inserted;}
+ showGeminToast(auditError?"Transaction saved. Audit history could not be saved.":"Manual "+flow+" saved to Cloud Ledger.");
+ return inserted;
+};
+
 window.geminCloudCancelTransaction = async function(transactionID){
  const {data:{session},error:se}=await db.auth.getSession();
  if(se)throw se;
