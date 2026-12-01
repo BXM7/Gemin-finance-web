@@ -2404,4 +2404,94 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(exportBtn)exportBtn.addEventListener("click",()=>window.GeminDB.exportDatabase().then(()=>showGeminToast("Local SQLite backup exported.")).catch(e=>showGeminToast(String(e.message||e))));
  connectGeminDatabase();
 });
-</script></body></html>
+</script>
+<style>
+#geminCloudButton{position:fixed;z-index:1001;top:calc(54px + env(safe-area-inset-top));right:10px;width:auto;margin:0;padding:8px 11px;background:#eaf3ff;color:#176bd6;border:1px solid #cfe2ff;border-radius:10px;font-size:11px;box-shadow:0 3px 12px #163d7020}
+#geminCloudPanel{position:fixed;inset:0;z-index:30000;background:rgba(14,31,56,.48);display:none;align-items:flex-end;justify-content:center;padding:12px}
+#geminCloudPanel.open{display:flex}
+#geminCloudPanel .cloud-sheet{width:100%;max-width:620px;max-height:88vh;overflow:auto;background:#fff;color:#172b49;border-radius:22px;padding:18px;box-shadow:0 18px 60px #102b5033}
+#geminCloudPanel input{background:#f6f9ff;color:#172b49;border:1px solid #d9e5f5}
+#geminCloudPanel button{width:auto;margin:4px 4px 4px 0;padding:10px 13px}
+.gemin-cloud-item{border:1px solid #e2eaf5;border-radius:13px;padding:12px;margin:9px 0;background:#f8fbff}
+.gemin-cloud-item small{color:#72819a}
+</style>
+<button id="geminCloudButton" type="button">☁ Cloud Inbox</button>
+<div id="geminCloudPanel" aria-hidden="true">
+ <div class="cloud-sheet">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+   <div><b style="font-size:18px">GEMIN FINANCE · Cloud Inbox</b><div id="geminCloudStatus" style="font-size:11px;color:#75839a;margin-top:4px">Sign in to view private notifications</div></div>
+   <button id="geminCloudClose" type="button" style="font-size:18px">✕</button>
+  </div>
+  <div id="geminCloudLogin" style="margin-top:14px">
+   <label for="geminCloudEmail">Owner email</label>
+   <input id="geminCloudEmail" type="email" value="bmountha96@gmail.com" autocomplete="email">
+   <button id="geminCloudSend" class="green" type="button">Send secure sign-in link</button>
+  </div>
+  <div id="geminCloudSigned" style="display:none;margin-top:14px">
+   <div id="geminCloudIdentity" style="font-size:12px;color:#425675;margin-bottom:10px"></div>
+   <button id="geminCloudRefresh" class="green" type="button">Refresh Pending Notifications</button>
+   <button id="geminCloudLogout" type="button">Sign out</button>
+  </div>
+  <div id="geminCloudItems" style="margin-top:12px"></div>
+ </div>
+</div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const GEMIN_SUPABASE_URL = "https://psbnttncbajflszfmodz.supabase.co";
+const GEMIN_SUPABASE_KEY = "sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r";
+const GEMIN_OWNER_EMAIL = "bmountha96@gmail.com";
+const geminSupabase = createClient(GEMIN_SUPABASE_URL, GEMIN_SUPABASE_KEY, {
+ auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}
+});
+const panel=document.getElementById("geminCloudPanel");
+const statusEl=document.getElementById("geminCloudStatus");
+const loginBox=document.getElementById("geminCloudLogin");
+const signedBox=document.getElementById("geminCloudSigned");
+const itemsBox=document.getElementById("geminCloudItems");
+const emailInput=document.getElementById("geminCloudEmail");
+function cloudStatus(t){statusEl.textContent=t;}
+function openCloud(){panel.classList.add("open");panel.setAttribute("aria-hidden","false");}
+function closeCloud(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");}
+function escapeCloud(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderSession(session){
+ const user=session?.user;
+ const allowed=!!user && String(user.email||"").toLowerCase()===GEMIN_OWNER_EMAIL;
+ loginBox.style.display=allowed?"none":"block";
+ signedBox.style.display=allowed?"block":"none";
+ if(user&&!allowed)cloudStatus("This email is not authorized for the GEMIN FINANCE owner account.");
+ else if(allowed){cloudStatus("Authenticated · private Cloud Inbox");document.getElementById("geminCloudIdentity").textContent=user.email;}
+ else cloudStatus("Sign in with the owner email to view private notifications.");
+ if(!allowed)itemsBox.innerHTML="";
+ return allowed;
+}
+async function refreshCloud(){
+ const {data:{session}}=await geminSupabase.auth.getSession();
+ if(!renderSession(session))return;
+ cloudStatus("Loading pending notifications…");
+ const {data:{session:current}}=await geminSupabase.auth.getSession();
+ const response=await fetch(GEMIN_SUPABASE_URL+"/functions/v1/gemin-inbox",{
+  method:"GET",headers:{apikey:GEMIN_SUPABASE_KEY,Authorization:"Bearer "+current.access_token}
+ });
+ let result={};try{result=await response.json();}catch{}
+ if(!response.ok||!result.ok){cloudStatus(result.error||"Could not load Cloud Inbox.");return;}
+ cloudStatus(result.count+" pending notification(s) · Cloud connected");
+ if(!result.items.length){itemsBox.innerHTML='<p style="color:#71819a;font-size:13px">No pending notifications.</p>';return;}
+ itemsBox.innerHTML=result.items.map(item=>'<article class="gemin-cloud-item"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+escapeCloud(item.source_app)+'</b><small>'+escapeCloud(new Date(item.received_at).toLocaleString())+'</small></div><div style="font-size:13px;line-height:1.5;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere">'+escapeCloud(item.raw_notification)+'</div><small style="display:block;margin-top:7px">Status: '+escapeCloud(item.status)+' · '+escapeCloud(item.id)+'</small></article>').join("");
+}
+document.getElementById("geminCloudButton").addEventListener("click",()=>{openCloud();refreshCloud();});
+document.getElementById("geminCloudClose").addEventListener("click",closeCloud);
+panel.addEventListener("click",e=>{if(e.target===panel)closeCloud();});
+document.getElementById("geminCloudSend").addEventListener("click",async()=>{
+ const email=String(emailInput.value||"").trim().toLowerCase();
+ if(email!==GEMIN_OWNER_EMAIL){cloudStatus("Use the authorized owner email.");return;}
+ const {error}=await geminSupabase.auth.signInWithOtp({email,options:{emailRedirectTo:"https://bxm7.github.io/Gemin-finance-web/"}});
+ cloudStatus(error?("Sign-in link failed: "+error.message):"Sign-in link sent. Check your email inbox and spam folder.");
+});
+document.getElementById("geminCloudRefresh").addEventListener("click",refreshCloud);
+document.getElementById("geminCloudLogout").addEventListener("click",async()=>{await geminSupabase.auth.signOut();itemsBox.innerHTML="";renderSession(null);});
+geminSupabase.auth.onAuthStateChange((_event,session)=>{renderSession(session);});
+const {data:{session}}=await geminSupabase.auth.getSession();
+renderSession(session);
+if(session&&String(session.user?.email||"").toLowerCase()===GEMIN_OWNER_EMAIL){/* Keep private data hidden until the user opens Cloud Inbox. */}
+</script>
+</body></html>
