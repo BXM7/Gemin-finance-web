@@ -5801,15 +5801,21 @@ async function __webRunAction(action, engineSource) {
       transactions:(snapshot.transactions || []).slice(0,8)
     };
     // First handshake returns metadata only; never place ledger data in a URL.
-    return {
-      ok:true,
-      type:"STATUS",
-      status:{
-        version:Number(snapshot.version),
-        tables:Number(snapshot.tables),
-        integrity:String(snapshot.integrity)
-      }
+    // Return only the dashboard essentials. Full schema diagnostics and transaction
+    // history stay in Scriptable/SQLite and will be fetched separately in pages.
+    const dashboardStatus = {
+      version:Number(snapshot.version),
+      tables:Number(snapshot.tables),
+      integrity:String(snapshot.integrity),
+      counts:snapshot.counts || {},
+      accounts:snapshot.accounts || [],
+      totals:snapshot.totals || [],
+      incomeCategories:snapshot.incomeCategories || [],
+      expenseCategories:snapshot.expenseCategories || [],
+      allCategories:snapshot.allCategories || [],
+      transactions:[]
     };
+    return {ok:true,type:"STATUS",status:__webClean(dashboardStatus)};
   }
   if (type === "OPEN_NOTIFICATION_CENTER") {
     const db = fm.read(dbPath).toBase64String();
