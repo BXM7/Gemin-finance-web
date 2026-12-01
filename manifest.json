@@ -5,5 +5,5 @@
   "display": "standalone",
   "background_color": "#f4f7fd",
   "theme_color": "#2876e8",
-  "description": "GEMIN FINANCE V2.4 — Dashboard backed by a local Scriptable DEV database"
+  "description": "GEMIN FINANCE V27 — Standalone local SQLite and IndexedDB finance dashboard"
 }
