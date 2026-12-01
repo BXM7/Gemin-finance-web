@@ -225,6 +225,11 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .recent-day-label{font-size:11px}
  .recent-day-totals{font-size:9px;gap:2px 7px}
 }
+ .tx-detail-field{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+ .tx-detail-field small{display:block;color:#71819a;font-size:12px;margin-bottom:3px}
+ .tx-detail-field b{display:block;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+ .tx-detail-grid{min-width:0}
+ @media(max-width:600px){.tx-detail-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -1356,7 +1361,7 @@ function viewTransactionDetails(transactionID,auditHistory){
   '<div role="dialog" aria-modal="true" aria-labelledby="transactionDetailTitle" style="width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.22)">'+
    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><small style="color:#7b8aa3;font-weight:800;letter-spacing:.7px">TRANSACTION DETAIL</small><h2 id="transactionDetailTitle" style="margin:4px 0 0;color:#172642;font-size:21px">Details</h2></div><button type="button" data-detail-close style="width:38px;height:38px;border:0;border-radius:12px;background:#f1f5fa;color:#34445d;font-size:18px">✕</button></div>'+
    '<div style="padding:15px;border-radius:16px;background:#f4f8fe;margin-bottom:14px"><small style="color:#71819a">'+(isTransfer?"TRANSFER":(isIncome?"INCOME":"EXPENSE"))+' · '+escText(t.currency)+'</small><div style="font-size:25px;font-weight:850;color:'+(isTransfer?"#2676d8":(isIncome?"#20a466":"#e94d68"))+';margin-top:5px">'+(isTransfer?"":(isIncome?"+":"−"))+money(amount)+' '+escText(t.currency)+'</div><b style="display:block;color:#172642;margin-top:5px">'+escText(t.description||t.transaction_type)+'</b></div>'+
-   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+
+   '<div class="tx-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+
     row("Date & Time",t.occurred_at)+row("Status",t.status)+
     row("Account",acc?acc.account_name:"Unknown account")+row("Category",cat?cat.category_name:"-")+
     row("Transaction Type",t.transaction_type)+row("Reference ID",t.reference_id)+
@@ -1392,7 +1397,7 @@ function viewTransactionDetails(transactionID,auditHistory){
  const auditButton=overlay.querySelector("[data-detail-audit]");
  if(auditButton) auditButton.addEventListener("click",()=>{
   const id=activeTransactionDetailID;
-  if(id)sendAction({type:"GET_TRANSACTION_AUDIT_INLINE",transaction_id:id});
+  if(id)sendAction({type:"GET_TRANSACTION_AUDIT",transaction_id:id});
  });
  const editButton=overlay.querySelector("[data-detail-edit]");
  if(editButton) editButton.addEventListener("click",()=>{
