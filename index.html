@@ -1411,7 +1411,7 @@ function viewTransactionDetails(transactionID,auditHistory){
    '</section>'+
    '<div class="tx-detail-actions" style="display:flex;gap:10px;margin-top:18px">'+
     (canEdit?'<button type="button" data-detail-edit style="flex:1;border:0;border-radius:13px;padding:13px;background:#176fe0;color:#fff;font-weight:800">✎ Edit</button>':'')+
-    (String(t.status||"").toUpperCase()==="ACTIVE"?'<button type="button" data-detail-delete style="flex:1;border:0;border-radius:13px;padding:13px;background:#b42318;color:#fff;font-weight:800">Delete</button>':'')+
+    (String(t.status||"").toUpperCase()==="ACTIVE"?'<button type="button" data-detail-delete style="flex:1;border:0;border-radius:13px;padding:13px;background:#b42318;color:#fff;font-weight:800">Cancel Transaction</button>':'')+
     '<button type="button" data-detail-close style="flex:1;border:1px solid #dce5f0;border-radius:13px;padding:13px;background:#fff;color:#34445d;font-weight:800">'+(canEdit?"Close":"Close")+'</button>'+
    '</div>'+
    (isTransfer?'<p style="font-size:11px;color:#7b8aa3;margin:12px 2px 0">Transfer editing must update both linked accounts together. Delete removes both transfer sides.</p>':(!canEdit?'<p style="font-size:11px;color:#7b8aa3;margin:12px 2px 0">Only active transactions can be edited.</p>':''))+
@@ -1431,11 +1431,19 @@ function viewTransactionDetails(transactionID,auditHistory){
   setTimeout(()=>editManualTransaction(id),100);
  });
  const deleteButton=overlay.querySelector("[data-detail-delete]");
- if(deleteButton) deleteButton.addEventListener("click",()=>{
+ if(deleteButton) deleteButton.addEventListener("click",async()=>{
   const id=activeTransactionDetailID;
   if(!id)return;
-  closeTransactionDetail();
-  sendAction({type:"HARD_DELETE_TRANSACTION",transaction_id:id});
+  if(typeof window.geminCloudCancelTransaction!=="function"){
+   showGeminToast("Cloud Ledger is not ready. Reload the page and try again.");return;
+  }
+  const item=transactions.find(x=>String(x.transaction_id)===String(id));
+  if(!item)return;
+  if(!confirm("Cancel this transaction?\\n\\n"+(item.description||item.transaction_type)+"\\n"+Number(item.amount||0).toLocaleString()+" "+(item.currency||"")+"\\n\\nThe record will be kept in history as CANCELLED."))return;
+  try{
+   await window.geminCloudCancelTransaction(id);
+   closeTransactionDetail();
+  }catch(e){showGeminToast("Cloud cancellation failed: "+(e.message||String(e)));}
  });
 }
 
