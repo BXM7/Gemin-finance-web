@@ -5813,7 +5813,7 @@ async function __webRunAction(action, engineSource) {
       incomeCategories:snapshot.incomeCategories || [],
       expenseCategories:snapshot.expenseCategories || [],
       allCategories:snapshot.allCategories || [],
-      transactions:snapshot.transactions || []
+      transactions:[]
     };
     return {ok:true,type:"STATUS",status:__webClean(dashboardStatus)};
   }
