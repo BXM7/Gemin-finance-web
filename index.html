@@ -1718,8 +1718,15 @@ function cancelTransfer(id){
   transfer_id:id
  });
 }
-function cancelManualTransaction(id){
- sendAction({type:"CANCEL_MANUAL_TRANSACTION",transaction_id:id});
+async function cancelManualTransaction(id){
+ if(typeof window.geminCloudCancelTransaction!=="function"){
+  showGeminToast("Cloud Ledger is not ready. Reload the page and try again.");return;
+ }
+ const t=transactions.find(x=>String(x.transaction_id)===String(id));
+ if(!t){showGeminToast("Transaction not found in Cloud Ledger.");return;}
+ if(!confirm("Cancel this transaction?\n\n"+(t.description||t.transaction_type)+"\n"+Number(t.amount||0).toLocaleString()+" "+(t.currency||"")+"\n\nIt will remain in history as CANCELLED and be excluded from balances and P&L."))return;
+ try{await window.geminCloudCancelTransaction(id);}
+ catch(e){showGeminToast("Cloud cancellation failed: "+(e.message||String(e)));}
 }
 function addAccount(){
   const data = {
@@ -2614,6 +2621,27 @@ const URL="https://psbnttncbajflszfmodz.supabase.co";
 const KEY="sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r";
 const OWNER="bmountha96@gmail.com";
 const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}});
+window.geminCloudCancelTransaction = async function(transactionID){
+ const {data:{session},error:se}=await db.auth.getSession();
+ if(se)throw se;
+ if(!session||String(session.user?.email||"").toLowerCase()!==OWNER)throw new Error("Please sign in to the owner Cloud account.");
+ const original=transactions.find(t=>String(t.transaction_id)===String(transactionID));
+ if(!original)throw new Error("Transaction not found.");
+ if(original.status!=="ACTIVE")throw new Error("Only ACTIVE transactions can be cancelled.");
+ if(String(original.transaction_type||"").startsWith("TRANSFER_"))throw new Error("Transfer cancellation must cancel both linked entries together.");
+ const {data:updated,error}=await db.from("transactions").update({status:"CANCELLED",updated_at:new Date().toISOString()})
+  .eq("transaction_id",transactionID).eq("owner_id",session.user.id).eq("status","ACTIVE").select("*").single();
+ if(error)throw error;
+ if(!updated)throw new Error("Transaction was not cancelled. It may already be cancelled.");
+ const {error:auditError}=await db.from("audit_logs").insert({
+  audit_id:"AUD_CANCEL_"+String(transactionID)+"_"+Date.now(),
+  owner_id:session.user.id,transaction_id:transactionID,action:"CANCEL_TRANSACTION",
+  old_data:original,new_data:updated,changed_at:new Date().toISOString()
+ });
+ if(auditError)console.warn("Transaction cancelled but audit log insert failed:",auditError.message);
+ await loadGeminCloudLedger();
+ showGeminToast(auditError?"Transaction cancelled. Audit history could not be saved.":"Transaction cancelled in Cloud Ledger.");
+};
 window.geminCloudUpdateTransaction = async function(data){
  const {data:{session},error:se}=await db.auth.getSession();
  if(se)throw se;
