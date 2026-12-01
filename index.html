@@ -255,7 +255,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
-  <div class="header-actions"><button type="button" class="period-chip" id="headerPeriodButton" onclick="openMonthPicker()" aria-label="Change dashboard month">DEC 2026⌄</button><button type="button" class="notification-bell" onclick="sendAction({type:'OPEN_NOTIFICATION_CENTER'})" aria-label="Open notifications">🔔</button><button type="button" class="dashboard-settings-button" onclick="openDashboardSettings()" aria-label="Dashboard settings">⚙</button><span class="avatar">G</span></div>
+  <div class="header-actions"><button type="button" class="period-chip" id="headerPeriodButton" onclick="openMonthPicker()" aria-label="Change dashboard month">DEC 2026⌄</button><button type="button" class="notification-bell" id="geminCloudBell" aria-label="Open notifications and Cloud Inbox">🔔</button><button type="button" class="dashboard-settings-button" onclick="openDashboardSettings()" aria-label="Dashboard settings">⚙</button><span class="avatar">G</span></div>
 </header>
 <div class="ledger-selector"><div><b>Default Ledger</b><small>Personal finance overview</small></div><div class="ledger-account-dropdown"><button type="button" id="ledgerAccountDropdownButton" aria-expanded="false" onclick="toggleLedgerAccountDropdown()">All Accounts⌄</button><div id="ledgerAccountDropdownMenu" class="ledger-account-menu" style="display:none"><button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount('ALL')">All Accounts</button></div></div></div>
 <div id="monthPickerOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="monthPickerTitle">
@@ -637,6 +637,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 <div class="card" id="geminBridgeCard">
   <b>Local DEV Database</b>
   <p class="muted">SQLite V27 stored locally in Scriptable on this iPhone. GitHub Pages does not receive a copy of your database.</p>
+  <div style="margin:10px 0 12px"><button type="button" id="geminImportDb" style="width:100%;margin:0;padding:11px 14px;background:#eaf3ff;color:#176bd6;border:1px solid #cfe2ff;border-radius:11px;font-weight:750">Import DB</button><input id="geminDbFile" type="file" accept=".sqlite,.db" style="display:none"></div>
   <button class="green" type="button" onclick="connectGeminDatabase()">Connect DEV Database</button>
   <a href="https://github.com/BXM7/Gemin-finance-web/blob/main/GEMIN_WEB_BRIDGE_INSTALL.md" target="_blank" rel="noopener" style="display:block;margin:8px 2px;color:#2673d8;font-size:12px">One-time Scriptable setup guide</a>
   <div id="geminBridgeStatus" class="muted" style="margin-top:10px" aria-live="polite">Not connected</div>
@@ -652,6 +653,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   Refresh Dashboard
 </button>
 <div class="muted">GEMIN FINANCE V2.4 · BUILD 12.3.0</div>
+<div style="margin:18px 0 12px;padding-top:14px;border-top:1px solid #e4ebf5"><button type="button" id="geminExportDb" style="width:100%;margin:0;padding:12px 14px;background:#176bd6;color:#fff;border:0;border-radius:11px;font-weight:750">Backup Database</button></div>
 
 <script>
 // Include the complete account list for archived-account management.
@@ -2452,7 +2454,7 @@ function consumeGeminBridgeReturn(){
 }
 document.addEventListener("DOMContentLoaded",function(){consumeGeminBridgeReturn();});
 window.addEventListener("pageshow",consumeGeminBridgeReturn);
-</script><div id="geminLocalDbTools" style="position:fixed;z-index:1000;top:calc(8px + env(safe-area-inset-top));right:10px;display:flex;gap:6px"><button type="button" id="geminImportDb" style="width:auto;margin:0;padding:8px 10px;font-size:11px;background:#176bd6;color:#fff;border:0;border-radius:10px">Import DB</button><button type="button" id="geminExportDb" style="width:auto;margin:0;padding:8px 10px;font-size:11px;background:#176bd6;color:#fff;border:0;border-radius:10px">Backup</button><input id="geminDbFile" type="file" accept=".sqlite,.db" style="display:none"></div><script src="./gemin-sql-operations.js?v=20261201-datediag2"></script><script src="./gemin-db.js?v=20261201-datediag2"></script><script>
+</script><script src="./gemin-sql-operations.js?v=20261201-datediag2"></script><script src="./gemin-db.js?v=20261201-datediag2"></script><script>
 document.addEventListener("DOMContentLoaded",()=>{
  const picker=document.getElementById("geminDbFile");
  const importBtn=document.getElementById("geminImportDb");
@@ -2469,7 +2471,6 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 </script>
 <style>
-#geminCloudButton{position:fixed;z-index:1001;top:calc(54px + env(safe-area-inset-top));right:10px;width:auto;margin:0;padding:8px 11px;background:#eaf3ff;color:#176bd6;border:1px solid #cfe2ff;border-radius:10px;font-size:11px;box-shadow:0 3px 12px #163d7020}
 #geminCloudPanel{position:fixed;inset:0;z-index:30000;background:rgba(14,31,56,.48);display:none;align-items:flex-end;justify-content:center;padding:12px}
 #geminCloudPanel.open{display:flex}
 #geminCloudPanel .cloud-sheet{width:100%;max-width:620px;max-height:88vh;overflow:auto;background:#fff;color:#172b49;border-radius:22px;padding:18px;box-shadow:0 18px 60px #102b5033}
@@ -2478,7 +2479,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 .gemin-cloud-item{border:1px solid #e2eaf5;border-radius:13px;padding:12px;margin:9px 0;background:#f8fbff}
 .gemin-cloud-item small{color:#72819a}
 </style>
-<button id="geminCloudButton" type="button">☁ Cloud Inbox</button>
+
 <div id="geminCloudPanel" aria-hidden="true">
  <div class="cloud-sheet">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -2637,7 +2638,7 @@ async function refreshCloud(){
   });
  });
 }
-document.getElementById("geminCloudButton").addEventListener("click",()=>{openCloud();refreshCloud();});
+document.getElementById("geminCloudBell").addEventListener("click",()=>{openCloud();refreshCloud();});
 document.getElementById("geminCloudClose").addEventListener("click",closeCloud);
 panel.addEventListener("click",e=>{if(e.target===panel)closeCloud();});
 document.getElementById("geminCloudSend").addEventListener("click",async()=>{
