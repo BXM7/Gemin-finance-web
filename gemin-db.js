@@ -130,7 +130,7 @@
       tx.onerror=()=>{idb.close();reject(tx.error);};
     });
   }
-  const READ_ONLY=new Set(["STATUS","GET_TRANSACTION_AUDIT","RATE_PREVIEW","GET_NOTIFICATION_HISTORY","GET_NOTIFICATION_SETTINGS","BUDGET_OVERVIEW","BUDGET_CHECK_ALERTS","GET_FINANCIAL_INSIGHTS","GET_FINANCIAL_REPORT"]);
+  const READ_ONLY=new Set(["STATUS","GET_TRANSACTION_AUDIT","RATE_PREVIEW","GET_NOTIFICATION_HISTORY","GET_NOTIFICATION_SETTINGS","BUDGET_OVERVIEW","GET_FINANCIAL_INSIGHTS","GET_FINANCIAL_REPORT"]);
   async function dispatch(action) {
     let type=action&&action.type;
     if(type==="IMPORT_DATABASE") return {ok:true,type,status:await importDatabase(action.file)};
