@@ -2003,10 +2003,10 @@ function renderBudget(data){
  const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
  const periodLabel=monthNames[Math.max(0,Math.min(11,Number(data.month)-1))]+" "+data.year;
  const rank={OVER_BUDGET:0,WARNING:1,NORMAL:2};
- const top=budgets.slice().sort((a,b)=>{
+ const allBudgets=budgets.slice().sort((a,b)=>{
   const ar=rank[a.budget_status]??3,br=rank[b.budget_status]??3;
-  return ar-br || Number(b.usage_percent||0)-Number(a.usage_percent||0) || Number(b.spent_lak||0)-Number(a.spent_lak||0);
- }).slice(0,4);
+  return ar-br || Number(b.usage_percent||0)-Number(a.usage_percent||0) || Number(b.spent_lak||0)-Number(a.spent_lak||0) || String(a.category_name||"").localeCompare(String(b.category_name||""));
+ });
  let html='<div class="card" style="background:#f5f7fb;padding:14px;margin:12px 0">'+
  '<b>'+esc(periodLabel)+' · Budget Summary</b>'+ 
  '<div class="balance"><div class="muted">TOTAL CATEGORY BUDGET</div><div class="amount">'+money(planned)+' LAK</div></div>'+ 
@@ -2016,8 +2016,8 @@ function renderBudget(data){
  '<div class="muted">'+overCount+' Over Budget · '+warningCount+' Warning</div></div>';
  if(!budgets.length){html+='<p class="muted">No active category budgets for this month. Add your first category budget below.</p>';}
  else{
-  html+='<b>Top 4 Category Budgets</b>';
-  top.forEach(b=>{
+  html+='<b>All Category Budgets ('+allBudgets.length+')</b>';
+  allBudgets.forEach(b=>{
    const usage=Number(b.usage_percent)||0, pct=Math.max(0,Math.min(100,usage));
    const over=b.budget_status==="OVER_BUDGET", warning=b.budget_status==="WARNING";
    const color=over?'#ad3426':warning?'#d28b22':'#287d5b';
