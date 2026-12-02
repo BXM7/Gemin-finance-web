@@ -2,7 +2,7 @@
 // Create a NEW Scriptable script named exactly: GEMIN_WEB_BRIDGE
 // The complete bridge logic is maintained in this GitHub repository.
 
-const BRIDGE_SOURCE_URL = "https://raw.githubusercontent.com/BXM7/Gemin-finance-web/main/GEMIN_WEB_BRIDGE_CORE.js?v=69133e125029dc115d0db27e64536485ff922b53";
+const BRIDGE_SOURCE_URL = "https://raw.githubusercontent.com/BXM7/Gemin-finance-web/main/GEMIN_WEB_BRIDGE_CORE.js?v=ccdbff7ec29a705d95229072a1ea9970940ee0cf";
 
 async function showBridgeLoaderError(message) {
   const a = new Alert();
