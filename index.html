@@ -403,6 +403,46 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 #monthPickerOverlay .ledger-calendar-days{position:relative;z-index:2;pointer-events:auto!important}
 #monthPickerOverlay .ledger-calendar-day{position:relative;z-index:3;pointer-events:auto!important;touch-action:pan-y;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-user-select:none;user-select:none}
 #monthPickerOverlay .ledger-calendar-day:disabled{cursor:default}
+/* Wallet-style Accounts dashboard */
+.wallet-accounts-section{margin:0 -14px 20px!important;padding:0 14px}
+.wallet-hero{position:relative;overflow:hidden;margin:0 -14px 22px;padding:calc(18px + env(safe-area-inset-top)) 22px 24px;background:linear-gradient(135deg,#f15c9e 0%,#ec4e98 52%,#e8448d 100%);color:#fff;box-shadow:0 12px 28px rgba(225,64,139,.2);min-height:310px}
+.wallet-hero:before{content:"";position:absolute;width:420px;height:420px;border:2px solid rgba(255,255,255,.09);border-radius:50%;left:-210px;top:-80px;pointer-events:none}
+.wallet-hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:8%;bottom:42px;background:rgba(255,255,255,.055);pointer-events:none}
+.wallet-hero-top,.wallet-hero h1,.wallet-net-label,.wallet-net-worth,.wallet-asset-debt{position:relative;z-index:1}
+.wallet-hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+.wallet-brand-icon{font-size:30px;font-weight:900;line-height:1;color:#fff}
+.wallet-hero-actions{display:flex;align-items:center;gap:12px}
+.wallet-icon-button{width:42px!important;height:42px!important;min-width:42px;padding:9px!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(255,255,255,.13)!important;color:#fff!important;display:flex;align-items:center;justify-content:center}
+.wallet-icon-button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wallet-menu-button svg{width:27px;height:27px;stroke-width:2.6}
+.wallet-hero h1{font-size:38px;line-height:1.1;margin:0 0 30px;color:#fff;letter-spacing:-.8px}
+.wallet-net-label{font-size:17px;letter-spacing:1px;color:rgba(255,255,255,.78);margin-bottom:6px}
+.wallet-net-worth{font-size:clamp(28px,8vw,46px);font-weight:850;line-height:1.15;letter-spacing:-1px;overflow-wrap:anywhere;min-height:52px}
+.wallet-asset-debt{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.wallet-asset-debt span{display:block;font-size:14px;color:rgba(255,255,255,.78);letter-spacing:.5px;margin-bottom:4px}
+.wallet-asset-debt b{display:block;font-size:22px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.wallet-account-groups{display:flex;flex-direction:column;gap:18px}
+.wallet-account-group{overflow:hidden;background:#fff;border:1px solid #e7eaf0;border-radius:22px;box-shadow:0 7px 20px rgba(31,42,65,.12)}
+.wallet-group-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 19px;background:#fbe0ec;color:#9b6680;font-size:15px}
+.wallet-group-heading b{font-weight:650;color:#8e5874}.wallet-group-heading span{font-size:14px;text-align:right}
+.wallet-account-row{width:100%!important;display:flex!important;align-items:center!important;gap:15px!important;text-align:left!important;padding:17px 18px!important;margin:0!important;border:0!important;border-bottom:1px solid #f0f1f4!important;border-radius:0!important;background:#fff!important;color:#172642!important}
+.wallet-account-row:last-child{border-bottom:0!important}.wallet-account-row:active{background:#f8faff!important}
+.wallet-bank-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:12px;background:#eef4ff;color:#547bb6}
+.wallet-bank-icon svg{width:54px;height:54px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.wallet-account-main{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.wallet-account-main b{font-size:16px;font-weight:650;color:#24242b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wallet-account-main small{font-size:11px;color:#8b94a6}
+.wallet-account-side{display:flex;flex:0 0 auto;max-width:42%;flex-direction:column;align-items:flex-end;gap:5px;text-align:right}
+.wallet-account-amount{font-size:17px;font-weight:800;color:#24242b;overflow-wrap:anywhere}.wallet-account-amount.negative{color:#e64d69}.wallet-account-side small{font-size:11px;color:#8b94a6}
+.wallet-empty{padding:24px 18px;text-align:center;color:#8290a8;font-size:13px;background:#fff;border:1px solid #e5ebf4;border-radius:18px}
+.wallet-hero.amounts-hidden .wallet-net-worth,.wallet-hero.amounts-hidden .wallet-asset-debt b,.wallet-hero.amounts-hidden~.wallet-account-groups .wallet-account-amount{filter:blur(7px);user-select:none}
+.account-manager-overlay{position:fixed;inset:0;z-index:10120;background:rgba(15,29,51,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+.account-manager-panel{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:15px;box-shadow:0 18px 60px rgba(0,0,0,.22)}
+.account-manager-header{position:sticky;top:-15px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0 12px;background:#fff;color:#172642;font-size:18px}
+.account-manager-header button{width:36px;height:36px;padding:0;margin:0;border:0;border-radius:11px;background:#f1f5fa;color:#34445d;font-size:18px}
+#accountManagerContent>.card{margin:0 0 14px!important;box-shadow:none!important}#accountManagerContent #archivedAccounts{margin:12px 0!important}
+#accountManagerContent #archivedAccounts details{background:#f6f8fc;border:1px solid #e3eaf4;border-radius:13px;padding:12px;color:#172642}
+#accountManagerContent #archivedAccounts summary{font-weight:750;color:#34445f}#accountManagerContent #archivedAccounts .balance{color:#172642;border-color:#e2eaf5}
+@media(max-width:390px){.wallet-hero{padding-left:19px;padding-right:19px}.wallet-account-row{gap:10px!important;padding:15px 12px!important}.wallet-bank-icon{width:48px;height:48px;flex-basis:48px}.wallet-bank-icon svg{width:46px;height:46px}.wallet-account-main b{font-size:14px}.wallet-account-amount{font-size:14px}.wallet-group-heading{padding:15px}}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -432,6 +472,9 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <div class="month-picker-actions"><button type="button" onclick="closeDashboardSettings()">Cancel</button><button type="button" class="green" onclick="saveDashboardSettings()">Save Settings</button></div>
  </div>
 </div>
+<div id="accountManagerOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountManagerTitle" onclick="if(event.target===this)closeAccountManager()">
+ <div class="account-manager-panel"><div class="account-manager-header"><b id="accountManagerTitle">Account Manager</b><button type="button" onclick="closeAccountManager()" aria-label="Close Account Manager">✕</button></div><div id="accountManagerContent"></div></div>
+</div>
 
 <section class="quick-actions">
   <button class="quick-action" type="button" onclick="showDashboardTab('accounts')"><span class="quick-icon transfer-icon">▣</span><small>Accounts</small></button>
@@ -456,11 +499,16 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <button type="button" class="ledger-floating-add" aria-label="Add manual income or expense" onclick="openManualEntry()">+</button>
 </section>
 
-<section class="section-block">
-  <div class="section-heading"><div><h3>My Accounts</h3><small>Linked accounts and wallets</small></div><span class="section-action" onclick="showDashboardTab('accounts')">View all</span></div>
-  <div id="accountCards" class="account-strip"></div>
-  <div id="archivedAccounts" class="muted" style="margin-top:10px"></div>
-  <div id="accountList" style="display:none"></div>
+<section class="wallet-accounts-section">
+  <div class="wallet-hero" id="walletHero">
+    <div class="wallet-hero-top"><span class="wallet-brand-icon" aria-hidden="true">▤</span><div class="wallet-hero-actions">
+      <button type="button" class="wallet-icon-button" id="walletVisibilityButton" onclick="toggleWalletBalanceVisibility()" aria-label="Hide wallet balances" title="Show or hide wallet balances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" class="wallet-icon-button wallet-menu-button" onclick="openAccountManager()" aria-label="Open Account Manager" title="Account Manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div></div>
+    <h1>Wallet</h1><div class="wallet-net-label">Net Worth</div><div id="walletNetWorth" class="wallet-net-worth">—</div>
+    <div class="wallet-asset-debt"><div><span>Assets</span><b id="walletAssets">—</b></div><div><span>Debt</span><b id="walletDebt">—</b></div></div>
+  </div>
+  <div id="accountCards" class="wallet-account-groups"></div><div id="accountList" style="display:none"></div>
 </section>
 
 <section id="accountDetailPanel" class="account-detail-panel" aria-live="polite">
@@ -1057,12 +1105,20 @@ function render(){
  }
  const cardsEl=document.getElementById("accountCards");
  if(cardsEl){
-  cardsEl.innerHTML=visibleAccounts.map(a=>
-   '<button type="button" class="account-tile" data-account-id="'+esc(a.account_id)+'" aria-label="View '+esc(a.account_name)+' transactions"><div class="bank-icon">'+(a.account_role==="E-WALLET"?"◈":a.account_role==="CASH"?"◉":"▣")+'</div><small>'+esc(a.bank_name||a.account_role||"ACCOUNT")+' · '+esc(a.currency)+'</small><b>'+esc(a.account_name)+'</b><div class="amount" style="font-size:13px;margin-top:8px">'+money(a.current_balance)+' '+esc(a.currency)+'</div><small style="display:block;margin-top:8px;color:#82c8ff">View transactions ›</small></button>'
-  ).join("")||'<div class="muted" style="padding:14px">No active accounts returned from SQLite.</div>';
-  cardsEl.querySelectorAll("[data-account-id]").forEach(tile=>{
-   tile.addEventListener("click",()=>openAccountDetail(tile.dataset.accountId));
-  });
+  const net=walletCurrencySummary(safeAccounts,b=>b),assets=walletCurrencySummary(safeAccounts,b=>Math.max(0,b)),debt=walletCurrencySummary(safeAccounts,b=>Math.max(0,-b));
+  const netEl=document.getElementById("walletNetWorth"),assetsEl=document.getElementById("walletAssets"),debtEl=document.getElementById("walletDebt");
+  if(netEl)netEl.textContent=net.join(" · ")||"0";if(assetsEl)assetsEl.textContent=assets.join(" · ")||"0";if(debtEl)debtEl.textContent=debt.join(" · ")||"0";
+  const roleMeta={CASH:"Cash",BANK:"Bank","E-WALLET":"E-Wallet",SAVINGS:"Savings",OTHER:"Other"},roleOrder=["CASH","BANK","E-WALLET","SAVINGS","OTHER"],grouped={};
+  safeAccounts.forEach(a=>{const role=String(a.account_role||"OTHER").toUpperCase(),key=roleMeta[role]?role:"OTHER";(grouped[key]||(grouped[key]=[])).push(a);});
+  const cardIcon='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="54" height="42" rx="5"/><path d="M5 18h52M12 25h4m5 0h4m5 0h4m5 0h4m5 0h4M11 39h18m5 0h7"/><rect x="43" y="34" width="9" height="8" rx="2"/></svg>';
+  cardsEl.innerHTML=roleOrder.filter(role=>grouped[role]&&grouped[role].length).map(role=>{
+   const items=grouped[role],groupAssets=walletCurrencySummary(items,b=>Math.max(0,b));
+   return '<section class="wallet-account-group"><div class="wallet-group-heading"><b>'+roleMeta[role]+'</b><span>Assets: '+(groupAssets.join(" · ")||"0")+'</span></div>'+items.map(a=>{
+    const balance=Number(a.current_balance||0),negative=balance<0;
+    return '<button type="button" class="wallet-account-row" data-account-id="'+esc(a.account_id)+'" aria-label="Open '+esc(a.account_name)+' account details"><span class="wallet-bank-icon">'+cardIcon+'</span><span class="wallet-account-main"><b>'+esc(a.account_name)+'</b><small>'+esc(a.bank_name||roleMeta[role])+' · '+esc(a.currency||"")+'</small></span><span class="wallet-account-side"><b class="wallet-account-amount'+(negative?' negative':'')+'">'+(negative?'−':'')+money(Math.abs(balance))+' '+esc(a.currency||"")+'</b><small>Account details ›</small></span></button>';
+   }).join("")+'</section>';
+  }).join("")||'<div class="wallet-empty">No active accounts yet. Open Account Manager to add your first account.</div>';
+  cardsEl.querySelectorAll("[data-account-id]").forEach(tile=>tile.addEventListener("click",()=>openAccountDetail(tile.dataset.accountId)));
  }
  const archivedEl=document.getElementById("archivedAccounts");
  if(archivedEl){
@@ -2259,7 +2315,11 @@ function initializeDashboardTabs(){
  // Accounts: account cards, detail panel, and account creation form.
  assign('#accountCards','accounts');
  assign('#accountDetailPanel','accounts');
- assign('#newAccountName','accounts');
+ const managerContent=document.getElementById('accountManagerContent');
+ if(managerContent){
+  const accountForm=dashboardTopNode('#newAccountName');if(accountForm)managerContent.appendChild(accountForm);
+  const archived=document.getElementById('archivedAccounts');if(archived)managerContent.appendChild(archived);
+ }
  // Statistics: all analytics plus the complete Budget Dashboard and editor.
  assign('#statisticsSection','statistics');
  assign('#budgetPreview','statistics');
@@ -2302,6 +2362,17 @@ function scheduleDashboardTopReset(){
  forceDashboardTop();
  [50,150,300,600,1000,1600].forEach(delay=>setTimeout(forceDashboardTop,delay));
  requestAnimationFrame(()=>{forceDashboardTop();requestAnimationFrame(forceDashboardTop);});
+}
+function openAccountManager(){const overlay=document.getElementById('accountManagerOverlay');if(!overlay)return;overlay.style.display='flex';document.body.style.overflow='hidden';}
+function closeAccountManager(){const overlay=document.getElementById('accountManagerOverlay');if(overlay)overlay.style.display='none';document.body.style.overflow='';}
+function toggleWalletBalanceVisibility(){
+ const hero=document.getElementById('walletHero'),button=document.getElementById('walletVisibilityButton');if(!hero||!button)return;
+ const hidden=hero.classList.toggle('amounts-hidden');button.setAttribute('aria-label',hidden?'Show wallet balances':'Hide wallet balances');button.setAttribute('title',hidden?'Show wallet balances':'Hide wallet balances');
+ button.innerHTML=hidden?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+function walletCurrencySummary(items,mapper){
+ const sums={};(items||[]).forEach(a=>{const currency=String(a.currency||'').toUpperCase()||'—';const value=Number(mapper(Number(a.current_balance||0)))||0;sums[currency]=(sums[currency]||0)+value;});
+ return Object.keys(sums).sort().map(c=>money(sums[c])+' '+c);
 }
 function showDashboardTab(tab,button,initial){
  const allowed=['ledger','accounts','statistics','more'];if(!allowed.includes(tab))tab='ledger';
