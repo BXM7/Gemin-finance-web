@@ -528,6 +528,16 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 .budget-empty{padding:18px;text-align:center;color:#8492a9;font-size:13px}
 @media(max-width:390px){.budget-hero{grid-template-columns:96px 1fr;gap:11px;padding:12px}.budget-ring{width:92px;height:92px}.budget-ring:before{inset:10px}.budget-hero-values .budget-spent{font-size:17px}.budget-summary-tile{padding:9px 7px}.budget-category-main{grid-template-columns:34px minmax(0,1fr) auto 14px;gap:7px;padding:12px 8px}.budget-category-icon{width:32px;height:32px}}
 </style>
+<style>
+/* BUILD 12.5 — Charts naming and prominent standalone view switch */
+#statisticsTab>.dashboard-tab-title{color:#172642}
+#statisticsTab>.dashboard-tab-subtitle{color:#8290a8}
+#statisticsTab>.stats-tabs{display:flex;gap:10px;align-items:stretch;padding:0;margin:18px 2px 18px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+#statisticsTab>.stats-tabs button{flex:1;min-height:58px;padding:14px 12px;margin:0;border:1px solid #dce7f6!important;border-radius:16px!important;background:#fff!important;color:#71809a!important;font-size:14px!important;font-weight:750!important;box-shadow:0 4px 12px rgba(36,81,143,.05)!important}
+#statisticsTab>.stats-tabs button.active{background:#e4efff!important;border-color:#cfe0fb!important;color:#176bd6!important;box-shadow:0 5px 15px rgba(36,81,143,.10)!important}
+#statisticsTab>.statistics-card{margin-top:0}
+@media(max-width:390px){#statisticsTab>.stats-tabs{gap:8px;margin:16px 0}#statisticsTab>.stats-tabs button{min-height:56px;padding:12px 8px;font-size:13px!important}}
+</style>
 </head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -643,11 +653,11 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 <section class="section-block">
   <div id="statisticsSection" hidden></div>
+  <div class="stats-tabs" role="tablist" aria-label="Charts views">
+    <button type="button" id="cashFlowTab" onclick="switchStatsTab('budget')">Budget</button>
+    <button type="button" class="active" id="monthlySpendingTab" onclick="switchStatsTab('spending')">Monthly Spending</button>
+  </div>
   <div class="card statistics-card">
-    <div class="stats-tabs" role="tablist">
-      <button type="button" id="cashFlowTab" onclick="switchStatsTab('budget')">Budget</button>
-      <button type="button" class="active" id="monthlySpendingTab" onclick="switchStatsTab('spending')">Monthly Spending</button>
-    </div>
     <b class="stats-title">Income vs Expense</b>
     <div class="stats-legend"><span><i class="legend-income"></i>Income</span><span><i class="legend-expense"></i>Expense</span></div>
     <div id="cashFlowChart" class="chart-area"><p class="muted">Choose a period and analyze to view your chart.</p></div>
@@ -2426,7 +2436,7 @@ function initializeDashboardTabs(){
  const definitions=[
   ['ledger','Ledger','Your transactions, monthly balance and add transaction'],
   ['accounts','Accounts','Manage bank accounts and wallets'],
-  ['statistics','Statistics','Cash flow, spending and budget dashboards'],
+  ['statistics','Charts','Cash flow, spending and budget dashboards'],
   ['more','More','Transfers, notifications, settings and data management']
  ];
  const panels={};
@@ -2473,7 +2483,7 @@ function initializeDashboardTabs(){
   nav.innerHTML=''+
    '<button class="active" type="button" onclick="showDashboardTab(\'ledger\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v13H7a2 2 0 0 1-2-2z"/><path d="M8 4.5v15.3M9.5 8h5M9.5 11h4"/><path d="m14.5 15.5 4.7-4.7 1.5 1.5-4.7 4.7-2.1.6z"/></svg></span>Ledger</button>'+
    '<button type="button" onclick="showDashboardTab(\'accounts\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="14" height="11" rx="2"/><rect x="6.5" y="8" width="14" height="11" rx="2"/><path d="M6.5 11h14M16.5 14.5h2"/></svg></span>Accounts</button>'+
-   '<button type="button" onclick="showDashboardTab(\'statistics\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>Statistics</button>'+
+   '<button type="button" onclick="showDashboardTab(\'statistics\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>Charts</button>'+
    '<button type="button" onclick="showDashboardTab(\'more\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>More</button>';
  }
  // Always start a fresh Dashboard session at the top of the Ledger.
