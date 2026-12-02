@@ -496,7 +496,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <div class="month-picker-head"><b id="dashboardSettingsTitle">Dashboard Settings</b><button type="button" onclick="closeDashboardSettings()" aria-label="Close">✕</button></div>
   <p class="settings-intro">Manage the display preferences shared across your dashboards.</p>
   <div class="settings-group"><b>Home Dashboard</b><small>Month selection follows the month shown in the header.</small></div>
-  <div class="settings-group"><b>Statistics Dashboard</b><label for="defaultStatsView">Default view</label><select id="defaultStatsView"><option value="spending">Monthly Spending</option><option value="cashflow">Cash Flow</option></select><small>Choose which Statistics view opens by default.</small></div>
+  <div class="settings-group"><b>Statistics Dashboard</b><label for="defaultStatsView">Default view</label><select id="defaultStatsView"><option value="spending">Monthly Spending</option><option value="budget">Budget</option></select><small>Choose which Statistics view opens by default.</small></div>
   <div class="settings-group"><b>Accounts Dashboard</b><small>Account balances and transaction history remain unchanged.</small></div>
   <div class="settings-group"><b>Budget Dashboard</b><small>Budget month follows the selected dashboard month.</small></div>
   <button type="button" class="green" onclick="openGeminSetup()" style="width:100%;margin:10px 0">Manage Categories · Banks · Auto Rules</button>
@@ -591,7 +591,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <div class="section-heading" id="statisticsSection"><div><h3>Statistics</h3><small>Cash flow and spending insights</small></div><button class="section-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()">Analyze</button></div>
   <div class="card statistics-card">
     <div class="stats-tabs" role="tablist">
-      <button type="button" id="cashFlowTab" onclick="switchStatsTab('cashflow')">Cash Flow</button>
+      <button type="button" id="cashFlowTab" onclick="switchStatsTab('budget')">Budget</button>
       <button type="button" class="active" id="monthlySpendingTab" onclick="switchStatsTab('spending')">Monthly Spending</button>
     </div>
     <b class="stats-title">Income vs Expense</b>
@@ -1074,7 +1074,7 @@ function closeDashboardSettings(){
 }
 function saveDashboardSettings(){
  const select=document.getElementById("defaultStatsView");
- const value=select&&select.value==="cashflow"?"cashflow":"spending";
+ const value=select&&select.value==="budget"?"budget":"spending";
  writeDashboardPreference("default_stats_view",value);
  switchStatsTab(value);
  closeDashboardSettings();
@@ -1087,15 +1087,27 @@ function switchStatsTab(tab){
  const spendingTab=document.getElementById("monthlySpendingTab");
  const title=document.querySelector(".stats-title");
  const legend=document.querySelector(".stats-legend");
+ const statsBlock=document.getElementById("statisticsSection")?.closest(".section-block");
+ const budgetPreviewBlock=document.getElementById("budgetPreview")?.closest(".section-block");
+ const insights=document.getElementById("accountBalancesCard");
+ const reports=document.getElementById("reportsCard");
+ const budgetCard=document.getElementById("budgetCard");
  if(!cash||!spending||!cashTab||!spendingTab)return;
- const showSpending=tab==="spending";
- cash.style.display=showSpending?"none":"flex";
- if(title)title.textContent=showSpending?"Monthly Spending by Category":"Income vs Expense";
- if(legend)legend.style.display=showSpending?"none":"flex";
+ const showBudget=tab==="budget"||tab==="cashflow";
+ const showSpending=!showBudget;
+ // Keep the two-tab selector visible. The selected tab controls the full content group.
+ if(statsBlock)statsBlock.style.display="block";
+ cash.style.display=showSpending?"none":"none";
+ if(title)title.textContent="Monthly Spending by Category";
+ if(legend)legend.style.display="none";
  spending.style.display=showSpending?"block":"none";
- cashTab.classList.toggle("active",!showSpending);
+ if(insights)insights.style.display=showSpending?"block":"none";
+ if(reports)reports.style.display=showSpending?"block":"none";
+ if(budgetPreviewBlock)budgetPreviewBlock.style.display=showBudget?"block":"none";
+ if(budgetCard)budgetCard.style.display=showBudget?"block":"none";
+ cashTab.classList.toggle("active",showBudget);
  spendingTab.classList.toggle("active",showSpending);
- if(showSpending)spending.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(showSpending&&spending)spending.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function loadFinancialInsights(){
  const from_date=document.getElementById("insightFrom").value;
@@ -2279,7 +2291,7 @@ catch (e) {
 
 try { updateCurrencies(); } catch(e) { console.error("Currency form init:",e); }
 try { updateManualCategories(); } catch(e) { console.error("Manual category init:",e); }
-switchStatsTab(readDashboardPreference("default_stats_view","spending"));
+switchStatsTab(readDashboardPreference("default_stats_view","spending")==="budget"?"budget":"spending");
 if(incomingInsightsResult){
   document.getElementById("insightFrom").value=incomingInsightsResult.from_date;
   document.getElementById("insightTo").value=incomingInsightsResult.to_date;
