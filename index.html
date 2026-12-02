@@ -2410,18 +2410,9 @@ function walletCurrencySummary(items,mapper){
 function walletDisplayRole(account){
  const role=String(account.account_role||"OTHER").trim().toUpperCase();
  if(role!=="OTHER"&&["BANK","CASH","E-WALLET","SAVINGS"].includes(role))return role;
- const identity=(String(account.bank_name||"")+" "+String(account.account_name||"")).toUpperCase();
- const knownBanks=[
-  /\\bACLEDA\\b/,
-  /\\bBFL\\b|BANQUE\\s+FRANCO[\\s-]*LAO|FRANCO[\\s-]*LAO/,
-  /\\bBCEL\\b|BANQUE\\s+POUR\\s+LE\\s+COMMERCE\\s+EXTERIEUR/,
-  /\\bLDB\\b|LAO\\s+DEVELOPMENT\\s+BANK/,
-  /\\bJDB\\b|JOINT\\s+DEVELOPMENT\\s+BANK/,
-  /\\bLVB\\b|LAO[\\s-]*VIET\\s+BANK/,
-  /PHONGSAVANH/,
-  /INDOCHINA\\s+BANK/
- ];
- return knownBanks.some(pattern=>pattern.test(identity))?"BANK":(role==="BANK"?"BANK":"OTHER");
+ const identity=" "+(String(account.bank_name||"")+" "+String(account.account_name||"")).toUpperCase().replace(/[^A-Z0-9]+/g," ")+" ";
+ const knownBankTokens=[" ACLEDA "," BFL "," BCEL "," LDB "," JDB "," LVB "," PHONGSAVANH "," INDOCHINA BANK "," BANQUE FRANCO LAO "," FRANCO LAO "," LAO DEVELOPMENT BANK "," JOINT DEVELOPMENT BANK "," LAO VIET BANK "];
+ return knownBankTokens.some(token=>identity.includes(token))?"BANK":"OTHER";
 }
 function showDashboardTab(tab,button,initial){
  const allowed=['ledger','accounts','statistics','more'];if(!allowed.includes(tab))tab='ledger';
