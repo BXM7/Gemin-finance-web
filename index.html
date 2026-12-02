@@ -642,7 +642,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 
 <section class="section-block">
-  <div class="section-heading" id="statisticsSection"><div><h3>Statistics</h3><small>Monthly spending, reports and budget control</small></div><button class="section-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()">Analyze</button></div>
+  <div id="statisticsSection" hidden></div>
   <div class="card statistics-card">
     <div class="stats-tabs" role="tablist">
       <button type="button" id="cashFlowTab" onclick="switchStatsTab('budget')">Budget</button>
@@ -667,10 +667,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 
 
-<section class="section-block">
-  <div class="section-heading"><div><h3>Budget & Goals</h3><small>Monthly spending control</small></div><span class="section-action" onclick="document.getElementById('budgetCard').scrollIntoView({behavior:'smooth'})">Manage</span></div>
-  <div class="card goals-card"><div id="budgetPreview"><p class="muted">Choose a month and load your budget dashboard below.</p></div></div>
-</section>
+
 
 <div class="card" id="accountBalancesCard">
   <b>Cash Flow Overview · Monthly (LAK)</b>
