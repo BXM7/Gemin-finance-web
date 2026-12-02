@@ -2027,7 +2027,7 @@ function loadBudget(){
 }
 
 async function checkBudgetAlerts(){
- try{await loadBudget();showGeminToast("Budget refreshed from Cloud. Alerts are evaluated from the latest saved budget.");}
+ try{await loadBudget();showGeminToast("Budget refreshed from Cloud.");}
  catch(e){showGeminToast("Budget refresh failed: "+(e.message||String(e)));}
 }
 
@@ -3573,9 +3573,12 @@ window.geminCloudLoadFinancialReport=async function(fromDate,toDate){
 };
 window.geminCloudLoadNotificationHistory=async function(limit=30,offset=0){
  const session=await geminCloudOwnerSession();
- const {data,error,count}=await db.from("notification_history").select("*",{count:"exact"}).eq("owner_id",session.user.id).order("created_at",{ascending:false}).range(offset,offset+limit-1);
- if(error)throw error;
- return {items:data||[],total:count||0,unread:(data||[]).filter(x=>x.read_status==="UNREAD").length,offset};
+ const [historyResult,unreadResult]=await Promise.all([
+  db.from("notification_history").select("*",{count:"exact"}).eq("owner_id",session.user.id).order("created_at",{ascending:false}).range(offset,offset+limit-1),
+  db.from("notification_history").select("notification_id",{count:"exact",head:true}).eq("owner_id",session.user.id).eq("read_status","UNREAD")
+ ]);
+ if(historyResult.error)throw historyResult.error;if(unreadResult.error)throw unreadResult.error;
+ return {items:historyResult.data||[],total:historyResult.count||0,unread:unreadResult.count||0,offset};
 };
 window.geminCloudNotificationAction=async function(type,data={}){
  const session=await geminCloudOwnerSession(),owner=session.user.id,now=new Date().toISOString();
