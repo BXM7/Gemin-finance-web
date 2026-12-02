@@ -2780,12 +2780,7 @@ function showGeminToast(message){
  clearTimeout(window.geminToastTimer);window.geminToastTimer=setTimeout(()=>{n.style.display="none";},4500);
 }
 function connectGeminDatabase(){
- const action=encodeURIComponent(JSON.stringify({type:"STATUS"}));
- const returnURL=window.location.origin+window.location.pathname+"?gemin_return=1";
- const bridgeURL="scriptable:///run?scriptName=GEMIN_WEB_BRIDGE&geminAction="+action+"&x-success="+encodeURIComponent(returnURL);
- const status=document.getElementById("geminBridgeStatus");
- if(status)status.textContent="Opening Scriptable to verify local DEV database…";
- window.location.href=bridgeURL;
+ showGeminToast("Local Scriptable DEV connection has been retired. GEMIN FINANCE now uses Supabase Cloud in Safari.");
 }
 function geminFillSelect(id,items,firstLabel,valueOf,labelOf){
  const el=document.getElementById(id);if(!el)return;
@@ -3062,28 +3057,40 @@ function renderCloudPreview(item){
  const color=p.flow==="INCOME"?"#16804a":p.flow==="EXPENSE"?"#bd493f":"#a36b12";
  const eligible=p.ready&&Array.isArray(accounts)&&accounts.some(a=>String(a.status||"").toUpperCase()==="ACTIVE"&&String(a.currency).toUpperCase()===p.currency);
  const accountOptions=eligible?accounts.filter(a=>String(a.status||"").toUpperCase()==="ACTIVE"&&String(a.currency).toUpperCase()===p.currency).map(a=>'<option value="'+escapeCloud(a.account_id)+'">'+escapeCloud(a.account_name)+' · '+escapeCloud(a.currency)+'</option>').join(""):"";
+ const categoryOptions=allCategories.filter(c=>String(c.flow_type||"").toUpperCase()===p.flow).map(c=>'<option value="'+escapeCloud(c.category_id)+'">'+escapeCloud(c.category_name)+'</option>').join("");
  return '<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff;border:1px solid #e3eaf3">'+
  '<div style="display:flex;justify-content:space-between;gap:8px"><b style="color:'+color+'">'+flowLabel+'</b><b>'+escapeCloud(amount)+'</b></div>'+
  '<div style="font-size:12px;margin-top:6px">Type: '+escapeCloud(p.transactionType)+'</div>'+
  (p.description?'<div style="font-size:12px;margin-top:4px">Description: '+escapeCloud(p.description)+'</div>':'')+
  (p.reference?'<div style="font-size:12px;margin-top:4px">Reference: '+escapeCloud(p.reference)+'</div>':'')+
- (eligible?'<div style="margin-top:10px"><label style="display:block;font-size:12px;margin-bottom:5px">Ledger account · '+escapeCloud(p.currency)+'</label><select id="cloudAccount_'+escapeCloud(item.id)+'" style="width:100%;padding:10px;border:1px solid #ccd6e5;border-radius:8px;background:#fff">'+accountOptions+'</select><button type="button" onclick="importCloudNotification(\''+escapeCloud(item.id)+'\')" style="margin-top:8px;width:100%;padding:10px;border:0;border-radius:8px;background:#2673d8;color:white;font-weight:700">Import to Ledger</button></div>':'<small style="display:block;margin-top:8px;color:#a36b12">'+(p.ready?"Connect DEV Database and refresh to choose a matching-currency account":"Incomplete data · manual review required")+'</small>')+
- '<small style="display:block;margin-top:7px;color:'+(p.ready?"#16804a":"#a36b12")+'">'+(p.ready?"Parser preview · ready for import":"Not eligible for import")+'</small></div>';
+ (eligible?'<div style="margin-top:10px"><label style="display:block;font-size:12px;margin-bottom:5px">Ledger account · '+escapeCloud(p.currency)+'</label><select id="cloudAccount_'+escapeCloud(item.id)+'" style="width:100%;padding:10px;border:1px solid #ccd6e5;border-radius:8px;background:#fff">'+accountOptions+'</select>'+
+ '<label style="display:block;font-size:12px;margin:8px 0 5px">Category'+(p.flow==="INCOME"?" · required":" · optional")+'</label><select id="cloudCategory_'+escapeCloud(item.id)+'" style="width:100%;padding:10px;border:1px solid #ccd6e5;border-radius:8px;background:#fff"><option value="">'+(p.flow==="INCOME"?"Select income category":"Uncategorized")+'</option>'+categoryOptions+'</select>'+
+ '<button type="button" onclick="importCloudNotification(\''+escapeCloud(item.id)+'\')" style="margin-top:8px;width:100%;padding:10px;border:0;border-radius:8px;background:#2673d8;color:white;font-weight:700">Import to Ledger</button></div>':'<small style="display:block;margin-top:8px;color:#a36b12">'+(p.ready?"No active account with matching currency":"Incomplete data · manual review required")+'</small>')+
+ '<small style="display:block;margin-top:7px;color:'+(p.ready?"#16804a":"#a36b12")+'">'+(p.ready?"Parser preview · confirm before saving":"Not eligible for import")+'</small></div>';
 }
-function importCloudNotification(queueID){
+async function importCloudNotification(queueID){
  const item=(window.geminCloudItems||[]).find(x=>String(x.id)===String(queueID));
  if(!item){showGeminToast("Cloud notification not found. Refresh the inbox.");return;}
  const p=parseCloudNotification(item);
  if(!p.ready){showGeminToast("This notification needs manual review.");return;}
  const accountID=document.getElementById("cloudAccount_"+queueID)?.value||"";
+ const categoryID=document.getElementById("cloudCategory_"+queueID)?.value||"";
  if(!accountID){showGeminToast("Select a Ledger account.");return;}
- const stamp=String(item.received_at||"").slice(0,19).replace(" ","T")+"Z";
- const d=new Date(stamp);
+ if(p.flow==="INCOME"&&!categoryID){showGeminToast("Select an income category.");return;}
+ const d=new Date(item.received_at);
  if(Number.isNaN(d.getTime())){showGeminToast("Notification date could not be read.");return;}
  const pad=n=>String(n).padStart(2,"0");
  const date=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
  const time=pad(d.getHours())+":"+pad(d.getMinutes());
- sendAction({type:"IMPORT_CLOUD_NOTIFICATION",data:{queue_id:item.id,flow_type:p.flow,transaction_type:p.transactionType,account_id:accountID,amount:p.amount,currency:p.currency,date,time,description:p.description||p.title||"Bank notification",title:p.title,source_app:item.source_app,raw_notification:item.raw_notification}});
+ const button=document.querySelector('button[onclick="importCloudNotification(\''+queueID+'\')"]');
+ try{
+  if(button){button.disabled=true;button.textContent="Saving to Cloud…";}
+  const saved=await window.geminCloudAddManualTransaction({flow_type:p.flow,account_id:accountID,category_id:categoryID,amount:p.amount,date,time,description:p.description||p.title||"Bank notification"});
+  const {error}=await geminSupabase.from("gemin_notification_queue").update({status:"processed",transaction_id:saved.transaction_id,processed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",item.id).eq("status","pending");
+  if(error)throw new Error("Transaction saved as "+saved.transaction_id+" but queue status could not be updated: "+error.message);
+  showGeminToast("Notification imported to Cloud Ledger.");
+  await refreshCloud();
+ }catch(e){if(button){button.disabled=false;button.textContent="Import to Ledger";}showGeminToast("Cloud import failed: "+(e.message||String(e)));}
 }
 function renderSession(session){
  const user=session?.user;
