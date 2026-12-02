@@ -713,10 +713,6 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  <div id="budgetDashboard">
   <p class="muted">Loading budget overview…</p>
  </div>
- <div class="budget-view-tabs" role="tablist" aria-label="Budget view">
-  <button type="button" id="budgetOverviewTab" class="active" onclick="switchBudgetView('overview')">Budget Overview</button>
-  <button type="button" id="budgetDetailsTab" onclick="switchBudgetView('details')">Details</button>
- </div>
  <div id="budgetEditor" class="budget-editor" style="display:none">
   <div class="budget-editor-heading"><b>Create New Budget</b><button type="button" onclick="toggleBudgetEditor(false)" aria-label="Close budget editor">✕</button></div>
   <label>Budget Type</label>
@@ -1127,6 +1123,7 @@ function switchStatsTab(tab){
  cashTab.classList.toggle("active",showBudget);
  spendingTab.classList.toggle("active",showSpending);
  if(showSpending&&spending)spending.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(showBudget&&!budgetRenderCache)loadBudget();
 }
 function loadFinancialInsights(){
  const from_date=document.getElementById("insightFrom").value;
@@ -2076,6 +2073,7 @@ function renderBudget(data){
  const pct=Math.max(0,Math.min(100,utilization));
  let html='<div class="budget-hero"><div class="budget-ring" style="--budget-pct:'+pct+'%"><span>'+Math.round(utilization)+'%</span></div><div class="budget-hero-values"><div class="muted">ACTUAL SPENDING / TOTAL BUDGET</div><div class="budget-spent">'+money(actual)+' LAK</div><div class="budget-remaining">'+(remaining>=0?money(remaining)+' LAK remaining':money(Math.abs(remaining))+' LAK over budget')+'</div><div class="muted" style="margin-top:7px">'+overCount+' Over budget · '+warningCount+' Warning</div></div></div>';
  html+='<div class="budget-summary-grid"><div class="budget-summary-tile"><small>Total Budget</small><b>'+money(planned)+' LAK</b></div><div class="budget-summary-tile"><small>Spent</small><b>'+money(actual)+' LAK</b></div><div class="budget-summary-tile"><small>Remaining</small><b style="color:'+(remaining>=0?'#287d61':'#d65364')+'">'+(remaining<0?'-':'')+money(Math.abs(remaining))+' LAK</b></div></div>';
+ html+='<div class="budget-view-tabs" role="tablist" aria-label="Budget view"><button type="button" id="budgetOverviewTab" class="'+(budgetActiveView==="overview"?'active':'')+'" onclick="switchBudgetView(\'overview\')">Budget Overview</button><button type="button" id="budgetDetailsTab" class="'+(budgetActiveView==="details"?'active':'')+'" onclick="switchBudgetView(\'details\')">Details</button></div>';
  if(budgetActiveView==="overview"){
   html+='<div class="budget-category-list"><div class="budget-category-list-heading"><span>▦ &nbsp; Categories ('+rows.length+')</span><span>'+overCount+' Over</span></div>';
   if(!rows.length)html+='<div class="budget-empty">No expense categories found.</div>';
