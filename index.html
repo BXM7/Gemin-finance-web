@@ -538,6 +538,10 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 #statisticsTab>.statistics-card{margin-top:0}
 @media(max-width:390px){#statisticsTab>.stats-tabs{gap:8px;margin:16px 0}#statisticsTab>.stats-tabs button{min-height:56px;padding:12px 8px;font-size:13px!important}}
 </style>
+<style>
+/* BUILD 12.6 — Cloud-only Safari operation; retire legacy local Scriptable DEV controls */
+#geminBridgeCard,#geminExportDb,#geminImportDb,#geminMigrateV26,#geminMigrateV27,#geminMigrationControls{display:none!important}
+</style>
 </head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -1138,20 +1142,20 @@ function switchStatsTab(tab){
  if(showSpending&&spending)spending.scrollIntoView({behavior:"smooth",block:"nearest"});
  if(showBudget&&!budgetRenderCache)loadBudget();
 }
-function loadFinancialInsights(){
- const from_date=document.getElementById("insightFrom").value;
- const to_date=document.getElementById("insightTo").value;
+async function loadFinancialInsights(){
+ const from_date=document.getElementById("insightFrom").value,to_date=document.getElementById("insightTo").value;
  if(!from_date||!to_date||from_date>to_date){alert("Please select a valid date range.");return;}
- sendAction({type:"GET_FINANCIAL_INSIGHTS",data:{from_date,to_date}});
+ try{const b=document.querySelector('[onclick="loadFinancialInsights()"]');if(b){b.disabled=true;b.textContent="Analyzing…";}
+  const data=await window.geminCloudLoadFinancialInsights(from_date,to_date);renderFinancialInsights(data);showGeminToast("Charts updated from Cloud.");
+ }catch(e){showGeminToast("Could not analyze Cloud data: "+(e.message||String(e)));}
+ finally{const b=document.querySelector('[onclick="loadFinancialInsights()"]');if(b){b.disabled=false;b.textContent="Analyze Financials";}}
 }
-function exportFinancialReport(){
- const from_date=document.getElementById("reportFrom").value;
- const to_date=document.getElementById("reportTo").value;
- if(!from_date||!to_date||from_date>to_date){
-  alert("Please select a valid report date range.");return;
- }
- document.getElementById("reportStatus").innerText="Preparing report…";
- sendAction({type:"GET_FINANCIAL_REPORT",data:{from_date,to_date}});
+async function exportFinancialReport(){
+ const from_date=document.getElementById("reportFrom").value,to_date=document.getElementById("reportTo").value;
+ if(!from_date||!to_date||from_date>to_date){alert("Please select a valid report date range.");return;}
+ const status=document.getElementById("reportStatus");if(status)status.innerText="Preparing report…";
+ try{const report=await window.geminCloudLoadFinancialReport(from_date,to_date);geminDownloadReport(report);}
+ catch(e){if(status)status.innerText="Cloud report failed: "+(e.message||String(e));showGeminToast("Could not export Cloud report: "+(e.message||String(e)));}
 }
 function render(){
  const safeTotals=Array.isArray(totals)?totals:[];
@@ -2036,11 +2040,9 @@ function loadBudget(){
  showGeminToast("Cloud Budget is not ready. Reload Safari and try again.");
 }
 
-function checkBudgetAlerts(){
-  sendAction({
-    type:"BUDGET_CHECK_ALERTS",
-    data:budgetPeriod()
-  });
+async function checkBudgetAlerts(){
+ try{await loadBudget();showGeminToast("Budget refreshed from Cloud. Alerts are evaluated from the latest saved budget.");}
+ catch(e){showGeminToast("Budget refresh failed: "+(e.message||String(e)));}
 }
 
 
@@ -2164,40 +2166,32 @@ function transferData(){
  };
 }
 
-function previewTransfer(){
+async function previewTransfer(){
  const data=transferData();
- if(!(Number(data.from_amount)>0)){
-  alert("Please enter a valid amount");return;
- }
- if(data.from_account===data.to_account){
-  alert("Please select two different accounts");return;
- }
- if(!data.date||!data.time){
-  alert("Please select date and time");return;
- }
- sendAction({type:"RATE_PREVIEW",data});
+ if(!(Number(data.from_amount)>0)){alert("Please enter a valid amount");return;}
+ if(data.from_account===data.to_account){alert("Please select two different accounts");return;}
+ if(!data.date||!data.time){alert("Please select date and time");return;}
+ const button=document.querySelector('[onclick="previewTransfer()"]');
+ try{if(button){button.disabled=true;button.textContent="Calculating…";}
+  const p=await window.geminCloudPreviewTransfer(data);
+  lastPreview=transferData();
+  document.getElementById("confirmBtn").disabled=false;
+  document.getElementById("conversionNote").innerText="Estimated receive: "+money(p.to_amount)+" "+p.to_currency+"\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";
+  showGeminToast("Cloud exchange rate preview ready.");
+ }catch(e){invalidatePreview();showGeminToast("Rate preview failed: "+(e.message||String(e)));}
+ finally{if(button){button.disabled=false;button.textContent="Preview Exchange Rate";}}
 }
-
-function submitTransfer(){
- if(!lastPreview){
-  alert("Please preview the exchange rate first.");
-  return;
- }
-
+async function submitTransfer(){
+ if(!lastPreview){alert("Please preview the exchange rate first.");return;}
  const data=transferData();
-
- if(JSON.stringify(data)!==JSON.stringify(lastPreview)){
-  invalidatePreview();
-  alert("Transfer details changed. Please preview the rate again.");
-  return;
- }
-
- // Send directly to Scriptable.
- // Native confirmation will be handled by Scriptable Alert.
- sendAction({
-  type:"TRANSFER",
-  data:data
- });
+ if(JSON.stringify(data)!==JSON.stringify(lastPreview)){invalidatePreview();alert("Transfer details changed. Please preview the rate again.");return;}
+ if(!confirm("Confirm this transfer in GEMIN Cloud?\n\n"+data.from_amount+" from "+account(data.from_account)?.account_name+"\nTo "+account(data.to_account)?.account_name+"\n\nBoth linked entries will be saved together."))return;
+ const button=document.getElementById("confirmBtn");
+ try{if(button){button.disabled=true;button.textContent="Saving…";}
+  await window.geminCloudSubmitTransfer(data);
+  clearTransfer();document.getElementById("confirmBtn").disabled=true;
+ }catch(e){showGeminToast("Cloud transfer failed: "+(e.message||String(e)));}
+ finally{if(button){button.disabled=false;button.textContent="Confirm Transfer";}}
 }
 
 function clearTransfer(){
@@ -2207,11 +2201,12 @@ function clearTransfer(){
  invalidatePreview();
 }
 
-function cancelTransfer(id){
- sendAction({
-  type:"CANCEL_TRANSFER",
-  transfer_id:id
- });
+async function cancelTransfer(id){
+ const t=transactions.find(x=>String(x.transaction_id)===String(id)||String(x.reference_id)===String(id));
+ const transferID=t?.reference_id||String(id||"");
+ if(!transferID){showGeminToast("Transfer reference not found.");return;}
+ if(!confirm("Cancel both linked entries of this transfer?"))return;
+ try{await window.geminCloudCancelTransfer(transferID);}catch(e){showGeminToast("Transfer cancellation failed: "+(e.message||String(e)));}
 }
 async function cancelManualTransaction(id){
  if(typeof window.geminCloudCancelTransaction!=="function"){
@@ -2318,31 +2313,38 @@ function submitManualTransaction(){
  return;
 }
 
-function sendAction(action){
- if(window.geminBridgeBusy){showGeminToast("A previous local database request is still running.");return;}
+async function sendAction(action){
  if(!action||typeof action.type!=="string"){showGeminToast("Invalid action.");return;}
  const type=action.type,d=action.data||{};
- const writes=new Set(["TRANSFER","CANCEL_TRANSFER","UPDATE_ACCOUNT","BALANCE_ADJUSTMENT","DELETE_OR_ARCHIVE_ACCOUNT","REACTIVATE_ACCOUNT","ADD_ACCOUNT","ADD_MANUAL_TRANSACTION","IMPORT_CLOUD_NOTIFICATION","UPDATE_MANUAL_TRANSACTION","HARD_DELETE_TRANSACTION","CANCEL_MANUAL_TRANSACTION","MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS","ADD_BUDGET","BUDGET_CHECK_ALERTS","MIGRATE_V26","MIGRATE_V27","MIGRATE_BUDGET_V25"]);
- if(writes.has(type)){
-  let message="Confirm this change to the local GEMIN FINANCE database?";
-  if(type==="TRANSFER")message="CONFIRM TRANSFER\n\nFROM: "+(d.from_account||"-")+"\nAmount: "+Number(d.from_amount||0).toLocaleString()+"\nTO: "+(d.to_account||"-")+"\n\nThe exchange rate and available balance will be recalculated before saving.";
-  else if(type==="ADD_ACCOUNT")message="CREATE ACCOUNT\n\n"+(d.account_name||"-")+" · "+(d.account_role||"-")+" · "+(d.currency||"-")+"\nOpening balance: "+Number(d.opening_balance||0).toLocaleString()+"\n\nCreate locally?";
-  else if(type==="IMPORT_CLOUD_NOTIFICATION")message="IMPORT CLOUD NOTIFICATION\\n\\n"+(d.flow_type||"-")+" · "+(d.transaction_type||"-")+"\\n"+Number(d.amount||0).toLocaleString()+" "+(d.currency||"")+"\\n"+(d.description||"-")+"\\n\\nSave this notification to the local DEV Ledger?";
-  else if(type==="BALANCE_ADJUSTMENT")message="CONFIRM BALANCE ADJUSTMENT\n\nAmount: "+Number(d.amount||0).toLocaleString()+"\nDirection: "+(d.direction||"-")+"\n\nThis affects balance only, not Income / Expense P&L.";
-  else if(type==="HARD_DELETE_TRANSACTION")message="PERMANENTLY DELETE this transaction? This cannot be undone.";
-  else if(type==="MIGRATE_V26"||type==="MIGRATE_V27"||type==="MIGRATE_BUDGET_V25")message="Run "+type+" on the local database? A pre-change local backup will be retained.";
-  else if(type==="CANCEL_TRANSFER")message="Cancel this transfer? Both linked sides will be reversed.";
-  else if(type==="DELETE_OR_ARCHIVE_ACCOUNT")message="Archive or delete this account? Existing transaction history will be retained.";
-  if(!window.confirm(message))return;
- }
- window.geminBridgeBusy=true;
- const status=document.getElementById("geminBridgeStatus");
- if(status)status.textContent="Processing locally: "+type+"…";
- const returnURL=window.location.origin+window.location.pathname+"?gemin_return=1";
- const bridgeURL="scriptable:///run?scriptName=GEMIN_WEB_BRIDGE&geminAction="+
-   encodeURIComponent(JSON.stringify(action))+"&x-success="+encodeURIComponent(returnURL);
- if(status)status.textContent="Waiting for Scriptable local DEV database…";
- window.location.href=bridgeURL;
+ try{
+  if(type==="OPEN_NOTIFICATION_CENTER"||type==="GET_NOTIFICATION_HISTORY"){
+   const history=await window.geminCloudLoadNotificationHistory(d.limit||30,d.offset||0);
+   geminShowNotificationCenter({history});return;
+  }
+  if(type==="GET_NOTIFICATION_SETTINGS"){
+   const settings=await window.geminCloudNotificationAction(type,d);geminShowNotificationSettings({settings});return;
+  }
+  if(["MARK_NOTIFICATION_READ","MARK_NOTIFICATION_UNREAD","MARK_ALL_NOTIFICATIONS_READ","CLEAR_NOTIFICATION_HISTORY","UPDATE_NOTIFICATION_SETTINGS"].includes(type)){
+   if(type==="CLEAR_NOTIFICATION_HISTORY"&&!confirm("Clear all notification history from GEMIN Cloud?"))return;
+   await window.geminCloudNotificationAction(type,d);
+   if(type==="UPDATE_NOTIFICATION_SETTINGS"){showGeminToast("Notification setting saved to Cloud.");return;}
+   const history=await window.geminCloudLoadNotificationHistory(30,0);geminShowNotificationCenter({history});return;
+  }
+  if(type==="GET_FINANCIAL_INSIGHTS"){
+   const result=await window.geminCloudLoadFinancialInsights(d.from_date,d.to_date);renderFinancialInsights(result);return;
+  }
+  if(type==="GET_FINANCIAL_REPORT"){
+   const result=await window.geminCloudLoadFinancialReport(d.from_date,d.to_date);geminDownloadReport(result);return;
+  }
+  if(type==="RATE_PREVIEW"){
+   const p=await window.geminCloudPreviewTransfer(d);
+   lastPreview=transferData();document.getElementById("confirmBtn").disabled=false;
+   document.getElementById("conversionNote").innerText="Estimated receive: "+money(p.to_amount)+" "+p.to_currency+"\nSource rate: "+p.from_rate+" ("+p.from_rate_source+")\nDestination rate: "+p.to_rate+" ("+p.to_rate_source+")";return;
+  }
+  if(type==="TRANSFER"){await window.geminCloudSubmitTransfer(d);return;}
+  if(type==="CANCEL_TRANSFER"){await window.geminCloudCancelTransfer(d.transfer_id);return;}
+  showGeminToast("This legacy local-DEV action is disabled. GEMIN FINANCE now uses Cloud in Safari.");
+ }catch(e){showGeminToast("Cloud action failed: "+(e.message||String(e)));}
 }
 
 // Render SQLite-backed dashboard sections before optional form initialization.
@@ -3452,6 +3454,160 @@ window.geminCloudLoadBudget=async function(period){
   needs_categorization:uncategorized>0,needs_budget,warning_count:budgets.filter(b=>b.budget_status==="WARNING").length,
   over_budget_count:budgets.filter(b=>b.budget_status==="OVER_BUDGET").length,budgets,budget_count:budgets.length};
 };
+
+async function geminCloudOwnerSession(){
+ const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+ if(!session||String(session.user?.email||"").toLowerCase()!==OWNER)throw new Error("Please sign in to the owner Cloud account through Cloud Inbox first.");
+ return session;
+}
+async function geminCloudRate(currency,date,preference){
+ if(currency==="LAK")return {rate:1,rate_id:null,rate_source:"LAK_BASE",effective_date:date};
+ const base=()=>db.from("exchange_rates").select("rate_id,exchange_rate,rate_source,effective_date,created_at")
+  .eq("from_currency",currency).eq("to_currency","LAK").lte("effective_date",date)
+  .order("effective_date",{ascending:false}).order("created_at",{ascending:false});
+ const first=preference==="MANUAL"?await base().like("rate_source","MANUAL_BUYING:%").limit(1):await base().like("rate_source","ONLINE:%").limit(1);
+ if(first.error)throw first.error;
+ let row=(first.data||[])[0];
+ if(!row){
+  const second=preference==="MANUAL"?await base().like("rate_source","ONLINE:%").limit(1):await base().like("rate_source","MANUAL_BUYING:%").limit(1);
+  if(second.error)throw second.error;row=(second.data||[])[0];
+ }
+ if(!row||!(Number(row.exchange_rate)>0))throw new Error("No valid "+currency+" to LAK exchange rate for "+date+".");
+ return {rate:Number(row.exchange_rate),rate_id:row.rate_id||null,rate_source:row.rate_source||"UNKNOWN",effective_date:row.effective_date};
+}
+window.geminCloudPreviewTransfer=async function(input){
+ const session=await geminCloudOwnerSession();
+ const from=accounts.find(a=>String(a.account_id)===String(input.from_account));
+ const to=accounts.find(a=>String(a.account_id)===String(input.to_account));
+ const amount=Number(input.from_amount),date=String(input.date||"");
+ if(!from||!to)throw new Error("Select both source and destination accounts.");
+ if(from.account_id===to.account_id)throw new Error("Source and destination accounts must be different.");
+ if(String(from.status||"ACTIVE").toUpperCase()!=="ACTIVE"||String(to.status||"ACTIVE").toUpperCase()!=="ACTIVE")throw new Error("Both accounts must be active.");
+ if(!(amount>0)||!Number.isFinite(amount))throw new Error("Enter a valid transfer amount.");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||! /^\d{2}:\d{2}$/.test(String(input.time||"")))throw new Error("Select a valid date and time.");
+ const fromRate=await geminCloudRate(from.currency,date,"MANUAL");
+ const toRate=from.currency===to.currency?fromRate:await geminCloudRate(to.currency,date,"ONLINE");
+ const toAmount=from.currency===to.currency?amount:(to.currency==="LAK"?Math.round(amount*fromRate.rate/toRate.rate):Math.round((amount*fromRate.rate/toRate.rate)*100)/100);
+ if(!(toAmount>0)||!Number.isFinite(toAmount))throw new Error("Calculated destination amount is invalid.");
+ const balance=Number(from.current_balance||0);
+ if(amount>balance+0.000001)throw new Error("Insufficient balance in "+from.account_name+": "+balance.toLocaleString()+" "+from.currency);
+ return {from_account_id:from.account_id,to_account_id:to.account_id,from_amount:amount,to_amount:toAmount,
+  from_currency:from.currency,to_currency:to.currency,from_rate:fromRate.rate,to_rate:toRate.rate,
+  from_rate_source:fromRate.rate_source,to_rate_source:toRate.rate_source,
+  from_rate_id:fromRate.rate_id,to_rate_id:toRate.rate_id,preview_input:{date,time:input.time,note:input.note||""}};
+};
+window.geminCloudSubmitTransfer=async function(input){
+ const session=await geminCloudOwnerSession(),preview=await window.geminCloudPreviewTransfer(input);
+ const from=accounts.find(a=>String(a.account_id)===String(preview.from_account_id));
+ const to=accounts.find(a=>String(a.account_id)===String(preview.to_account_id));
+ if(!from||!to)throw new Error("Transfer account is no longer available.");
+ const now=new Date().toISOString(),transferID="TRF_"+Date.now()+"_"+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
+ const occurred=new Date(input.date+"T"+input.time+":00+07:00");
+ if(Number.isNaN(occurred.getTime()))throw new Error("Invalid transfer date/time.");
+ const note=String(input.note||"").trim();
+ const common={owner_id:session.user.id,reference_id:transferID,source_app:"MANUAL_TRANSFER",status:"ACTIVE",duplicate_status:"CLEAR",occurred_at:occurred.toISOString(),created_at:now,updated_at:now,report_class:"TRANSFER",pnl_class:"TRANSFER",profit_loss_impact:0};
+ const out={...common,transaction_id:transferID+"_OUT",account_id:from.account_id,category_id:null,transaction_type:"TRANSFER_OUT",direction:"OUT",amount:preview.from_amount,currency:from.currency,exchange_rate_to_lak:preview.from_rate,amount_lak:from.currency==="LAK"?Math.round(preview.from_amount):Math.round(preview.from_amount*preview.from_rate),balance_impact:-preview.from_amount,description:note||("Transfer to "+to.account_name),raw_notification:JSON.stringify({transfer_id:transferID,side:"OUT",linked_account_id:to.account_id,linked_account_name:to.account_name,rate_id:preview.from_rate_id,rate_source:preview.from_rate_source})};
+ const inside={...common,transaction_id:transferID+"_IN",account_id:to.account_id,category_id:null,transaction_type:"TRANSFER_IN",direction:"IN",amount:preview.to_amount,currency:to.currency,exchange_rate_to_lak:preview.to_rate,amount_lak:to.currency==="LAK"?Math.round(preview.to_amount):Math.round(preview.to_amount*preview.to_rate),balance_impact:preview.to_amount,description:note||("Transfer from "+from.account_name),raw_notification:JSON.stringify({transfer_id:transferID,side:"IN",linked_account_id:from.account_id,linked_account_name:from.account_name,rate_id:preview.to_rate_id,rate_source:preview.to_rate_source})};
+ const {data:inserted,error}=await db.from("transactions").insert([out,inside]).select("transaction_id,account_id,amount,currency,transaction_type");
+ if(error)throw error;
+ const auditRows=[out,inside].map(row=>({audit_id:"AUD_"+row.transaction_id,owner_id:session.user.id,transaction_id:row.transaction_id,action:"TRANSFER_CREATED",old_data:null,new_data:row,changed_at:now}));
+ const {error:auditError}=await db.from("audit_logs").insert(auditRows);
+ await loadGeminCloudLedger();
+ if(auditError)showGeminToast("Transfer saved. Audit log could not be saved: "+auditError.message);
+ else showGeminToast("Transfer completed in Cloud Ledger · "+transferID);
+ return {transfer_id:transferID,transactions:inserted||[]};
+};
+window.geminCloudCancelTransfer=async function(id){
+ const session=await geminCloudOwnerSession(),key=String(id||"").trim();if(!key)throw new Error("Missing transfer ID.");
+ let q=await db.from("transactions").select("*").eq("owner_id",session.user.id).eq("reference_id",key).in("transaction_type",["TRANSFER_OUT","TRANSFER_IN"]);
+ if(q.error)throw q.error;
+ let pair=q.data||[];
+ if(pair.length!==2){const one=await db.from("transactions").select("*").eq("owner_id",session.user.id).eq("transaction_id",key).maybeSingle();if(one.error)throw one.error;if(one.data?.reference_id){const both=await db.from("transactions").select("*").eq("owner_id",session.user.id).eq("reference_id",one.data.reference_id).in("transaction_type",["TRANSFER_OUT","TRANSFER_IN"]);if(both.error)throw both.error;pair=both.data||[];}}
+ if(pair.length!==2)throw new Error("Both linked transfer entries could not be found.");
+ if(pair.some(x=>x.status!=="ACTIVE"))throw new Error("Both transfer entries must be ACTIVE before cancellation.");
+ const incoming=pair.find(x=>x.transaction_type==="TRANSFER_IN"),outgoing=pair.find(x=>x.transaction_type==="TRANSFER_OUT");
+ if(!incoming||!outgoing)throw new Error("Transfer pair is incomplete.");
+ const destination=accounts.find(a=>String(a.account_id)===String(incoming.account_id));
+ if(!destination||Number(destination.current_balance||0)+0.000001<Number(incoming.amount||0))throw new Error("Insufficient balance in destination account to reverse this transfer.");
+ const ids=pair.map(x=>x.transaction_id),now=new Date().toISOString();
+ const {data:updated,error}=await db.from("transactions").update({status:"CANCELLED",updated_at:now}).eq("owner_id",session.user.id).in("transaction_id",ids).eq("status","ACTIVE").select("transaction_id");
+ if(error)throw error;if((updated||[]).length!==2)throw new Error("Transfer was not cancelled as a complete pair. Refresh and try again.");
+ const audits=pair.map(x=>({audit_id:"AUD_CANCEL_"+x.transaction_id+"_"+Date.now(),owner_id:session.user.id,transaction_id:x.transaction_id,action:"TRANSFER_CANCELLED",old_data:x,new_data:{...x,status:"CANCELLED"},changed_at:now}));
+ const {error:ae}=await db.from("audit_logs").insert(audits);await loadGeminCloudLedger();
+ if(ae)showGeminToast("Transfer cancelled; audit log could not be saved.");
+ else showGeminToast("Both transfer entries cancelled in Cloud Ledger.");
+};
+window.geminCloudLoadFinancialInsights=async function(fromDate,toDate){
+ const session=await geminCloudOwnerSession();
+ const start=fromDate+"T00:00:00+07:00",endDate=new Date(new Date(toDate+"T00:00:00+07:00").getTime()+86400000).toISOString();
+ const [tr,ar,cr]=await Promise.all([
+  db.from("transactions").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE").in("report_class",["INCOME","EXPENSE"]).gte("occurred_at",start).lt("occurred_at",endDate).order("occurred_at"),
+  db.from("accounts").select("account_id,account_name,currency").eq("owner_id",session.user.id),
+  db.from("categories").select("category_id,category_name").eq("owner_id",session.user.id)
+ ]);
+ if(tr.error)throw tr.error;if(ar.error)throw ar.error;if(cr.error)throw cr.error;
+ const accountNames=new Map((ar.data||[]).map(a=>[String(a.account_id),a]));
+ const categoryNames=new Map((cr.data||[]).map(c=>[String(c.category_id),c]));
+ let income=0,expense=0,incomeCount=0,expenseCount=0;const months=new Map(),cats=new Map(),accts=new Map();
+ (tr.data||[]).forEach(t=>{
+  const cls=t.report_class,amount=Number(t.amount_lak||0),period=String(t.occurred_at||"").slice(0,7);
+  if(cls==="INCOME"){income+=amount;incomeCount++;}else{expense+=amount;expenseCount++;}
+  const m=months.get(period)||{period,INCOME:0,EXPENSE:0};m[cls]+=amount;months.set(period,m);
+  if(cls==="EXPENSE"){const key=String(t.category_id||"");const c=cats.get(key)||{category_id:key,category_name:categoryNames.get(key)||"Uncategorized",total_lak:0,transaction_count:0};c.total_lak+=amount;c.transaction_count++;cats.set(key,c);}
+  const key=String(t.account_id||"")+"|"+cls,a=accts.get(key)||{account_id:t.account_id,account_name:accountNames.get(String(t.account_id))?.account_name||"Unknown",currency:t.currency,report_class:cls,total_lak:0,transaction_count:0};a.total_lak+=amount;a.transaction_count++;accts.set(key,a);
+ });
+ const net=income-expense;
+ return {from_date:fromDate,to_date:toDate,income_lak:income,expense_lak:expense,net_lak:net,saving_rate:income?net/income*100:0,income_count:incomeCount,expense_count:expenseCount,monthly:[...months.values()].sort((a,b)=>a.period.localeCompare(b.period)),expense_categories:[...cats.values()].sort((a,b)=>b.total_lak-a.total_lak),account_breakdown:[...accts.values()].sort((a,b)=>a.account_name.localeCompare(b.account_name))};
+};
+window.geminCloudLoadFinancialReport=async function(fromDate,toDate){
+ const session=await geminCloudOwnerSession();
+ const start=fromDate+"T00:00:00+07:00",endDate=new Date(new Date(toDate+"T00:00:00+07:00").getTime()+86400000).toISOString();
+ const [tr,ar,cr]=await Promise.all([
+  db.from("transactions").select("*").eq("owner_id",session.user.id).eq("status","ACTIVE").in("report_class",["INCOME","EXPENSE"]).gte("occurred_at",start).lt("occurred_at",endDate).order("occurred_at"),
+  db.from("accounts").select("account_id,account_name,currency").eq("owner_id",session.user.id),
+  db.from("categories").select("category_id,category_name").eq("owner_id",session.user.id)
+ ]);
+ if(tr.error)throw tr.error;if(ar.error)throw ar.error;if(cr.error)throw cr.error;
+ const am=new Map((ar.data||[]).map(a=>[String(a.account_id),a])),cm=new Map((cr.data||[]).map(c=>[String(c.category_id),c]));
+ const rows=(tr.data||[]).map(t=>({...t,account_name:am.get(String(t.account_id))?.account_name||"Unknown",category_name:cm.get(String(t.category_id))?.category_name||(t.category_id?"Unknown":"Uncategorized")}));
+ const sum=(list)=>list.reduce((v,t)=>v+Number(t.amount_lak||0),0);
+ const inc=rows.filter(t=>t.report_class==="INCOME"),exp=rows.filter(t=>t.report_class==="EXPENSE");
+ const group=(keyFn,list)=>{const m=new Map();list.forEach(t=>{const k=keyFn(t),x=m.get(k)||{total_lak:0,transaction_count:0};x.total_lak+=Number(t.amount_lak||0);x.transaction_count++;m.set(k,x);});return [...m.entries()].map(([key,x])=>({key,...x}));};
+ const monthly=group(t=>String(t.occurred_at||"").slice(0,7)+"|"+t.report_class,rows).map(x=>{const [period,report_class]=x.key.split("|");return {period,report_class,total_lak:x.total_lak,transaction_count:x.transaction_count};});
+ const expenseCategories=group(t=>t.category_name,exp).map(x=>({category_name:x.key,total_lak:x.total_lak,transaction_count:x.transaction_count}));
+ const accountBreakdown=group(t=>t.account_name+"|"+t.currency+"|"+t.report_class,rows).map(x=>{const [account_name,currency,report_class]=x.key.split("|");return {account_name,currency,report_class,total_lak:x.total_lak,transaction_count:x.transaction_count};});
+ return {from_date:fromDate,to_date:toDate,income_lak:sum(inc),expense_lak:sum(exp),net_lak:sum(inc)-sum(exp),income_count:inc.length,expense_count:exp.length,monthly,expense_categories:expenseCategories,account_breakdown:accountBreakdown,transactions:rows};
+};
+window.geminCloudLoadNotificationHistory=async function(limit=30,offset=0){
+ const session=await geminCloudOwnerSession();
+ const {data,error,count}=await db.from("notification_history").select("*",{count:"exact"}).eq("owner_id",session.user.id).order("created_at",{ascending:false}).range(offset,offset+limit-1);
+ if(error)throw error;
+ return {items:data||[],total:count||0,unread:(data||[]).filter(x=>x.read_status==="UNREAD").length,offset};
+};
+window.geminCloudNotificationAction=async function(type,data={}){
+ const session=await geminCloudOwnerSession(),owner=session.user.id,now=new Date().toISOString();
+ if(type==="GET_NOTIFICATION_SETTINGS"){
+  const {data:settings,error}=await db.from("notification_settings").select("setting_key,setting_value").eq("owner_id",owner).order("setting_key");if(error)throw error;return settings||[];
+ }
+ if(type==="UPDATE_NOTIFICATION_SETTINGS"){
+  const key=String(data.setting_key||""),value=String(data.setting_value??"");
+  const allowed=["push_budget_warning","push_budget_over","push_no_budget","push_uncategorized","badge_enabled","privacy_mode"];
+  if(!allowed.includes(key))throw new Error("Unsupported notification setting.");
+  const {error}=await db.from("notification_settings").upsert({owner_id:owner,setting_key:key,setting_value:value,updated_at:now},{onConflict:"owner_id,setting_key"});if(error)throw error;return true;
+ }
+ if(type==="MARK_NOTIFICATION_READ"||type==="MARK_NOTIFICATION_UNREAD"){
+  const read=type==="MARK_NOTIFICATION_READ";
+  const {error}=await db.from("notification_history").update({read_status:read?"READ":"UNREAD",read_at:read?now:null}).eq("owner_id",owner).eq("notification_id",String(data.notification_id||""));if(error)throw error;return true;
+ }
+ if(type==="MARK_ALL_NOTIFICATIONS_READ"){
+  const {error}=await db.from("notification_history").update({read_status:"READ",read_at:now}).eq("owner_id",owner).eq("read_status","UNREAD");if(error)throw error;return true;
+ }
+ if(type==="CLEAR_NOTIFICATION_HISTORY"){
+  const {error}=await db.from("notification_history").delete().eq("owner_id",owner);if(error)throw error;return true;
+ }
+ throw new Error("Unsupported notification action.");
+};
+
 async function loadGeminCloudLedger(){
  const {data:{session},error:sessionError}=await db.auth.getSession();
  if(sessionError) throw sessionError;
