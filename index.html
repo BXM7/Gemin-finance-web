@@ -3092,6 +3092,8 @@ window.geminApplyCloudLedger = function(payload){
   allCategories=payload.categories||[];
   manualIncomeCategories=allCategories.filter(c=>String(c.flow_type||"").toUpperCase()==="INCOME");
   manualExpenseCategories=allCategories.filter(c=>String(c.flow_type||"").toUpperCase()==="EXPENSE");
+  // Safari Cloud Ledger: populate Budget categories directly from Supabase data.
+  refreshBudgetCategoryOptions();
   const fill=(id,items,placeholder,label)=>{const el=document.getElementById(id);if(!el)return;const before=el.value;el.innerHTML=(placeholder!==null?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(x=>'<option value="'+esc(x.account_id||x.category_id)+'">'+esc(label(x))+'</option>').join("");if(before&&Array.from(el.options).some(o=>o.value===before))el.value=before;};
   fill("manualAccount",accounts,null,a=>a.account_name+" ("+a.currency+")");
   render();
