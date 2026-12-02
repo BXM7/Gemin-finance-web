@@ -2215,10 +2215,8 @@ catch(e){
 try { render(); }
 catch (e) {
   const cards=document.getElementById("accountCards");
-  const totalsBox=document.getElementById("totals");
   const message='<p class="muted">Dashboard render error: '+esc(e && e.message ? e.message : e)+'</p>';
   if(cards) cards.innerHTML=message;
-  if(totalsBox) totalsBox.innerHTML=message;
 }
 
 [
