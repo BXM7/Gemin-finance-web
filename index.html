@@ -1713,9 +1713,24 @@ function viewTransactionDetails(transactionID,auditHistory){
  document.body.appendChild(overlay);
  overlay.querySelectorAll("[data-detail-close]").forEach(button=>button.addEventListener("click",closeTransactionDetail));
  const auditButton=overlay.querySelector("[data-detail-audit]");
- if(auditButton) auditButton.addEventListener("click",()=>{
+ if(auditButton) auditButton.addEventListener("click",async()=>{
   const id=activeTransactionDetailID;
-  if(id)sendAction({type:"GET_TRANSACTION_AUDIT",transaction_id:id});
+  if(!id)return;
+  if(typeof window.geminCloudLoadTransactionAudit!=="function"){
+   showGeminToast("Cloud Audit History is not ready. Reload Safari and try again.");return;
+  }
+  const originalLabel=auditButton.textContent;
+  auditButton.disabled=true;
+  auditButton.textContent="Loading Audit History…";
+  try{
+   const history=await window.geminCloudLoadTransactionAudit(id);
+   if(activeTransactionDetailID!==id)return;
+   viewTransactionDetails(id,history);
+  }catch(error){
+   auditButton.disabled=false;
+   auditButton.textContent=originalLabel;
+   showGeminToast("Could not load Audit History: "+(error.message||String(error)));
+  }
  });
  const editButton=overlay.querySelector("[data-detail-edit]");
  if(editButton) editButton.addEventListener("click",()=>{
@@ -3327,6 +3342,20 @@ window.geminCloudCancelTransaction = async function(transactionID){
  if(auditError)console.warn("Transaction cancelled but audit log insert failed:",auditError.message);
  await loadGeminCloudLedger();
  showGeminToast(auditError?"Transaction cancelled. Audit history could not be saved.":"Transaction cancelled in Cloud Ledger.");
+};
+window.geminCloudLoadTransactionAudit = async function(transactionID){
+ const {data:{session},error:sessionError}=await db.auth.getSession();
+ if(sessionError)throw sessionError;
+ if(!session||String(session.user?.email||"").toLowerCase()!==OWNER)throw new Error("Please sign in to the owner Cloud account.");
+ const id=String(transactionID||"").trim();
+ if(!id)throw new Error("Missing transaction ID.");
+ const {data,error}=await db.from("audit_logs")
+  .select("audit_id,transaction_id,action,old_data,new_data,changed_at")
+  .eq("owner_id",session.user.id)
+  .eq("transaction_id",id)
+  .order("changed_at",{ascending:true});
+ if(error)throw error;
+ return Array.isArray(data)?data:[];
 };
 window.geminCloudUpdateTransaction = async function(data){
  const {data:{session},error:se}=await db.auth.getSession();
