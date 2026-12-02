@@ -5878,6 +5878,12 @@ async function __webRunAction(action, engineSource) {
         total:t.total
       })),
       allCategories:snapshot.allCategories || [],
+      // Explicitly pass the expense-only list used by the Budget category selector.
+      // Keep this separate from allCategories so Safari does not depend on client-side flow filtering.
+      expenseCategories:(snapshot.expenseCategories || []).map(c=>({
+        category_id:c.category_id,
+        category_name:c.category_name
+      })),
       transactions:(snapshot.transactions || []).slice(0,8).map(t=>({
         transaction_id:t.transaction_id,
         account_id:t.account_id,
