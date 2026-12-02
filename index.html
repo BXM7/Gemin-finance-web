@@ -890,10 +890,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  </div>
 </div>
 <div class="card" id="fullTransactionHistoryCard" style="display:none"><b>Transaction History</b><div id="history"></div></div>
-<div class="card" id="geminBridgeCard">
-  <b>Local DEV Database</b>
-  <p class="muted">SQLite V27 stored locally in Scriptable on this iPhone. GitHub Pages does not receive a copy of your database.</p>
-  <div style="margin:10px 0 12px"><button type="button" id="geminImportDb" style="width:100%;margin:0;padding:11px 14px;background:#eaf3ff;color:#176bd6;border:1px solid #cfe2ff;border-radius:11px;font-weight:750">Import DB</button><input id="geminDbFile" type="file" accept=".sqlite,.db" style="display:none"></div>
+
   <button class="green" type="button" onclick="connectGeminDatabase()">Connect DEV Database</button>
   <a href="https://github.com/BXM7/Gemin-finance-web/blob/main/GEMIN_WEB_BRIDGE_INSTALL.md" target="_blank" rel="noopener" style="display:block;margin:8px 2px;color:#2673d8;font-size:12px">One-time Scriptable setup guide</a>
   <div id="geminBridgeStatus" class="muted" style="margin-top:10px" aria-live="polite">Not connected</div>
@@ -905,8 +902,8 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   </div>
 </div>
 
-<button class="light" onclick="sendAction({type:'REFRESH'})">
-  Refresh Dashboard
+<button class="light" type="button" onclick="window.geminRefreshCloudLedger&&window.geminRefreshCloudLedger().then(()=>showGeminToast('Cloud Ledger refreshed.')).catch(e=>showGeminToast('Refresh failed: '+(e.message||String(e))))">
+  Refresh Cloud Ledger
 </button>
 <div class="muted">GEMIN FINANCE V2.4 · BUILD 12.3.0</div>
 <div style="margin:18px 0 12px;padding-top:14px;border-top:1px solid #e4ebf5"><button type="button" id="geminExportDb" style="width:100%;margin:0;padding:12px 14px;background:#176bd6;color:#fff;border:0;border-radius:11px;font-weight:750">Backup Database</button></div>
