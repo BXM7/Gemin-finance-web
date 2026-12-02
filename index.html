@@ -891,22 +891,11 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 </div>
 <div class="card" id="fullTransactionHistoryCard" style="display:none"><b>Transaction History</b><div id="history"></div></div>
 
-  <button class="green" type="button" onclick="connectGeminDatabase()">Connect DEV Database</button>
-  <a href="https://github.com/BXM7/Gemin-finance-web/blob/main/GEMIN_WEB_BRIDGE_INSTALL.md" target="_blank" rel="noopener" style="display:block;margin:8px 2px;color:#2673d8;font-size:12px">One-time Scriptable setup guide</a>
-  <div id="geminBridgeStatus" class="muted" style="margin-top:10px" aria-live="polite">Not connected</div>
-  <div id="geminBridgeDetails" class="muted" style="white-space:pre-wrap;margin-top:6px"></div>
-  <button class="light" type="button" onclick="showGeminDatabaseStatus()">Development Database Status</button>
-  <div id="geminMigrationControls" style="display:flex;gap:8px;margin-top:8px">
-    <button id="geminMigrateV26" class="light" type="button" style="flex:1;margin:0;display:none" onclick="sendAction({type:'MIGRATE_V26'})">Migrate DEV to V26</button>
-    <button id="geminMigrateV27" class="light" type="button" style="flex:1;margin:0;display:none" onclick="sendAction({type:'MIGRATE_V27'})">Migrate DEV to V27</button>
-  </div>
-</div>
-
 <button class="light" type="button" onclick="window.geminRefreshCloudLedger&&window.geminRefreshCloudLedger().then(()=>showGeminToast('Cloud Ledger refreshed.')).catch(e=>showGeminToast('Refresh failed: '+(e.message||String(e))))">
   Refresh Cloud Ledger
 </button>
 <div class="muted">GEMIN FINANCE V2.4 · BUILD 12.3.0</div>
-<div style="margin:18px 0 12px;padding-top:14px;border-top:1px solid #e4ebf5"><button type="button" id="geminExportDb" style="width:100%;margin:0;padding:12px 14px;background:#176bd6;color:#fff;border:0;border-radius:11px;font-weight:750">Backup Database</button></div>
+
 
 <script>
 // Include the complete account list for archived-account management.
