@@ -1877,14 +1877,43 @@ function budgetPeriod(){
   };
 }
 
-function updateBudgetFields() {
-
-  const type = "CATEGORY";
-
-  document.getElementById(
-    "budgetCategoryField"
-  ).style.display =
-    type === "CATEGORY" ? "block" : "none";
+function getBudgetExpenseCategories(){
+ const byID=new Map();
+ const add=(items,trustAsExpense)=>{
+  (Array.isArray(items)?items:[]).forEach(c=>{
+   if(!c||!c.category_id)return;
+   const flow=String(c.flow_type||"").trim().toUpperCase();
+   if(trustAsExpense||flow==="EXPENSE"||flow==="OUT"||flow==="EXPENSES"){
+    byID.set(String(c.category_id),{
+     category_id:c.category_id,
+     category_name:c.category_name||c.name||"Unnamed category"
+    });
+   }
+  });
+ };
+ // manualExpenseCategories is already queried from the EXPENSE category set.
+ add(manualExpenseCategories,true);
+ // Fallback to the complete category master when the dedicated list is absent/empty.
+ add(allCategories,false);
+ // Some bridge snapshots expose categoryFlows rather than allCategories.
+ const snapshot=window.geminLastDatabaseStatus||{};
+ add(snapshot.categoryFlows,false);
+ return Array.from(byID.values()).sort((a,b)=>String(a.category_name).localeCompare(String(b.category_name)));
+}
+function refreshBudgetCategoryOptions(){
+ const select=document.getElementById("budgetCategory");
+ if(!select)return;
+ const previous=select.value;
+ const categories=getBudgetExpenseCategories();
+ select.innerHTML=categories.length
+  ?categories.map(c=>'<option value="'+esc(c.category_id)+'">'+esc(c.category_name)+'</option>').join("")
+  :'<option value="" disabled selected>No expense categories available — reconnect database</option>';
+ if(previous&&categories.some(c=>String(c.category_id)===previous))select.value=previous;
+}
+function updateBudgetFields(){
+ const field=document.getElementById("budgetCategoryField");
+ if(field)field.style.display="block";
+ refreshBudgetCategoryOptions();
 }
 
 function addBudget() {
@@ -1912,6 +1941,12 @@ function addBudget() {
       document.getElementById("newBudgetAmount").value
     )
   };
+
+  if (!data.category_id) {
+    refreshBudgetCategoryOptions();
+    alert("No expense categories are available. Please reconnect the database and try again.");
+    return;
+  }
 
   if (!Number.isFinite(data.amount_lak) ||
       data.amount_lak <= 0) {
@@ -2670,7 +2705,7 @@ function applyGeminStatus(snapshot){
  geminFillSelect("toAccount",accounts,"Select destination account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
  geminFillSelect("txAccount",accounts,"All Accounts",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
  geminFillSelect("txCategory",allCategories,"All Categories",c=>c.category_id,c=>c.category_name+" ("+c.flow_type+")");
- geminFillSelect("budgetCategory",manualExpenseCategories,null,c=>c.category_id,c=>c.category_name);
+ refreshBudgetCategoryOptions();
  const dbStatus=document.getElementById("geminBridgeStatus");
  const details=document.getElementById("geminBridgeDetails");
  if(dbStatus)dbStatus.textContent="Connected · SQLite V"+snapshot.version+" · Integrity "+snapshot.integrity;
