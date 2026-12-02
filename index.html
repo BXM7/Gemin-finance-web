@@ -588,7 +588,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 
 <section class="section-block">
-  <div class="section-heading" id="statisticsSection"><div><h3>Statistics</h3><small>Cash flow and spending insights</small></div><button class="section-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()">Analyze</button></div>
+  <div class="section-heading" id="statisticsSection"><div><h3>Statistics</h3><small>Monthly spending, reports and budget control</small></div><button class="section-action" type="button" onclick="showDashboardTab('statistics');analyzeFromDashboard()">Analyze</button></div>
   <div class="card statistics-card">
     <div class="stats-tabs" role="tablist">
       <button type="button" id="cashFlowTab" onclick="switchStatsTab('budget')">Budget</button>
@@ -1098,8 +1098,12 @@ function switchStatsTab(tab){
  // Keep the two-tab selector visible. The selected tab controls the full content group.
  if(statsBlock)statsBlock.style.display="block";
  cash.style.display=showSpending?"none":"none";
- if(title)title.textContent="Monthly Spending by Category";
+ if(title){title.textContent="Monthly Spending by Category";title.style.display=showSpending?"block":"none";}
  if(legend)legend.style.display="none";
+ const chartFoot=document.querySelector(".statistics-card .chart-foot");
+ const statsKpis=document.getElementById("statsKpis");
+ if(chartFoot)chartFoot.style.display="none";
+ if(statsKpis)statsKpis.style.display=showSpending?"grid":"none";
  spending.style.display=showSpending?"block":"none";
  if(insights)insights.style.display=showSpending?"block":"none";
  if(reports)reports.style.display=showSpending?"block":"none";
