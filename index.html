@@ -474,7 +474,61 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 .account-manager-panel{border:1px solid #e2eaf5!important;box-shadow:0 18px 60px rgba(35,75,130,.20)!important}
 .account-manager-header{color:#172642!important}
 .account-manager-header button{background:#eaf3ff!important;color:#176bd6!important}
-</style></head><body>
+</style><style>
+/* BUILD 12.4 — blue/white monthly budget workspace inspired by the supplied reference */
+.budget-workspace{padding:16px!important;overflow:visible!important}
+.budget-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.budget-workspace-heading b{display:block;font-size:19px;color:#172642}
+.budget-workspace-heading small,.budget-period-picker small{display:block;color:#8492aa;font-size:12px;margin-top:3px}
+.budget-menu-wrap{position:relative}
+.budget-menu-button{width:40px;height:40px;border:1px solid #e1eaf7;border-radius:13px;background:#f4f8ff;color:#3478df;font-size:25px;line-height:1}
+.budget-menu{position:absolute;right:0;top:46px;z-index:50;min-width:190px;padding:6px;background:#fff;border:1px solid #e3ebf7;border-radius:14px;box-shadow:0 12px 30px rgba(31,66,117,.16)}
+.budget-menu button{display:block;width:100%;padding:11px 12px;margin:0;border:0;background:#fff;color:#263957;text-align:left;border-radius:9px;font-size:13px}
+.budget-menu button:active{background:#edf4ff}
+.budget-period-picker{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;padding:10px 0 16px;text-align:center}
+.budget-period-picker>button{height:38px;width:38px;border:0;border-radius:50%;background:#edf4ff;color:#3478df;font-size:28px;line-height:1}
+.budget-period-picker b{display:block;font-size:16px;color:#263957}
+.budget-hero{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:16px;padding:16px;border-radius:18px;background:linear-gradient(145deg,#f5f9ff,#edf4ff);border:1px solid #e2ebf8;margin-bottom:14px}
+.budget-ring{--budget-pct:0%;width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#397ee8 var(--budget-pct),#dce8f8 0);position:relative}
+.budget-ring:before{content:"";position:absolute;inset:12px;border-radius:50%;background:#fff}
+.budget-ring span{position:relative;z-index:1;font-size:18px;font-weight:800;color:#1d3152}
+.budget-hero-values{min-width:0}
+.budget-hero-values .budget-spent{font-size:20px;font-weight:800;color:#3478df;line-height:1.25;overflow-wrap:anywhere}
+.budget-hero-values .muted{font-size:11px;color:#8291aa;margin-bottom:4px}
+.budget-hero-values .budget-remaining{margin-top:9px;font-size:13px;font-weight:700;color:#287d61}
+.budget-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.budget-summary-tile{padding:11px 9px;border:1px solid #e4ecf7;border-radius:13px;background:#fff;min-width:0}
+.budget-summary-tile small{display:block;color:#8391a8;font-size:10px;margin-bottom:5px}
+.budget-summary-tile b{display:block;color:#243957;font-size:12px;overflow-wrap:anywhere}
+.budget-view-tabs{display:flex;gap:4px;padding:4px;background:#eef4fc;border-radius:15px;margin:12px 0 14px}
+.budget-view-tabs button{flex:1;padding:11px 6px;border:0;border-radius:12px;background:transparent;color:#71809a;font-size:13px;font-weight:700;margin:0}
+.budget-view-tabs button.active{background:#fff;color:#3478df;box-shadow:0 2px 9px rgba(35,77,137,.09)}
+.budget-category-list{border:1px solid #e5edf8;border-radius:16px;overflow:hidden;background:#fff}
+.budget-category-list-heading{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:#edf4ff;color:#2e68bb;font-weight:750;font-size:14px}
+.budget-category-row{border-top:1px solid #edf1f7;background:#fff}
+.budget-category-main{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) auto 18px;gap:9px;align-items:center;padding:13px 10px;border:0;background:#fff;color:#263957;text-align:left;margin:0;border-radius:0}
+.budget-category-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#eef4ff;color:#3478df;font-size:19px}
+.budget-category-name{font-weight:750;font-size:13px;overflow-wrap:anywhere}
+.budget-category-sub{display:block;color:#8794aa;font-size:11px;margin-top:3px}
+.budget-category-amount{text-align:right;font-size:12px;font-weight:700;color:#263957;white-space:nowrap}
+.budget-category-status{display:block;font-size:10px;font-weight:600;color:#8291a8;margin-top:3px}
+.budget-category-arrow{color:#3478df;font-size:19px}
+.budget-category-detail{padding:0 14px 14px 57px;background:#fbfdff}
+.budget-category-detail[hidden]{display:none}
+.budget-detail-line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #edf2f8;color:#77869e;font-size:12px}
+.budget-detail-line b{color:#263957;text-align:right}
+.budget-progress{height:7px;border-radius:9px;background:#e8eef7;overflow:hidden;margin:9px 0 5px}
+.budget-progress span{display:block;height:100%;border-radius:9px;background:#4384e8}
+.budget-progress span.warning{background:#e6a23c}.budget-progress span.over{background:#e05b6b}
+.budget-editor{margin-top:14px;padding:15px;border:1px solid #dce8f8;border-radius:16px;background:#f7faff}
+.budget-editor-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#203451}
+.budget-editor-heading button{width:34px;height:34px;margin:0;border:0;border-radius:10px;background:#eaf2ff;color:#3478df}
+.budget-editor label{display:block;margin:10px 0 5px;color:#74839c;font-size:12px}
+.budget-editor input,.budget-editor select{width:100%;box-sizing:border-box}
+.budget-empty{padding:18px;text-align:center;color:#8492a9;font-size:13px}
+@media(max-width:390px){.budget-hero{grid-template-columns:96px 1fr;gap:11px;padding:12px}.budget-ring{width:92px;height:92px}.budget-ring:before{inset:10px}.budget-hero-values .budget-spent{font-size:17px}.budget-summary-tile{padding:9px 7px}.budget-category-main{grid-template-columns:34px minmax(0,1fr) auto 14px;gap:7px;padding:12px 8px}.budget-category-icon{width:32px;height:32px}}
+</style>
+</head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
   <div class="header-actions"><button type="button" class="period-chip" id="headerPeriodButton" onclick="openMonthPicker()" aria-label="Change dashboard month">DEC 2026⌄</button><button type="button" class="notification-bell" id="geminCloudBell" aria-label="Open notifications and Cloud Inbox">🔔<span id="geminReviewBadge" class="gemin-review-badge" aria-hidden="true">0</span></button><button type="button" class="dashboard-settings-button" onclick="openDashboardSettings()" aria-label="Dashboard settings">⚙</button><span class="avatar">G</span></div>
@@ -640,83 +694,44 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <div id="reportStatus" class="muted">Files will be prepared in the DEV reports folder and opened in the iOS share sheet.</div>
 </div>
 
-<div class="card" id="budgetCard">
-  <b>Budget Dashboard · Monthly</b>
-  <p class="muted">Track planned budget, actual spending, remaining amount and category-level utilization. All budget values are shown in LAK.</p>
-
-  <label>Budget Year</label>
-  <input id="budgetYear" type="number">
-
-  <label>Budget Month</label>
-  <select id="budgetMonth">
-    <option value="1">January</option>
-    <option value="2">February</option>
-    <option value="3">March</option>
-    <option value="4">April</option>
-    <option value="5">May</option>
-    <option value="6">June</option>
-    <option value="7">July</option>
-    <option value="8">August</option>
-    <option value="9">September</option>
-    <option value="10">October</option>
-    <option value="11">November</option>
-    <option value="12">December</option>
-  </select>
-
-  <button class="green" type="button" onclick="loadBudget()">
-    View Budget Dashboard
-  </button>
-
-
-<hr style="border:0;border-top:1px solid #edf0f5;margin:18px 0">
-
-<b>Create New Budget</b>
-
-<label>Budget Type</label>
-<select id="budgetType" onchange="updateBudgetFields()">
-  <option value="CATEGORY">CATEGORY BUDGET</option>
-</select>
-
-<div id="budgetCategoryField" style="display:none">
-  <label>Expense Category</label>
-  <select id="budgetCategory">
-    
-  </select>
-</div>
-
-<label>Budget Year</label>
-<input id="newBudgetYear" type="number" min="2000" max="2100">
-
-<label>Budget Month</label>
-<select id="newBudgetMonth">
-  <option value="1">January</option>
-  <option value="2">February</option>
-  <option value="3">March</option>
-  <option value="4">April</option>
-  <option value="5">May</option>
-  <option value="6">June</option>
-  <option value="7">July</option>
-  <option value="8">August</option>
-  <option value="9">September</option>
-  <option value="10">October</option>
-  <option value="11">November</option>
-  <option value="12">December</option>
-</select>
-
-<label>Budget Amount (LAK)</label>
-<input id="newBudgetAmount"
-  type="number" min="1" step="1"
-  placeholder="Enter budget amount">
-
-<button class="green" type="button" onclick="addBudget()">
-  + Create Budget
-</button>
-
-<hr style="border:0;border-top:1px solid #edf0f5;margin:18px 0">
-
-  <div id="budgetDashboard">
-    <p class="muted">Select month to view budget.</p>
+<div class="card budget-workspace" id="budgetCard">
+ <div class="budget-workspace-heading">
+  <div><b>Monthly Budget</b><small>Plan and monitor category spending</small></div>
+  <div class="budget-menu-wrap">
+   <button type="button" class="budget-menu-button" aria-label="Budget options" onclick="toggleBudgetMenu()">⋯</button>
+   <div id="budgetMenu" class="budget-menu" style="display:none">
+    <button type="button" onclick="toggleBudgetMenu();toggleBudgetEditor(true)">＋ Manage budgets</button>
+    <button type="button" onclick="toggleBudgetMenu();loadBudget()">↻ Refresh budget</button>
+   </div>
   </div>
+ </div>
+ <div class="budget-period-picker">
+  <button type="button" aria-label="Previous month" onclick="shiftBudgetMonth(-1)">‹</button>
+  <div><b id="budgetPeriodLabel">December 2026</b><small id="budgetPeriodRange">Dec 1 – Dec 31</small></div>
+  <button type="button" aria-label="Next month" onclick="shiftBudgetMonth(1)">›</button>
+ </div>
+ <div id="budgetDashboard">
+  <p class="muted">Loading budget overview…</p>
+ </div>
+ <div class="budget-view-tabs" role="tablist" aria-label="Budget view">
+  <button type="button" id="budgetOverviewTab" class="active" onclick="switchBudgetView('overview')">Budget Overview</button>
+  <button type="button" id="budgetDetailsTab" onclick="switchBudgetView('details')">Details</button>
+ </div>
+ <div id="budgetEditor" class="budget-editor" style="display:none">
+  <div class="budget-editor-heading"><b>Create New Budget</b><button type="button" onclick="toggleBudgetEditor(false)" aria-label="Close budget editor">✕</button></div>
+  <label>Budget Type</label>
+  <select id="budgetType" onchange="updateBudgetFields()"><option value="CATEGORY">CATEGORY BUDGET</option></select>
+  <div id="budgetCategoryField">
+   <label>Expense Category</label><select id="budgetCategory"></select>
+  </div>
+  <label>Budget Year</label><input id="newBudgetYear" type="number" min="2000" max="2100">
+  <label>Budget Month</label>
+  <select id="newBudgetMonth">
+   <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+  </select>
+  <label>Budget Amount (LAK)</label><input id="newBudgetAmount" type="number" min="1" step="1" placeholder="Enter budget amount">
+  <button class="green" type="button" onclick="addBudget()">＋ Create Budget</button>
+ </div>
 </div>
 
 
@@ -1987,6 +2002,8 @@ function addBudget() {
 }
 function loadBudget(){
  const period=budgetPeriod();
+ const yearField=document.getElementById("newBudgetYear"),monthField=document.getElementById("newBudgetMonth");
+ if(yearField)yearField.value=period.year;if(monthField)monthField.value=period.month;
  if(typeof window.geminCloudLoadBudget==="function"){
   window.geminCloudLoadBudget(period).then(data=>renderBudget(data)).catch(error=>showGeminToast("Could not load Budget: "+(error.message||String(error))));
   return;
@@ -2003,52 +2020,87 @@ function checkBudgetAlerts(){
 
 
 
+let budgetRenderCache=null;
+let budgetActiveView="overview";
+const budgetCategoryIcons={"food":"🍜","food & dining":"🍜","daily":"🧺","transport":"🚌","transportation":"🚌","social":"🥂","housing":"⌂","clothing":"👕","entertainment":"🎬","beauty":"✂","medical":"✚","healthcare":"✚","bills & utilities":"⚡","shopping":"🛍","family":"♧","personal care goods":"🧴","uncategorized":"•"};
+function budgetIcon(name){return budgetCategoryIcons[String(name||"").toLowerCase()]||"◈";}
+function toggleBudgetMenu(){const menu=document.getElementById("budgetMenu");if(menu)menu.style.display=menu.style.display==="none"?"block":"none";}
+function toggleBudgetEditor(show){const editor=document.getElementById("budgetEditor");if(editor)editor.style.display=show?"block":"none";if(show)document.getElementById("budgetCategory")?.scrollIntoView({behavior:"smooth",block:"center"});}
+function switchBudgetView(view){
+ budgetActiveView=view==="details"?"details":"overview";
+ document.getElementById("budgetOverviewTab")?.classList.toggle("active",budgetActiveView==="overview");
+ document.getElementById("budgetDetailsTab")?.classList.toggle("active",budgetActiveView==="details");
+ if(budgetRenderCache)renderBudget(budgetRenderCache);
+}
+function shiftBudgetMonth(delta){
+ const y=document.getElementById("budgetYear"),m=document.getElementById("budgetMonth");
+ if(!y||!m)return;
+ const d=new Date(Number(y.value)||new Date().getFullYear(),(Number(m.value)||1)-1+delta,1);
+ y.value=d.getFullYear();m.value=d.getMonth()+1;
+ const ny=document.getElementById("newBudgetYear"),nm=document.getElementById("newBudgetMonth");
+ if(ny)ny.value=y.value;if(nm)nm.value=m.value;
+ loadBudget();
+}
 function renderBudget(data){
  const target=document.getElementById("budgetDashboard");
  if(!target)return;
  if(!data||!Array.isArray(data.budgets)){
-  target.innerHTML='<p class="muted">No budget data. Select a month and tap View Budget Dashboard.</p>';return;
+  target.innerHTML='<div class="budget-empty">No budget data for this month yet. Use ⋯ to create a category budget.</div>';return;
  }
+ budgetRenderCache=data;
  const budgets=data.budgets.filter(b=>b.budget_type==="CATEGORY");
- const planned=Number(data.total_budget_lak||0);
- const actual=Number(data.total_spent_lak||0);
- const remaining=planned-actual;
- const utilization=planned>0?actual/planned*100:0;
- const overCount=Number(data.over_budget_count||0);
- const warningCount=Number(data.warning_count||0);
+ const planned=Number(data.total_budget_lak||0),actual=Number(data.total_spent_lak||0);
+ const remaining=planned-actual,utilization=planned>0?actual/planned*100:0;
+ const overCount=Number(data.over_budget_count||0),warningCount=Number(data.warning_count||0);
  const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
- const periodLabel=monthNames[Math.max(0,Math.min(11,Number(data.month)-1))]+" "+data.year;
- const rank={OVER_BUDGET:0,WARNING:1,NORMAL:2};
- const allBudgets=budgets.slice().sort((a,b)=>{
-  const ar=rank[a.budget_status]??3,br=rank[b.budget_status]??3;
-  return ar-br || Number(b.usage_percent||0)-Number(a.usage_percent||0) || Number(b.spent_lak||0)-Number(a.spent_lak||0) || String(a.category_name||"").localeCompare(String(b.category_name||""));
+ const monthIndex=Math.max(0,Math.min(11,Number(data.month)-1));
+ const periodLabel=monthNames[monthIndex]+" "+data.year;
+ const start=new Date(Number(data.year),monthIndex,1),end=new Date(Number(data.year),monthIndex+1,0);
+ const fmt=d=>d.toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+ const periodLabelEl=document.getElementById("budgetPeriodLabel"),periodRangeEl=document.getElementById("budgetPeriodRange");
+ if(periodLabelEl)periodLabelEl.textContent=periodLabel;
+ if(periodRangeEl)periodRangeEl.textContent=fmt(start)+" – "+fmt(end);
+ const categoryMap=new Map();
+ getBudgetExpenseCategories().forEach(c=>categoryMap.set(String(c.category_id),{category_id:c.category_id,category_name:c.category_name,spent_lak:0,budget_lak:0,remaining_lak:0,usage_percent:0,budget_status:"NOT_SET",has_budget:false}));
+ budgets.forEach(b=>categoryMap.set(String(b.category_id),{...categoryMap.get(String(b.category_id)),...b,has_budget:true}));
+ (data.needs_budget||[]).forEach(x=>{
+  const key=String(x.category_id||"");
+  const existing=categoryMap.get(key);
+  if(existing)categoryMap.set(key,{...existing,...x,has_budget:false,budget_status:"NOT_SET"});
+  else categoryMap.set(key,{...x,has_budget:false,budget_status:"NOT_SET",budget_lak:0,remaining_lak:0,usage_percent:0});
  });
- let html='<div class="card" style="background:#f5f7fb;padding:14px;margin:12px 0">'+
- '<b>'+esc(periodLabel)+' · Budget Summary</b>'+ 
- '<div class="balance"><div class="muted">TOTAL CATEGORY BUDGET</div><div class="amount">'+money(planned)+' LAK</div></div>'+ 
- '<div class="balance"><div class="muted">ACTUAL SPENDING — ALL EXPENSES</div><div class="amount" style="color:#ad3426">'+money(actual)+' LAK</div></div>'+ 
- '<div class="balance"><div class="muted">'+(remaining>=0?'REMAINING VS CATEGORY BUDGET':'SPENDING ABOVE CATEGORY BUDGET')+'</div><div class="amount" style="color:'+(remaining>=0?'#287d5b':'#ad3426')+'">'+money(Math.abs(remaining))+' LAK</div></div>'+ 
- '<div class="balance"><div class="muted">OVERALL UTILIZATION</div><div class="amount">'+money(utilization)+'%</div></div>'+ 
- '<div class="muted">'+overCount+' Over Budget · '+warningCount+' Warning</div></div>';
- if(!budgets.length){html+='<p class="muted">No active category budgets for this month. Add your first category budget below.</p>';}
- else{
-  html+='<b>All Category Budgets ('+allBudgets.length+')</b>';
-  allBudgets.forEach(b=>{
-   const usage=Number(b.usage_percent)||0, pct=Math.max(0,Math.min(100,usage));
-   const over=b.budget_status==="OVER_BUDGET", warning=b.budget_status==="WARNING";
-   const color=over?'#ad3426':warning?'#d28b22':'#287d5b';
-   const left=Number(b.remaining_lak||0);
-   html+='<div class="balance"><b>'+esc(b.category_name||"Uncategorized")+'</b>'+ 
-    '<div class="muted">Actual '+money(b.spent_lak)+' / Budget '+money(b.budget_lak)+' LAK</div>'+ 
-    '<div style="height:10px;background:#e7ecf5;border-radius:10px;margin:10px 0;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+color+';border-radius:10px"></div></div>'+ 
-    '<div class="muted">Used: '+money(usage)+'% · '+(left>=0?'Remaining: '+money(left)+' LAK':'Over by: '+money(Math.abs(left))+' LAK')+'</div>'+ 
-    (over?'<div style="color:#ad3426;font-weight:700">OVER BUDGET</div>':warning?'<div style="color:#d28b22;font-weight:700">WARNING · 80%+</div>':'')+'</div>';
+ const rows=Array.from(categoryMap.values()).sort((a,b)=>{
+  const rank={OVER_BUDGET:0,WARNING:1,NORMAL:2,NOT_SET:3};
+  return (rank[a.budget_status]??3)-(rank[b.budget_status]??3)||String(a.category_name||"").localeCompare(String(b.category_name||""));
+ });
+ const pct=Math.max(0,Math.min(100,utilization));
+ let html='<div class="budget-hero"><div class="budget-ring" style="--budget-pct:'+pct+'%"><span>'+Math.round(utilization)+'%</span></div><div class="budget-hero-values"><div class="muted">ACTUAL SPENDING / TOTAL BUDGET</div><div class="budget-spent">'+money(actual)+' LAK</div><div class="budget-remaining">'+(remaining>=0?money(remaining)+' LAK remaining':money(Math.abs(remaining))+' LAK over budget')+'</div><div class="muted" style="margin-top:7px">'+overCount+' Over budget · '+warningCount+' Warning</div></div></div>';
+ html+='<div class="budget-summary-grid"><div class="budget-summary-tile"><small>Total Budget</small><b>'+money(planned)+' LAK</b></div><div class="budget-summary-tile"><small>Spent</small><b>'+money(actual)+' LAK</b></div><div class="budget-summary-tile"><small>Remaining</small><b style="color:'+(remaining>=0?'#287d61':'#d65364')+'">'+(remaining<0?'-':'')+money(Math.abs(remaining))+' LAK</b></div></div>';
+ if(budgetActiveView==="overview"){
+  html+='<div class="budget-category-list"><div class="budget-category-list-heading"><span>▦ &nbsp; Categories ('+rows.length+')</span><span>'+overCount+' Over</span></div>';
+  if(!rows.length)html+='<div class="budget-empty">No expense categories found.</div>';
+  rows.forEach((b,i)=>{
+   const name=b.category_name||"Uncategorized",spent=Number(b.spent_lak||0),limit=Number(b.budget_lak||0),left=Number(b.remaining_lak??(limit-spent)),usage=Number(b.usage_percent||(limit>0?spent/limit*100:0)),bar=Math.max(0,Math.min(100,usage));
+   const status=b.budget_status||"NOT_SET",statusText=!b.has_budget?"Not set":status==="OVER_BUDGET"?"Over budget":status==="WARNING"?"Warning":"On track";
+   const tone=status==="OVER_BUDGET"?"over":status==="WARNING"?"warning":"";
+   html+='<div class="budget-category-row"><button type="button" class="budget-category-main" aria-expanded="false" onclick="toggleBudgetCategory('+i+',this)"><span class="budget-category-icon">'+budgetIcon(name)+'</span><span><span class="budget-category-name">'+esc(name)+'</span><span class="budget-category-sub">'+(b.has_budget?'Budget '+money(limit)+' LAK':'No budget set')+'</span></span><span class="budget-category-amount">'+(b.has_budget?money(spent)+' LAK':'Not Set')+'<span class="budget-category-status">'+statusText+'</span></span><span class="budget-category-arrow">›</span></button><div class="budget-category-detail" id="budgetCategoryDetail'+i+'" hidden><div class="budget-detail-line"><span>Actual spending</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Category budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Used</span><b>'+money(usage)+'%</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div></div></div>';
   });
+  html+='</div>';
+ }else{
+  html+='<div class="budget-category-list"><div class="budget-category-list-heading"><span>Category details</span><span>'+rows.length+' total</span></div>';
+  rows.forEach(b=>{
+   const name=b.category_name||"Uncategorized",spent=Number(b.spent_lak||0),limit=Number(b.budget_lak||0),left=Number(b.remaining_lak??(limit-spent)),usage=Number(b.usage_percent||(limit>0?spent/limit*100:0)),bar=Math.max(0,Math.min(100,usage)),status=b.budget_status||"NOT_SET",tone=status==="OVER_BUDGET"?"over":status==="WARNING"?"warning":"";
+   html+='<div class="budget-category-row"><div style="padding:13px 14px"><div style="display:flex;align-items:center;gap:9px"><span class="budget-category-icon">'+budgetIcon(name)+'</span><b class="budget-category-name">'+esc(name)+'</b><span style="margin-left:auto;color:#8492aa;font-size:11px">'+(!b.has_budget?"Not set":status==="OVER_BUDGET"?"Over budget":status==="WARNING"?"Warning":"On track")+'</span></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Spent</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div><div class="budget-detail-line"><span>Utilization</span><b>'+money(usage)+'%</b></div></div></div>';
+  });
+  html+='</div>';
  }
- const needs=(data.needs_budget||[]);
- if(needs.length){html+='<b>Needs Budget</b>';needs.forEach(x=>{html+='<div class="balance"><b>'+esc(x.category_name)+'</b><div class="muted">Spending '+money(x.spent_lak)+' LAK · No category budget</div></div>';});}
- if(Number(data.uncategorized_spent_lak||0)>0){html+='<b>Needs Categorization</b><div class="balance"><div class="muted">Uncategorized expenses</div><b>'+money(data.uncategorized_spent_lak)+' LAK</b></div>';}
+ if(Number(data.uncategorized_spent_lak||0)>0)html+='<div class="budget-category-list" style="margin-top:12px"><div class="budget-category-list-heading">Uncategorized expenses</div><div class="budget-empty">'+money(data.uncategorized_spent_lak)+' LAK needs categorization</div></div>';
  target.innerHTML=html;
+}
+function toggleBudgetCategory(index,button){
+ const panel=document.getElementById("budgetCategoryDetail"+index);if(!panel)return;
+ const open=panel.hidden;panel.hidden=!open;button.setAttribute("aria-expanded",String(open));
+ const arrow=button.querySelector(".budget-category-arrow");if(arrow)arrow.textContent=open?"⌄":"›";
 }
 
 let lastPreview=null;
