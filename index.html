@@ -2294,7 +2294,7 @@ function initializeDashboardTabs(){
  const panels={};
  definitions.forEach(([id,title,subtitle])=>{
   const panel=document.createElement('main');panel.id=id+'Tab';panel.className='dashboard-tab-panel'+(id==='ledger'?' active':'');
-  if(id!=='ledger'){
+  if(id!=='ledger'&&id!=='accounts'){
    const heading=document.createElement('div');heading.className='dashboard-tab-title';heading.textContent=title;
    const sub=document.createElement('div');sub.className='dashboard-tab-subtitle';sub.textContent=subtitle;
    panel.appendChild(heading);panel.appendChild(sub);
