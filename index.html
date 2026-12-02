@@ -1141,7 +1141,7 @@ function render(){
   const netEl=document.getElementById("walletNetWorth"),assetsEl=document.getElementById("walletAssets"),debtEl=document.getElementById("walletDebt");
   if(netEl)netEl.textContent=net.join(" · ")||"0";if(assetsEl)assetsEl.textContent=assets.join(" · ")||"0";if(debtEl)debtEl.textContent=debt.join(" · ")||"0";
   const roleMeta={CASH:"Cash",BANK:"Bank","E-WALLET":"E-Wallet",SAVINGS:"Savings",OTHER:"Other"},roleOrder=["CASH","BANK","E-WALLET","SAVINGS","OTHER"],grouped={};
-  safeAccounts.forEach(a=>{const role=String(a.account_role||"OTHER").toUpperCase(),key=roleMeta[role]?role:"OTHER";(grouped[key]||(grouped[key]=[])).push(a);});
+  safeAccounts.forEach(a=>{const role=walletDisplayRole(a),key=roleMeta[role]?role:"OTHER";(grouped[key]||(grouped[key]=[])).push(a);});
   const cardIcon='<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="8" width="54" height="42" rx="5"/><path d="M5 18h52M12 25h4m5 0h4m5 0h4m5 0h4m5 0h4M11 39h18m5 0h7"/><rect x="43" y="34" width="9" height="8" rx="2"/></svg>';
   cardsEl.innerHTML=roleOrder.filter(role=>grouped[role]&&grouped[role].length).map(role=>{
    const items=grouped[role],groupAssets=walletCurrencySummary(items,b=>Math.max(0,b));
@@ -2405,6 +2405,23 @@ function toggleWalletBalanceVisibility(){
 function walletCurrencySummary(items,mapper){
  const sums={};(items||[]).forEach(a=>{const currency=String(a.currency||'').toUpperCase()||'—';const value=Number(mapper(Number(a.current_balance||0)))||0;sums[currency]=(sums[currency]||0)+value;});
  return Object.keys(sums).sort().map(c=>money(sums[c])+' '+c);
+}
+// Display-only role correction for known Lao banks. Never overwrite the stored account role.
+function walletDisplayRole(account){
+ const role=String(account.account_role||"OTHER").trim().toUpperCase();
+ if(role!=="OTHER"&&["BANK","CASH","E-WALLET","SAVINGS"].includes(role))return role;
+ const identity=(String(account.bank_name||"")+" "+String(account.account_name||"")).toUpperCase();
+ const knownBanks=[
+  /\\bACLEDA\\b/,
+  /\\bBFL\\b|BANQUE\\s+FRANCO[\\s-]*LAO|FRANCO[\\s-]*LAO/,
+  /\\bBCEL\\b|BANQUE\\s+POUR\\s+LE\\s+COMMERCE\\s+EXTERIEUR/,
+  /\\bLDB\\b|LAO\\s+DEVELOPMENT\\s+BANK/,
+  /\\bJDB\\b|JOINT\\s+DEVELOPMENT\\s+BANK/,
+  /\\bLVB\\b|LAO[\\s-]*VIET\\s+BANK/,
+  /PHONGSAVANH/,
+  /INDOCHINA\\s+BANK/
+ ];
+ return knownBanks.some(pattern=>pattern.test(identity))?"BANK":(role==="BANK"?"BANK":"OTHER");
 }
 function showDashboardTab(tab,button,initial){
  const allowed=['ledger','accounts','statistics','more'];if(!allowed.includes(tab))tab='ledger';
