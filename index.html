@@ -473,7 +473,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  </div>
 </div>
 <div id="accountManagerOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountManagerTitle" onclick="if(event.target===this)closeAccountManager()">
- <div class="account-manager-panel"><div class="account-manager-header"><b id="accountManagerTitle">Account Manager</b><button type="button" onclick="closeAccountManager()" aria-label="Close Account Manager">✕</button></div><div id="accountManagerContent"></div></div>
+ <div class="account-manager-panel"><div class="account-manager-header"><b id="accountManagerTitle">Account Manager</b><button type="button" onclick="closeAccountManager()" aria-label="Close Account Manager">✕</button></div><div id="accountManagerContent"><div id="archivedAccounts" class="muted" style="margin-top:10px"></div></div></div>
 </div>
 
 <section class="quick-actions">
@@ -2328,7 +2328,7 @@ function initializeDashboardTabs(){
  assign('#budgetCard','statistics');
  // Everything else (manual entry, transfer, database tools, etc.) belongs in More.
  Array.from(body.children).forEach(node=>{
-  if(node===root||node===nav||node.tagName==='SCRIPT'||node.id==='monthPickerOverlay'||node.id==='dashboardSettingsOverlay'||node.id==='manualEntryOverlay')return;
+  if(node===root||node===nav||node.tagName==='SCRIPT'||node.id==='monthPickerOverlay'||node.id==='dashboardSettingsOverlay'||node.id==='manualEntryOverlay'||node.id==='accountManagerOverlay')return;
   if(node.parentElement===body)panels.more.appendChild(node);
  });
  if(nav){
