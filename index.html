@@ -2066,12 +2066,14 @@ async function loadBudget(){
  const target=document.getElementById("budgetDashboard");
  if(yearField)yearField.value=period.year;if(monthField)monthField.value=period.month;
  if(!target)return;
- if(typeof window.geminCloudLoadBudget!=="function"){
-  target.innerHTML='<div class="budget-empty">Cloud Budget is not ready. Please reload the page and try again.</div>';
-  return false;
- }
- target.innerHTML='<p class="muted">Loading budget overview…</p>';
+ target.innerHTML='<p class="muted">Connecting to Cloud Budget…</p>';
  try{
+  // The Supabase ES module may still be initializing when the user first opens Charts.
+  const readyUntil=Date.now()+10000;
+  while(typeof window.geminCloudLoadBudget!=="function"&&Date.now()<readyUntil){
+   await new Promise(resolve=>setTimeout(resolve,150));
+  }
+  if(typeof window.geminCloudLoadBudget!=="function")throw new Error("Cloud Budget module did not initialize. Check the network connection and reload Safari.");
   const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Budget request timed out after 15 seconds. Check your connection and try again.")),15000));
   const data=await Promise.race([window.geminCloudLoadBudget(period),timeout]);
   if(requestId!==budgetLoadRequestId)return false;
@@ -3272,6 +3274,39 @@ const URL="https://psbnttncbajflszfmodz.supabase.co";
 const KEY="sb_publishable_AokbdZpEicMPq5TuMomJjA_2W-mH57r";
 const OWNER="bmountha96@gmail.com";
 const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}});
+// Register Budget loader immediately after Supabase client creation so it is available before other module handlers run.
+window.geminCloudLoadBudget=async function(period){
+ const {data:{session},error:se}=await db.auth.getSession();if(se)throw se;
+ if(!session)throw new Error("Please sign in to GEMIN Cloud first.");
+ const year=Number(period.year),month=Number(period.month);
+ if(!Number.isInteger(year)||!Number.isInteger(month)||month<1||month>12)throw new Error("Invalid budget period.");
+ const mm=String(month).padStart(2,"0"),start=year+"-"+mm+"-01T00:00:00+07:00";
+ const next=new Date(Date.UTC(year,month,1)),end=next.getUTCFullYear()+"-"+String(next.getUTCMonth()+1).padStart(2,"0")+"-01T00:00:00+07:00";
+ const [br,tr,cr]=await Promise.all([
+  db.from("budgets").select("budget_id,category_id,amount_lak").eq("owner_id",session.user.id)
+   .eq("budget_year",year).eq("budget_month",month).eq("budget_type","CATEGORY").eq("status","ACTIVE").order("category_id"),
+  db.from("transactions").select("category_id,amount_lak").eq("owner_id",session.user.id)
+   .eq("status","ACTIVE").eq("report_class","EXPENSE").gte("occurred_at",start).lt("occurred_at",end),
+  db.from("categories").select("category_id,category_name").eq("owner_id",session.user.id)
+   .eq("flow_type","EXPENSE").eq("status","ACTIVE").eq("is_active",1)
+ ]);
+ if(br.error)throw br.error;if(tr.error)throw tr.error;if(cr.error)throw cr.error;
+ const names=new Map((cr.data||[]).map(c=>[String(c.category_id),c.category_name]));
+ const spent={},budgetsRaw=br.data||[];let totalSpent=0,uncategorized=0;
+ (tr.data||[]).forEach(t=>{const v=Number(t.amount_lak)||0;totalSpent+=v;if(t.category_id)spent[t.category_id]=(spent[t.category_id]||0)+v;else uncategorized+=v;});
+ const budgets=budgetsRaw.map(b=>{const cap=Number(b.amount_lak)||0,used=Number(spent[b.category_id]||0),pct=cap>0?used/cap*100:0;
+  return {budget_id:b.budget_id,budget_type:"CATEGORY",category_id:b.category_id,category_name:names.get(String(b.category_id))||"Unknown",
+   budget_lak:cap,spent_lak:used,remaining_lak:cap-used,usage_percent:Math.round(pct*100)/100,
+   is_over_budget:pct>=100,budget_status:pct>=100?"OVER_BUDGET":pct>=80?"WARNING":"NORMAL"};});
+ const ids=new Set(budgets.map(b=>String(b.category_id)));
+ const needs_budget=Object.keys(spent).filter(id=>!ids.has(String(id))).map(id=>({category_id:id,
+  category_name:names.get(String(id))||"Unknown",spent_lak:spent[id],budget_status:"NEEDS_BUDGET"}));
+ const totalBudget=budgets.reduce((v,b)=>v+b.budget_lak,0);
+ return {year,month,currency:"LAK",total_spent_lak:totalSpent,total_budget_lak:totalBudget,total_remaining_lak:totalBudget-totalSpent,
+  budget_utilization_percent:totalBudget?Math.round(totalSpent/totalBudget*10000)/100:0,uncategorized_spent_lak:uncategorized,
+  needs_categorization:uncategorized>0,needs_budget,warning_count:budgets.filter(b=>b.budget_status==="WARNING").length,
+  over_budget_count:budgets.filter(b=>b.budget_status==="OVER_BUDGET").length,budgets,budget_count:budgets.length};
+};
 window.geminCloudAddManualTransaction = async function(data){
  const {data:{session},error:se}=await db.auth.getSession();
  if(se)throw se;
@@ -3476,38 +3511,6 @@ window.geminCloudAddBudget=async function(data){
   transaction_id:null,action:"BUDGET_CREATED",old_data:null,new_data:saved,changed_at:now});
  if(ae)console.warn("Budget saved; audit log failed:",ae.message);
  return saved;
-};
-window.geminCloudLoadBudget=async function(period){
- const {data:{session},error:se}=await db.auth.getSession();if(se)throw se;
- if(!session)throw new Error("Please sign in to GEMIN Cloud first.");
- const year=Number(period.year),month=Number(period.month);
- if(!Number.isInteger(year)||!Number.isInteger(month)||month<1||month>12)throw new Error("Invalid budget period.");
- const mm=String(month).padStart(2,"0"),start=year+"-"+mm+"-01T00:00:00+07:00";
- const next=new Date(Date.UTC(year,month,1)),end=next.getUTCFullYear()+"-"+String(next.getUTCMonth()+1).padStart(2,"0")+"-01T00:00:00+07:00";
- const [br,tr,cr]=await Promise.all([
-  db.from("budgets").select("budget_id,category_id,amount_lak").eq("owner_id",session.user.id)
-   .eq("budget_year",year).eq("budget_month",month).eq("budget_type","CATEGORY").eq("status","ACTIVE").order("category_id"),
-  db.from("transactions").select("category_id,amount_lak").eq("owner_id",session.user.id)
-   .eq("status","ACTIVE").eq("report_class","EXPENSE").gte("occurred_at",start).lt("occurred_at",end),
-  db.from("categories").select("category_id,category_name").eq("owner_id",session.user.id)
-   .eq("flow_type","EXPENSE").eq("status","ACTIVE").eq("is_active",1)
- ]);
- if(br.error)throw br.error;if(tr.error)throw tr.error;if(cr.error)throw cr.error;
- const names=new Map((cr.data||[]).map(c=>[String(c.category_id),c.category_name]));
- const spent={},budgetsRaw=br.data||[];let totalSpent=0,uncategorized=0;
- (tr.data||[]).forEach(t=>{const v=Number(t.amount_lak)||0;totalSpent+=v;if(t.category_id)spent[t.category_id]=(spent[t.category_id]||0)+v;else uncategorized+=v;});
- const budgets=budgetsRaw.map(b=>{const cap=Number(b.amount_lak)||0,used=Number(spent[b.category_id]||0),pct=cap>0?used/cap*100:0;
-  return {budget_id:b.budget_id,budget_type:"CATEGORY",category_id:b.category_id,category_name:names.get(String(b.category_id))||"Unknown",
-   budget_lak:cap,spent_lak:used,remaining_lak:cap-used,usage_percent:Math.round(pct*100)/100,
-   is_over_budget:pct>=100,budget_status:pct>=100?"OVER_BUDGET":pct>=80?"WARNING":"NORMAL"};});
- const ids=new Set(budgets.map(b=>String(b.category_id)));
- const needs_budget=Object.keys(spent).filter(id=>!ids.has(String(id))).map(id=>({category_id:id,
-  category_name:names.get(String(id))||"Unknown",spent_lak:spent[id],budget_status:"NEEDS_BUDGET"}));
- const totalBudget=budgets.reduce((v,b)=>v+b.budget_lak,0);
- return {year,month,currency:"LAK",total_spent_lak:totalSpent,total_budget_lak:totalBudget,total_remaining_lak:totalBudget-totalSpent,
-  budget_utilization_percent:totalBudget?Math.round(totalSpent/totalBudget*10000)/100:0,uncategorized_spent_lak:uncategorized,
-  needs_categorization:uncategorized>0,needs_budget,warning_count:budgets.filter(b=>b.budget_status==="WARNING").length,
-  over_budget_count:budgets.filter(b=>b.budget_status==="OVER_BUDGET").length,budgets,budget_count:budgets.length};
 };
 
 async function geminCloudOwnerSession(){
