@@ -705,7 +705,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <div class="card statistics-card">
     <b class="stats-title">Income vs Expense</b>
     <div class="stats-legend"><span><i class="legend-income"></i>Income</span><span><i class="legend-expense"></i>Expense</span></div>
-    <div id="cashFlowChart" class="chart-area"><p class="muted">Choose a period and analyze to view your chart.</p></div>
+    <div id="cashFlowChart" class="chart-area"><p class="muted">Loading monthly cash flow…</p></div>
     <div class="chart-foot"><span>Monthly overview</span><span id="chartPeriod">LAK equivalent</span></div>
   </div>
   <div class="stats-kpis" id="statsKpis">
@@ -715,7 +715,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   </div>
   <div class="card spending-card" id="spendingPanel" style="display:none">
     <div class="section-heading"><div><h3>Spending Breakdown</h3><small>By category</small></div></div>
-    <div id="spendingDonut" class="donut-wrap"><div class="donut-empty">Analyze<br>financials</div></div>
+    <div id="spendingDonut" class="donut-wrap"><div class="donut-empty">Loading<br>spending…</div></div>
     <div id="spendingLegend" class="spending-legend"></div>
   </div>
 </section>
@@ -731,8 +731,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <input id="insightFrom" type="date" value="2026-12-01">
   <label>To Date</label>
   <input id="insightTo" type="date" value="2026-12-31">
-  <button class="green" type="button" onclick="loadFinancialInsights()">Analyze Financials</button>
-  <div id="financialInsights"><p class="muted">Choose a period and tap Analyze Financials.</p></div>
+  <div id="financialInsights"><p class="muted">Loading financial details…</p></div>
 </div>
 
 <div class="card" id="reportsCard">
@@ -953,6 +952,10 @@ let manualExpenseCategories=[];
 let incomingPreview=null;
 let incomingBudgetResult=null;
 let incomingInsightsResult=null;
+let financialInsightsLoadedKey="";
+let financialInsightsLoadingKey="";
+let financialInsightsLoadPromise=null;
+let financialInsightsRequestId=0;
 const dashboardInitialPeriod={"year":2026,"month":12};
 let incomingTransactionAudit=null;
 function esc(v){
@@ -1169,15 +1172,36 @@ function switchStatsTab(tab){
  cashTab.classList.toggle("active",showBudget);
  spendingTab.classList.toggle("active",showSpending);
  if(showSpending&&spending)spending.scrollIntoView({behavior:"smooth",block:"nearest"});
+ if(showSpending&&!financialInsightsLoadedKey)loadFinancialInsights();
  if(showBudget&&!budgetRenderCache)loadBudget();
 }
-async function loadFinancialInsights(){
- const from_date=document.getElementById("insightFrom").value,to_date=document.getElementById("insightTo").value;
- if(!from_date||!to_date||from_date>to_date){alert("Please select a valid date range.");return;}
- try{const b=document.querySelector('[onclick="loadFinancialInsights()"]');if(b){b.disabled=true;b.textContent="Analyzing…";}
-  const data=await window.geminCloudLoadFinancialInsights(from_date,to_date);renderFinancialInsights(data);showGeminToast("Charts updated from Cloud.");
- }catch(e){showGeminToast("Could not analyze Cloud data: "+(e.message||String(e)));}
- finally{const b=document.querySelector('[onclick="loadFinancialInsights()"]');if(b){b.disabled=false;b.textContent="Analyze Financials";}}
+async function loadFinancialInsights(force=false){
+ const fromEl=document.getElementById("insightFrom"),toEl=document.getElementById("insightTo");
+ const from_date=fromEl?.value,to_date=toEl?.value,target=document.getElementById("financialInsights");
+ if(!from_date||!to_date||from_date>to_date){if(target)target.innerHTML='<p class="muted">Select a valid date range.</p>';return false;}
+ const key=from_date+"|"+to_date;
+ if(!force&&financialInsightsLoadedKey===key)return true;
+ if(financialInsightsLoadingKey===key&&financialInsightsLoadPromise)return financialInsightsLoadPromise;
+ const requestId=++financialInsightsRequestId;
+ financialInsightsLoadingKey=key;
+ if(target)target.innerHTML='<p class="muted">Loading financial details from Cloud…</p>';
+ const task=(async()=>{
+  try{
+   const readyUntil=Date.now()+10000;
+   while(typeof window.geminCloudLoadFinancialInsights!=="function"&&Date.now()<readyUntil)await new Promise(resolve=>setTimeout(resolve,150));
+   if(typeof window.geminCloudLoadFinancialInsights!=="function")throw new Error("Cloud Financial Insights is not ready. Reload the page and try again.");
+   const data=await window.geminCloudLoadFinancialInsights(from_date,to_date);
+   if(requestId!==financialInsightsRequestId)return false;
+   renderFinancialInsights(data);financialInsightsLoadedKey=key;return true;
+  }catch(e){
+   if(requestId===financialInsightsRequestId&&target)target.innerHTML='<p class="muted">Could not load financial data: '+esc(e.message||String(e))+'</p><button type="button" class="green" onclick="loadFinancialInsights(true)">Try Again</button>';
+   return false;
+  }finally{
+   if(requestId===financialInsightsRequestId){financialInsightsLoadingKey="";financialInsightsLoadPromise=null;}
+  }
+ })();
+ financialInsightsLoadPromise=task;
+ return task;
 }
 async function exportFinancialReport(){
  const from_date=document.getElementById("reportFrom").value,to_date=document.getElementById("reportTo").value;
@@ -2425,17 +2449,22 @@ catch (e) {
 
 try { updateCurrencies(); } catch(e) { console.error("Currency form init:",e); }
 try { updateManualCategories(); } catch(e) { console.error("Manual category init:",e); }
-switchStatsTab(readDashboardPreference("default_stats_view","spending")==="budget"?"budget":"spending");
+const insightsNow=new Date(),insightsYear=insightsNow.getFullYear(),insightsMonth=insightsNow.getMonth();
+const insightsFrom=document.getElementById("insightFrom"),insightsTo=document.getElementById("insightTo");
 if(incomingInsightsResult){
-  document.getElementById("insightFrom").value=incomingInsightsResult.from_date;
-  document.getElementById("insightTo").value=incomingInsightsResult.to_date;
-  renderFinancialInsights(incomingInsightsResult);
+ if(insightsFrom)insightsFrom.value=incomingInsightsResult.from_date;
+ if(insightsTo)insightsTo.value=incomingInsightsResult.to_date;
+ renderFinancialInsights(incomingInsightsResult);
+ financialInsightsLoadedKey=incomingInsightsResult.from_date+"|"+incomingInsightsResult.to_date;
 }else{
-  renderFinancialInsights(null);
-  // Load current-month KPIs and charts automatically on first dashboard open.
-  // This calls the existing read-only SQLite insights operation; no data is written.
-  // GitHub Pages requires an explicit user tap before opening the local Scriptable bridge.
+ const pad=n=>String(n).padStart(2,"0");
+ if(insightsFrom)insightsFrom.value=insightsYear+"-"+pad(insightsMonth+1)+"-01";
+ if(insightsTo)insightsTo.value=insightsYear+"-"+pad(insightsMonth+1)+"-"+pad(new Date(insightsYear,insightsMonth+1,0).getDate());
+ renderFinancialInsights(null);
 }
+if(insightsFrom)insightsFrom.addEventListener("change",()=>loadFinancialInsights(true));
+if(insightsTo)insightsTo.addEventListener("change",()=>loadFinancialInsights(true));
+switchStatsTab(readDashboardPreference("default_stats_view","spending")==="budget"?"budget":"spending");
 document.getElementById("newBudgetYear").value =
   dashboardInitialPeriod.year;
 
