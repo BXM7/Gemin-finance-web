@@ -544,6 +544,20 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  .budget-category-arrow{font-size:16px}
  .budget-category-detail{padding:0 10px 10px 42px}
 }
+@media(max-width:480px){
+ #budgetDashboard .budget-category-row{min-height:0!important}
+ #budgetDashboard .budget-category-main{display:grid!important;grid-template-columns:minmax(0,118px) minmax(0,1fr) 10px!important;gap:6px!important;align-items:center!important;padding:7px 8px!important;min-height:0!important;height:auto!important}
+ #budgetDashboard .budget-category-identity{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important}
+ #budgetDashboard .budget-category-icon{flex:0 0 28px!important;width:28px!important;height:30px!important;min-width:28px!important;border-radius:8px!important;font-size:17px!important}
+ #budgetDashboard .budget-category-copy{min-width:0!important}
+ #budgetDashboard .budget-category-name{display:block!important;font-size:11px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important}
+ #budgetDashboard .budget-category-sub{display:block!important;font-size:8px!important;line-height:1.1!important;margin-top:3px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #budgetDashboard .budget-category-meter{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;gap:2px!important;height:32px!important;min-height:32px!important;padding:0 5px!important;border-radius:18px!important;align-items:center!important}
+ #budgetDashboard .budget-meter-spent,#budgetDashboard .budget-meter-remaining{font-size:8px!important;line-height:1!important;white-space:nowrap!important}
+ #budgetDashboard .budget-meter-percent{font-size:9px!important;line-height:1!important}
+ #budgetDashboard .budget-category-arrow{font-size:15px!important;line-height:1!important}
+ #budgetDashboard .budget-category-detail{padding:0 9px 9px 42px!important}
+}
 </style>
 <style>
 /* BUILD 12.5 — Charts naming and prominent standalone view switch */
