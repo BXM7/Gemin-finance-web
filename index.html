@@ -3860,12 +3860,44 @@ document.getElementById("setupMappingList").addEventListener("click",async e=>{
  const b=e.target.closest("[data-map-toggle]");if(!b)return;
  try{await setupSession();const {error}=await setupDb.from("gemin_source_app_mappings").update({is_active:b.dataset.next==="true",updated_at:new Date().toISOString()}).eq("mapping_id",b.dataset.mapToggle).eq("owner_id",setupOwner.id);if(error)throw error;await setupLoad();}catch(e){setupSay(e.message||String(e));}
 });
+const setupRuleCategorySelect=document.getElementById("setupRuleCategory");
+const setupRuleDirectionSelect=document.getElementById("setupRuleDirection");
+setupRuleCategorySelect.addEventListener("change",()=>{
+ const selected=setupCategories.find(c=>c.category_id===setupRuleCategorySelect.value);
+ if(selected)setupRuleDirectionSelect.value=selected.flow_type==="INCOME"?"IN":"OUT";
+});
 document.getElementById("setupAddRule").addEventListener("click",async()=>{
- try{await setupSession();const source=document.getElementById("setupRuleSource").value.trim()||null,direction=document.getElementById("setupRuleDirection").value,matchType=document.getElementById("setupRuleMatchType").value,matchText=document.getElementById("setupRuleText").value.trim(),categoryId=document.getElementById("setupRuleCategory").value;
- if(!matchText||!categoryId)throw new Error("Enter matching text and select a category.");
- const cat=setupCategories.find(c=>c.category_id===categoryId);if(!cat||cat.flow_type!==(direction==="IN"?"INCOME":"EXPENSE"))throw new Error("Category flow type must match the selected money direction.");
- const {error}=await setupDb.from("gemin_category_rules").insert({owner_id:setupOwner.id,source_app:source,direction,match_type:matchType,match_text:matchText,category_id:categoryId,priority:100,is_active:true});
- if(error)throw error;document.getElementById("setupRuleText").value="";await setupLoad();setupSay("Category rule added. Matching notifications will still require Review confirmation.");}catch(e){setupSay(e.message||String(e));}
+ const button=document.getElementById("setupAddRule");
+ button.disabled=true;
+ button.textContent="Saving…";
+ setupSay("Saving category rule…");
+ try{
+  await setupSession();
+  const source=document.getElementById("setupRuleSource").value.trim()||null;
+  const matchType=document.getElementById("setupRuleMatchType").value;
+  const matchText=document.getElementById("setupRuleText").value.trim();
+  const categoryId=setupRuleCategorySelect.value;
+  if(!matchText)throw new Error("Enter the text or phrase to match.");
+  if(!categoryId)throw new Error("Select a category first.");
+  const cat=setupCategories.find(c=>c.category_id===categoryId);
+  if(!cat||cat.status!=="ACTIVE"||Number(cat.is_active)===0)throw new Error("The selected category is not active. Refresh and choose an active category.");
+  // Category flow is authoritative: align direction automatically to prevent an invisible mismatch.
+  const direction=cat.flow_type==="INCOME"?"IN":"OUT";
+  setupRuleDirectionSelect.value=direction;
+  const {error}=await setupDb.from("gemin_category_rules").insert({
+   owner_id:setupOwner.id,source_app:source,direction,match_type:matchType,
+   match_text:matchText,category_id:categoryId,priority:100,is_active:true
+  });
+  if(error)throw error;
+  document.getElementById("setupRuleText").value="";
+  await setupLoad();
+  setupSay("Category rule added successfully. Matching notifications will still require Review confirmation.");
+ }catch(e){
+  setupSay("Could not add category rule: "+(e.message||String(e)));
+ }finally{
+  button.disabled=false;
+  button.textContent="+ Add Category Rule";
+ }
 });
 document.getElementById("setupRuleList").addEventListener("click",async e=>{
  const t=e.target.closest("[data-rule-toggle]"),d=e.target.closest("[data-rule-delete]");if(!t&&!d)return;
