@@ -2039,7 +2039,8 @@ async function loadBudget(){
  }catch(error){
   if(requestId!==budgetLoadRequestId)return false;
   const message=error?.message||String(error)||"Unknown error";
-  target.innerHTML='<div class="budget-empty" style="text-align:center;padding:22px 14px"><div style="font-weight:700;color:#d65364;margin-bottom:8px">Could not load Budget</div><div class="muted" style="margin-bottom:14px">'+escapeHtml(message)+'</div><button type="button" class="primary-button" onclick="loadBudget()">↻ Try again</button></div>';
+  const safeMessage=String(message).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  target.innerHTML='<div class="budget-empty" style="text-align:center;padding:22px 14px"><div style="font-weight:700;color:#d65364;margin-bottom:8px">Could not load Budget</div><div class="muted" style="margin-bottom:14px">'+safeMessage+'</div><button type="button" onclick="loadBudget()" style="border:0;border-radius:12px;padding:11px 18px;background:#e4efff;color:#2868cf;font-weight:700">↻ Try again</button></div>';
   showGeminToast("Could not load Budget: "+message);
   return false;
  }
