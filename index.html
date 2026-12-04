@@ -118,7 +118,7 @@ body{background:#0b1020;padding:14px 14px 94px;color:#f7f8ff}
 .donut-wrap{width:154px;height:154px;border-radius:50%;margin:12px auto;display:grid;place-items:center;background:conic-gradient(#34405c 0 100%)}
 .donut-wrap:before{content:"";width:112px;height:112px;border-radius:50%;background:#1a2440;grid-area:1/1}
 .donut-empty{grid-area:1/1;z-index:1;text-align:center;color:#9ba7c4;font-size:10px}
-.donut-center{grid-area:1/1;z-index:1;text-align:center;font-size:18px;font-weight:800}.donut-center small{display:block;font-size:9px;color:#9ba7c4;font-weight:500}
+.donut-center{grid-area:1/1;z-index:1;text-align:center;color:#fff;font-weight:800;max-width:108px;font-variant-numeric:tabular-nums}.donut-center strong{display:block;font-size:15px;line-height:1.15;letter-spacing:-.35px;white-space:nowrap}.donut-center small{display:block;margin-top:4px;font-size:9px;line-height:1.1;color:#aab6d0;font-weight:500}
 .spending-legend{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .spending-legend div{font-size:9px;color:#c2cbe0;display:flex;align-items:center;gap:5px}
 .spending-legend i{width:7px;height:7px;border-radius:3px;display:inline-block;flex:0 0 auto}
@@ -1024,7 +1024,7 @@ function renderFinancialInsights(data){
   let cumulative=0,stops=[];
   cats.forEach((c,i)=>{const pct=Number(c.total_lak||0)/expense*100;stops.push(palette[i%palette.length]+' '+cumulative.toFixed(1)+'% '+(cumulative+pct).toFixed(1)+'%');cumulative+=pct;});
   document.getElementById("spendingDonut").style.background='conic-gradient('+stops.join(',')+')';
-  document.getElementById("spendingDonut").innerHTML='<div class="donut-center">'+money(expense)+'<small>LAK spent</small></div>';
+  document.getElementById("spendingDonut").innerHTML='<div class="donut-center"><strong>'+money(expense)+'</strong><small>Total expense · LAK</small></div>';
   document.getElementById("spendingLegend").innerHTML=cats.map((c,i)=>'<div><i style="background:'+palette[i%palette.length]+'"></i>'+esc(c.category_name||'Other')+' · '+(Number(c.total_lak||0)/expense*100).toFixed(0)+'%</div>').join('');
  } else {
   document.getElementById("spendingDonut").style.background='conic-gradient(#34405c 0 100%)';
@@ -3605,7 +3605,7 @@ window.geminCloudLoadFinancialInsights=async function(fromDate,toDate){
  ]);
  if(tr.error)throw tr.error;if(ar.error)throw ar.error;if(cr.error)throw cr.error;
  const accountNames=new Map((ar.data||[]).map(a=>[String(a.account_id),a]));
- const categoryNames=new Map((cr.data||[]).map(c=>[String(c.category_id),c]));
+ const categoryNames=new Map((cr.data||[]).map(c=>[String(c.category_id),String(c.category_name||"Uncategorized")]));
  let income=0,expense=0,incomeCount=0,expenseCount=0;const months=new Map(),cats=new Map(),accts=new Map();
  (tr.data||[]).forEach(t=>{
   const cls=t.report_class,amount=Number(t.amount_lak||0),period=String(t.occurred_at||"").slice(0,7);
