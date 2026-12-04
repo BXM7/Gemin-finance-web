@@ -2017,20 +2017,37 @@ function addBudget() {
     showGeminToast("Budget save failed: "+(error.message||String(error)));
   });
 }
-function loadBudget(){
+let budgetLoadRequestId=0;
+async function loadBudget(){
+ const requestId=++budgetLoadRequestId;
  const period=budgetPeriod();
  const yearField=document.getElementById("newBudgetYear"),monthField=document.getElementById("newBudgetMonth");
+ const target=document.getElementById("budgetDashboard");
  if(yearField)yearField.value=period.year;if(monthField)monthField.value=period.month;
- if(typeof window.geminCloudLoadBudget==="function"){
-  window.geminCloudLoadBudget(period).then(data=>renderBudget(data)).catch(error=>showGeminToast("Could not load Budget: "+(error.message||String(error))));
-  return;
+ if(!target)return;
+ if(typeof window.geminCloudLoadBudget!=="function"){
+  target.innerHTML='<div class="budget-empty">Cloud Budget is not ready. Please reload the page and try again.</div>';
+  return false;
  }
- showGeminToast("Cloud Budget is not ready. Reload Safari and try again.");
+ target.innerHTML='<p class="muted">Loading budget overview…</p>';
+ try{
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Budget request timed out after 15 seconds. Check your connection and try again.")),15000));
+  const data=await Promise.race([window.geminCloudLoadBudget(period),timeout]);
+  if(requestId!==budgetLoadRequestId)return false;
+  renderBudget(data);
+  return true;
+ }catch(error){
+  if(requestId!==budgetLoadRequestId)return false;
+  const message=error?.message||String(error)||"Unknown error";
+  target.innerHTML='<div class="budget-empty" style="text-align:center;padding:22px 14px"><div style="font-weight:700;color:#d65364;margin-bottom:8px">Could not load Budget</div><div class="muted" style="margin-bottom:14px">'+escapeHtml(message)+'</div><button type="button" class="primary-button" onclick="loadBudget()">↻ Try again</button></div>';
+  showGeminToast("Could not load Budget: "+message);
+  return false;
+ }
 }
 
 async function checkBudgetAlerts(){
- try{await loadBudget();showGeminToast("Budget refreshed from Cloud.");}
- catch(e){showGeminToast("Budget refresh failed: "+(e.message||String(e)));}
+ const loaded=await loadBudget();
+ if(loaded)showGeminToast("Budget refreshed from Cloud.");
 }
 
 
