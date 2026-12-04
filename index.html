@@ -2060,7 +2060,7 @@ async function checkBudgetAlerts(){
 
 let budgetRenderCache=null;
 let budgetActiveView="overview";
-const budgetCategoryIcons={"food":"🍜","food & dining":"🍜","daily":"🧺","transport":"🚌","transportation":"🚌","social":"🥂","housing":"⌂","clothing":"👕","entertainment":"🎬","beauty":"✂","medical":"✚","healthcare":"✚","bills & utilities":"⚡","shopping":"🛍","family":"♧","personal care goods":"🧴","uncategorized":"•"};
+const budgetCategoryIcons={"food":"🍔","food & dining":"🍔","daily":"🧺","transport":"🚌","transportation":"🚌","social":"🥂","housing":"⌂","clothing":"👕","entertainment":"🎬","beauty":"✂","medical":"✚","healthcare":"✚","bills & utilities":"⚡","shopping":"🛍","family":"♧","personal care goods":"🧴","uncategorized":"•"};
 function budgetIcon(name){return budgetCategoryIcons[String(name||"").toLowerCase()]||"◈";}
 function toggleBudgetMenu(){const menu=document.getElementById("budgetMenu");if(menu)menu.style.display=menu.style.display==="none"?"block":"none";}
 function toggleBudgetEditor(show){const editor=document.getElementById("budgetEditor");if(editor)editor.style.display=show?"block":"none";if(show)document.getElementById("budgetCategory")?.scrollIntoView({behavior:"smooth",block:"center"});}
