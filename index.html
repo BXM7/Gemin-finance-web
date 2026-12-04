@@ -506,14 +506,19 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 .budget-category-list{border:1px solid #e5edf8;border-radius:16px;overflow:hidden;background:#fff}
 .budget-category-list-heading{display:flex;align-items:center;justify-content:space-between;padding:13px 14px;background:#edf4ff;color:#2e68bb;font-weight:750;font-size:14px}
 .budget-category-row{border-top:1px solid #edf1f7;background:#fff}
-.budget-category-main{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) auto 18px;gap:9px;align-items:center;padding:13px 10px;border:0;background:#fff;color:#263957;text-align:left;margin:0;border-radius:0}
-.budget-category-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#eef4ff;color:#3478df;font-size:19px}
-.budget-category-name{font-weight:750;font-size:13px;overflow-wrap:anywhere}
-.budget-category-sub{display:block;color:#8794aa;font-size:11px;margin-top:3px}
-.budget-category-amount{text-align:right;font-size:12px;font-weight:700;color:#263957;white-space:nowrap}
-.budget-category-status{display:block;font-size:10px;font-weight:600;color:#8291a8;margin-top:3px}
-.budget-category-arrow{color:#3478df;font-size:19px}
-.budget-category-detail{padding:0 14px 14px 57px;background:#fbfdff}
+.budget-category-main{width:100%;display:grid;grid-template-columns:minmax(112px,.78fr) minmax(0,1.22fr) 12px;gap:9px;align-items:center;padding:13px 10px;border:0;background:#fff;color:#263957;text-align:left;margin:0;border-radius:0}
+.budget-category-identity{min-width:0;display:flex;align-items:center;gap:9px}
+.budget-category-copy{min-width:0;display:block}
+.budget-category-icon{flex:0 0 38px;width:38px;height:42px;border-radius:12px;display:grid;place-items:center;background:#fff1f6;color:#3478df;font-size:25px}
+.budget-category-name{display:block;font-weight:750;font-size:14px;overflow-wrap:anywhere;line-height:1.2}
+.budget-category-sub{display:block;color:#8794aa;font-size:11px;margin-top:5px;line-height:1.25}
+.budget-category-meter{height:48px;min-width:0;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;padding:0 9px;border-radius:28px;background:#f3f5f9;overflow:hidden;color:#29364d;font-variant-numeric:tabular-nums}
+.budget-meter-fill{position:absolute;inset:0 auto 0 0;max-width:100%;background:#f06a9e;border-radius:28px;opacity:.95}
+.budget-meter-spent,.budget-meter-percent,.budget-meter-remaining{position:relative;z-index:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:11px;font-weight:650}
+.budget-meter-percent{text-align:center;font-size:12px}
+.budget-meter-remaining{text-align:right}
+.budget-category-arrow{color:#e85f96;font-size:21px;text-align:right}
+.budget-category-detail{padding:0 14px 14px 58px;background:#fbfdff}
 .budget-category-detail[hidden]{display:none}
 .budget-detail-line{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #edf2f8;color:#77869e;font-size:12px}
 .budget-detail-line b{color:#263957;text-align:right}
@@ -526,7 +531,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 .budget-editor label{display:block;margin:10px 0 5px;color:#74839c;font-size:12px}
 .budget-editor input,.budget-editor select{width:100%;box-sizing:border-box}
 .budget-empty{padding:18px;text-align:center;color:#8492a9;font-size:13px}
-@media(max-width:390px){.budget-hero{grid-template-columns:96px 1fr;gap:11px;padding:12px}.budget-ring{width:92px;height:92px}.budget-ring:before{inset:10px}.budget-hero-values .budget-spent{font-size:17px}.budget-summary-tile{padding:9px 7px}.budget-category-main{grid-template-columns:34px minmax(0,1fr) auto 14px;gap:7px;padding:12px 8px}.budget-category-icon{width:32px;height:32px}}
+@media(max-width:390px){.budget-hero{grid-template-columns:96px 1fr;gap:11px;padding:12px}.budget-ring{width:92px;height:92px}.budget-ring:before{inset:10px}.budget-hero-values .budget-spent{font-size:17px}.budget-summary-tile{padding:9px 7px}.budget-category-main{grid-template-columns:minmax(105px,.78fr) minmax(0,1.22fr) 10px;gap:6px;padding:12px 7px}.budget-category-identity{gap:6px}.budget-category-icon{flex-basis:32px;width:32px;height:36px;font-size:21px}.budget-category-name{font-size:12px}.budget-category-sub{font-size:9px}.budget-category-meter{height:43px;gap:3px;padding:0 6px}.budget-meter-spent,.budget-meter-remaining{font-size:9px}.budget-meter-percent{font-size:10px}.budget-category-arrow{font-size:18px}}
 </style>
 <style>
 /* BUILD 12.5 — Charts naming and prominent standalone view switch */
@@ -2117,7 +2122,8 @@ function renderBudget(data){
    const name=b.category_name||"Uncategorized",spent=Number(b.spent_lak||0),limit=Number(b.budget_lak||0),left=Number(b.remaining_lak??(limit-spent)),usage=Number(b.usage_percent||(limit>0?spent/limit*100:0)),bar=Math.max(0,Math.min(100,usage));
    const status=b.budget_status||"NOT_SET",statusText=!b.has_budget?"Not set":status==="OVER_BUDGET"?"Over budget":status==="WARNING"?"Warning":"On track";
    const tone=status==="OVER_BUDGET"?"over":status==="WARNING"?"warning":"";
-   html+='<div class="budget-category-row"><button type="button" class="budget-category-main" aria-expanded="false" onclick="toggleBudgetCategory('+i+',this)"><span class="budget-category-icon">'+budgetIcon(name)+'</span><span><span class="budget-category-name">'+esc(name)+'</span><span class="budget-category-sub">'+(b.has_budget?'Budget '+money(limit)+' LAK':'No budget set')+'</span></span><span class="budget-category-amount">'+(b.has_budget?money(spent)+' LAK':'Not Set')+'<span class="budget-category-status">'+statusText+'</span></span><span class="budget-category-arrow">›</span></button><div class="budget-category-detail" id="budgetCategoryDetail'+i+'" hidden><div class="budget-detail-line"><span>Actual spending</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Category budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Used</span><b>'+money(usage)+'%</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div></div></div>';
+    const safePct=b.has_budget?bar:0,spentLabel=money(spent),remainingLabel=b.has_budget?money(Math.abs(left)):"—";
+    html+='<div class="budget-category-row"><button type="button" class="budget-category-main" aria-expanded="false" onclick="toggleBudgetCategory('+i+',this)"><span class="budget-category-identity"><span class="budget-category-icon">'+budgetIcon(name)+'</span><span class="budget-category-copy"><span class="budget-category-name">'+esc(name)+'</span><span class="budget-category-sub">'+(b.has_budget?money(limit)+' LAK budget':'No budget set')+'</span></span></span><span class="budget-category-meter"><span class="budget-meter-fill" style="width:'+safePct+'%"></span><span class="budget-meter-spent">'+spentLabel+'</span><b class="budget-meter-percent">'+(b.has_budget?Math.round(usage):0)+'%</b><span class="budget-meter-remaining">'+remainingLabel+'</span></span><span class="budget-category-arrow">›</span></button><div class="budget-category-detail" id="budgetCategoryDetail'+i+'" hidden><div class="budget-detail-line"><span>Actual spending</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Category budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Used</span><b>'+money(usage)+'%</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div><div class="budget-detail-line"><span>Status</span><b>'+statusText+'</b></div></div></div>';
   });
   html+='</div>';
  }else{
