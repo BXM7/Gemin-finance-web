@@ -2590,6 +2590,17 @@ function initializeDashboardTabs(){
   if(node===root||node===nav||node.tagName==='SCRIPT'||node.id==='monthPickerOverlay'||node.id==='dashboardSettingsOverlay'||node.id==='manualEntryOverlay'||node.id==='accountManagerOverlay')return;
   if(node.parentElement===body)panels.more.appendChild(node);
  });
+ // Dedicated destructive reset panel. Financial data only; app configuration stays intact.
+ if(!document.getElementById("geminResetDataCard")){
+  const resetCard=document.createElement("section");
+  resetCard.id="geminResetDataCard";
+  resetCard.style.cssText="margin:18px 0;padding:18px;border:1px solid #f1c9d0;border-radius:18px;background:#fff";
+  resetCard.innerHTML=
+   '<div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:#fff0f2;color:#c43c55;display:grid;place-items:center;font-size:20px">↻</span><div><b style="color:#172642;font-size:16px">Reset &amp; Rebuild</b><small style="display:block;color:#71819a;margin-top:3px">Clear financial records and start again</small></div></div>'+
+   '<p style="font-size:12px;line-height:1.55;color:#71819a;margin:12px 0">Remove all accounts, transactions, balance adjustments and old notification reviews. Your GEMIN system, categories, rules, exchange rates, budgets and Smart Learning remain.</p>'+
+   '<button type="button" onclick="window.geminOpenResetDataDialog()" style="width:100%;padding:13px;border:0;border-radius:12px;background:#c43c55;color:#fff;font-weight:800">Reset all financial data</button>';
+  panels.more.appendChild(resetCard);
+ }
  if(nav){
   nav.innerHTML=''+
    '<button class="active" type="button" onclick="showDashboardTab(\'ledger\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v13H7a2 2 0 0 1-2-2z"/><path d="M8 4.5v15.3M9.5 8h5M9.5 11h4"/><path d="m14.5 15.5 4.7-4.7 1.5 1.5-4.7 4.7-2.1.6z"/></svg></span>Ledger</button>'+
@@ -3755,6 +3766,50 @@ async function loadGeminCloudLedger(){
  window.geminApplyCloudLedger({accounts:accountRows,allAccounts:allAccountRows,transactions:tx,adjustments,totals,categories:cr.data||[]});
 }
 window.geminRefreshCloudLedger=loadGeminCloudLedger;
+window.geminCloseResetDataDialog=function(){
+ const overlay=document.getElementById("geminResetDataOverlay");
+ if(overlay)overlay.remove();
+};
+window.geminOpenResetDataDialog=function(){
+ if(document.getElementById("geminResetDataOverlay"))return;
+ const overlay=document.createElement("div");
+ overlay.id="geminResetDataOverlay";
+ overlay.style.cssText="position:fixed;inset:0;z-index:50000;background:rgba(15,29,51,.58);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+ overlay.innerHTML=
+  '<div role="dialog" aria-modal="true" aria-labelledby="geminResetDataTitle" style="width:100%;max-width:480px;background:#fff;border-radius:20px;padding:20px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.25)">'+
+   '<div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px;color:#c43c55">⚠</span><b id="geminResetDataTitle" style="font-size:18px;color:#172642">Reset all financial data?</b></div>'+
+   '<p style="font-size:13px;line-height:1.55;color:#5e6f88;margin:14px 0">This permanently deletes all accounts, transactions, transfers, balance adjustments, Needs Review items and old Cloud Inbox notifications.</p>'+
+   '<div style="padding:12px;border-radius:12px;background:#f1f7ff;color:#355273;font-size:12px;line-height:1.6"><b>Will be kept:</b><br>Categories · Category Rules · Bank/App Mappings · Exchange Rates · Budgets · Smart Learning · All app features and settings</div>'+
+   '<label for="geminResetDataPhrase" style="display:block;margin:16px 0 6px;color:#5e6f88;font-size:12px;font-weight:700">Type RESET ALL to unlock the reset button</label>'+
+   '<input id="geminResetDataPhrase" autocomplete="off" autocapitalize="characters" placeholder="RESET ALL" style="width:100%;box-sizing:border-box;padding:13px;border:1px solid #ccd8e8;border-radius:11px;font-size:16px;color:#172642;background:#fff">'+
+   '<div id="geminResetDataStatus" role="status" style="min-height:18px;margin-top:8px;color:#c43c55;font-size:12px"></div>'+
+   '<div style="display:flex;gap:9px;margin-top:12px"><button type="button" onclick="window.geminCloseResetDataDialog()" style="flex:1;padding:13px;border:1px solid #d7e1ee;border-radius:11px;background:#fff;color:#34445d;font-weight:700">Cancel</button><button type="button" id="geminResetDataConfirm" disabled style="flex:1;padding:13px;border:0;border-radius:11px;background:#c43c55;color:#fff;font-weight:800;opacity:.45">Delete permanently</button></div>'+
+  '</div>';
+ document.body.appendChild(overlay);
+ const input=overlay.querySelector("#geminResetDataPhrase");
+ const button=overlay.querySelector("#geminResetDataConfirm");
+ const status=overlay.querySelector("#geminResetDataStatus");
+ input.addEventListener("input",()=>{const ready=input.value.trim()==="RESET ALL";button.disabled=!ready;button.style.opacity=ready?"1":".45";});
+ button.addEventListener("click",async()=>{
+  if(input.value.trim()!=="RESET ALL")return;
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError){status.textContent=sessionError.message;return;}
+  if(!session||String(session.user?.email||"").toLowerCase()!==OWNER){status.textContent="Sign in with the authorized GEMIN owner account first.";return;}
+  button.disabled=true;input.disabled=true;status.style.color="#176fe0";status.textContent="Resetting financial records securely…";
+  try{
+   const {data,error}=await db.rpc("gemin_reset_financial_data");
+   if(error)throw error;
+   if(!data||data.ok!==true)throw new Error("Reset did not return a successful confirmation.");
+   await loadGeminCloudLedger();
+   window.geminCloseResetDataDialog();
+   const summary="Reset complete. Deleted: "+Number(data.accounts_deleted||0)+" accounts, "+Number(data.transactions_deleted||0)+" transactions, "+Number(data.adjustments_deleted||0)+" balance adjustments, "+Number(data.reviews_deleted||0)+" review items and "+Number(data.inbox_queue_deleted||0)+" inbox records.";
+   if(typeof showGeminToast==="function")showGeminToast(summary);else alert(summary);
+   showDashboardTab("ledger");
+  }catch(error){
+   input.disabled=false;button.disabled=false;button.style.opacity="1";status.style.color="#c43c55";status.textContent=error?.message||String(error);
+  }
+ });
+};
 loadGeminCloudLedger().catch(e=>{console.error("GEMIN Cloud Ledger load failed",e);const n=document.getElementById("heroBalanceNote");if(n)n.textContent="Cloud Ledger error · "+(e.message||String(e));});
 db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED")setTimeout(()=>loadGeminCloudLedger().catch(console.error),0);});
 </script>
