@@ -77,6 +77,8 @@ async function loadOptions(){
 }
 async function saveReviewChoice(reviewId,field,value){
  const patch={};patch[field]=value||null;
+ // Only a deliberate category change by the owner is eligible for Smart Learning.
+ if(field==="category_id")patch.category_user_selected=true;
  const {error}=await supabase.from("gemin_transaction_reviews").update(patch).eq("review_id",reviewId).eq("review_status","PENDING");
  if(error)throw error;
 }
