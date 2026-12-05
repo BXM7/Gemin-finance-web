@@ -109,6 +109,10 @@ async function refresh(){
    if(!confirm("Confirm this notification and create one Ledger transaction?"))return;
    const btn=e.currentTarget;btn.disabled=true;status.textContent="Confirming atomically…";
    try{
+    // Pressing Confirm is an explicit owner approval of the currently selected category.
+    const {error:selectionError}=await supabase.from("gemin_transaction_reviews")
+     .update({category_user_selected:true}).eq("review_id",id).eq("review_status","PENDING");
+    if(selectionError)throw selectionError;
     const token=await getToken();
     const response=await fetch(URL+"/functions/v1/gemin-confirm",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({review_id:id})});
     const result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||"Confirmation failed");
