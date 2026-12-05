@@ -3506,13 +3506,28 @@ window.geminCloudUpdateTransaction = async function(data){
   description:data.description,occurred_at:occurred.toISOString(),updated_at:new Date().toISOString()
  };
  const {data:updated,error}=await db.from("transactions").update(patch)
-  .eq("transaction_id",data.transaction_id).eq("owner_id",session.user.id).select("transaction_id").single();
+  .eq("transaction_id",data.transaction_id).eq("owner_id",session.user.id).select("*").single();
  if(error)throw error;
  if(!updated)throw new Error("Cloud transaction was not updated.");
+ const categoryChanged=String(original.category_id||"")!==String(category.category_id);
+ const {error:auditError}=await db.from("audit_logs").insert({
+  audit_id:"AUD_EDIT_"+String(data.transaction_id)+"_"+Date.now(),
+  owner_id:session.user.id,transaction_id:data.transaction_id,action:"UPDATE_TRANSACTION",
+  old_data:original,new_data:updated,changed_at:new Date().toISOString()
+ });
+ if(auditError)console.warn("Transaction updated; audit history could not be saved:",auditError.message);
+ if(categoryChanged&&original.raw_notification){
+  const {data:learning,error:learningError}=await db.rpc("gemin_learn_merchant_category",{
+   p_owner_id:session.user.id,p_raw_notification:original.raw_notification,
+   p_category_id:category.category_id,p_direction:flow==="INCOME"?"IN":"OUT"
+  });
+  if(learningError)console.warn("Transaction updated; Smart Learning was not saved:",learningError.message);
+  else if(learning?.learned)console.info("GEMIN Smart Learning:",learning);
+ }
  editingManualTransactionId=null;
  closeManualEntry();
  await loadGeminCloudLedger();
- showGeminToast("Transaction updated in Cloud Ledger.");
+ showGeminToast(categoryChanged?"Transaction updated. Smart Learning checked.":"Transaction updated in Cloud Ledger.");
 };
 // CLOUD BUDGET ENGINE — Safari/Supabase only. No Scriptable URL bridge.
 window.geminCloudAddBudget=async function(data){
