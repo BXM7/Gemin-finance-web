@@ -1311,7 +1311,7 @@ function render(){
     const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
     const acc=safeAccounts.find(a=>a.account_id===t.account_id);
     const label=isTransfer?"TRANSFER":(isIn?"INCOME":"EXPENSE");
-    return '<button type="button" class="recent-row recent-row-button" data-transaction-id="'+esc(t.transaction_id||"")+'"><div class="recent-icon '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'⇄':(isIn?'↙':'↗'))+'</div><div class="recent-main"><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(label)+' · '+esc(acc?acc.account_name:"Account")+' · '+esc(String(t.occurred_at||"").slice(11,16))+'</small></div><div class="recent-side"><div class="recent-amount '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'':(isIn?'+':'−'))+money(t.amount)+' '+esc(t.currency||"")+'</div><small>Details ›</small></div></button>';
+    return '<button type="button" class="recent-row recent-row-button" data-transaction-id="'+esc(t.transaction_id||"")+'"><div class="recent-icon '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'⇄':(isIn?'↙':'↗'))+'</div><div class="recent-main"><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(label)+' · '+esc(acc?acc.account_name:"Account")+' · '+esc(formatLaosDateTime(t.occurred_at,false))+'</small></div><div class="recent-side"><div class="recent-amount '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'':(isIn?'+':'−'))+money(t.amount)+' '+esc(t.currency||"")+'</div><small>Details ›</small></div></button>';
    }).join("");
    return '<section class="recent-day-group"><button type="button" class="recent-day-summary" aria-expanded="true"><span class="recent-day-chevron" aria-hidden="true"></span><span class="recent-day-label">'+esc(group.label)+'</span><span class="recent-day-totals"><span class="recent-day-income">Income: '+(income.length?income.map(esc).join(" · "):"0")+'</span><span class="recent-day-expense">Expense: '+(expense.length?expense.map(esc).join(" · "):"0")+'</span></span></button><div class="recent-day-items">'+rows+'</div></section>';
   }).join("")||'<p class="muted">No transactions for the selected month.</p>';
@@ -2355,8 +2355,10 @@ function editManualTransaction(id){
  document.getElementById("manualCategory").value=t.category_id;
  document.getElementById("manualAmount").value=t.amount;
  document.getElementById("manualDescription").value=t.description||"";
- document.getElementById("manualDate").value=(t.occurred_at||"").slice(0,10);
- document.getElementById("manualTime").value=(t.occurred_at||"").slice(11,16);
+ const localParts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Vientiane",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(t.occurred_at));
+ const part=type=>localParts.find(x=>x.type===type)?.value||"";
+ document.getElementById("manualDate").value=part("year")+"-"+part("month")+"-"+part("day");
+ document.getElementById("manualTime").value=part("hour")+":"+part("minute");
  document.getElementById("manualSaveButton").textContent="Update Transaction";
  document.getElementById("manualCancelEdit").style.display="block";
  openManualEntry();
