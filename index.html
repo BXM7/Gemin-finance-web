@@ -973,7 +973,7 @@ function selectedDashboardMonthPrefix(){
  return String(p.year||"")+"-"+String(p.month||"").padStart(2,"0");
 }
 function isInSelectedDashboardMonth(t){
- return String(t.occurred_at||"").slice(0,7)===selectedDashboardMonthPrefix();
+ return transactionDayKey(t).slice(0,7)===selectedDashboardMonthPrefix();
 }
 function account(id){
  return accounts.find(a=>a.account_id===id);
@@ -1500,8 +1500,21 @@ function localDateInput(date){
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
 
+function formatLaosDateTime(value,withDate=true){
+ const d=new Date(value);
+ if(!value||Number.isNaN(d.getTime()))return "—";
+ const options=withDate
+  ?{timeZone:"Asia/Vientiane",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}
+  :{timeZone:"Asia/Vientiane",hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
+ return new Intl.DateTimeFormat("en-GB",options).format(d);
+}
 function transactionDayKey(t){
- return String(t&&t.occurred_at||"").slice(0,10)||"Unknown";
+ const value=t&&t.occurred_at;
+ const d=new Date(value);
+ if(!value||Number.isNaN(d.getTime()))return "Unknown";
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Vientiane",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);
+ const part=type=>parts.find(x=>x.type===type)?.value||"";
+ return part("year")+"-"+part("month")+"-"+part("day");
 }
 function transactionDayLabel(dayKey){
  if(!dayKey||dayKey==="Unknown")return "Date not recorded";
@@ -1555,7 +1568,7 @@ function renderAccountTransactions(){
    const txID=esc(t.transaction_id||"");
    return '<div class="account-tx-row"><button type="button" data-account-tx-id="'+txID+'">'+
     '<b>'+esc(t.description||t.transaction_type||"Transaction")+'</b>'+
-    '<div class="tx-meta">'+esc(String(t.occurred_at||"").slice(11,16))+" · "+esc(t.transaction_type||"")+" · "+esc(t.status||"")+'</div>'+
+    '<div class="tx-meta">'+esc(formatLaosDateTime(t.occurred_at,false))+" · "+esc(t.transaction_type||"")+" · "+esc(t.status||"")+'</div>'+
     '<div class="tx-amount '+amountClass+'">'+prefix+amount+'</div>'+
     '<div class="tx-meta">View details & audit history ›</div></button></div>';
   }).join("")
@@ -1580,7 +1593,7 @@ function renderHistory(){
  const filtered=transactions.filter(t=>{
   const acc=account(t.account_id);
   const cat=allCategories.find(c=>c.category_id===t.category_id);
-  const day=String(t.occurred_at||"").slice(0,10);
+  const day=transactionDayKey(t);
   const amount=Number(t.amount||0);
   const searchText=[
    t.description,t.transaction_type,t.reference_id,t.transaction_id,
@@ -1636,7 +1649,7 @@ function renderHistory(){
     (t.source_app==="MANUAL_ENTRY"&&t.status==="ACTIVE"?
      '<button class="red" onclick="cancelManualTransaction(&quot;'+esc(t.transaction_id)+'&quot;)">Cancel Transaction</button>':"");
    return '<div class="balance transaction-history-row"><b>'+esc(t.description||t.transaction_type)+'</b>'+
-    '<div class="muted">'+esc(String(t.occurred_at||"").slice(11,16))+' · '+esc(t.transaction_type||"")+
+    '<div class="muted">'+esc(formatLaosDateTime(t.occurred_at,false))+' · '+esc(t.transaction_type||"")+
     ' · '+esc(a?a.account_name:"Unknown account")+(cat?' · '+esc(cat.category_name):"")+'</div>'+
     '<div class="amount '+amountClass+'">'+prefix+money(t.amount)+' '+esc(t.currency||"")+'</div>'+
     '<div class="muted">Status: '+esc(t.status)+'</div>'+actions+'</div>';
@@ -1737,12 +1750,12 @@ function viewTransactionDetails(transactionID,auditHistory){
    '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><small style="color:#7b8aa3;font-weight:800;letter-spacing:.7px">TRANSACTION DETAIL</small><h2 id="transactionDetailTitle" style="margin:4px 0 0;color:#172642;font-size:21px">Details</h2></div><button type="button" data-detail-close style="width:38px;height:38px;border:0;border-radius:12px;background:#f1f5fa;color:#34445d;font-size:18px">✕</button></div>'+
    '<div style="padding:15px;border-radius:16px;background:#f4f8fe;margin-bottom:14px"><small style="color:#71819a">'+(isTransfer?"TRANSFER":(isIncome?"INCOME":"EXPENSE"))+' · '+escText(t.currency)+'</small><div style="font-size:25px;font-weight:850;color:'+(isTransfer?"#2676d8":(isIncome?"#20a466":"#e94d68"))+';margin-top:5px">'+(isTransfer?"":(isIncome?"+":"−"))+money(amount)+' '+escText(t.currency)+'</div><b style="display:block;color:#172642;margin-top:5px">'+escText(t.description||t.transaction_type)+'</b></div>'+
    '<div class="tx-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+
-    row("Date & Time",t.occurred_at)+row("Status",t.status)+
+    row("Date & Time",formatLaosDateTime(t.occurred_at,true))+row("Status",t.status)+
     row("Account",acc?acc.account_name:"Unknown account")+row("Category",cat?cat.category_name:"-")+
     row("Transaction Type",t.transaction_type)+row("Reference ID",t.reference_id)+
     row("Transaction ID",t.transaction_id)+row("Balance Impact",money(balanceImpact)+" "+(t.currency||""))+
     row("P&L Impact (LAK)",money(pnlImpact)+" LAK")+row("FX Rate to LAK",t.exchange_rate_to_lak)+
-    row("Created",t.created_at)+row("Last Updated",t.updated_at)+
+    row("Created",formatLaosDateTime(t.created_at,true))+row("Last Updated",formatLaosDateTime(t.updated_at,true))+
    '</div>'+
    '<section style="margin-top:18px;padding-top:14px;border-top:1px solid #e5edf7">'+
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b style="color:#172642">Audit History</b><small style="color:#7b8aa3">'+(Array.isArray(auditHistory)?auditHistory.length+" record(s)":"Not loaded")+'</small></div>'+
