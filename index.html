@@ -620,6 +620,11 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 </style><style id="gemin-icon-refresh-v4">
 .quick-icon{display:grid;place-items:center;overflow:visible}
 .quick-icon svg{width:36px;height:36px;display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(26,75,135,.2))}
+</style><style id="gemin-icon-refresh-v5">
+.budget-category-icon{overflow:visible!important;background:linear-gradient(145deg,#fff,#e5f2ff 58%,#c7e1ff)!important;border:1px solid #c3ddfa!important;box-shadow:inset 0 1.5px 0 #fff,0 4px 9px rgba(34,103,190,.2)!important}
+.budget-category-icon svg{width:32px!important;height:32px!important;overflow:visible;filter:drop-shadow(0 2px 2px rgba(22,72,137,.23))!important}
+.budget-category-heading-icon{display:inline-flex;width:20px;height:20px;vertical-align:middle;margin-right:5px}
+.budget-category-heading-icon svg{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 2px rgba(28,83,153,.22))}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -2215,7 +2220,7 @@ const budgetCategoryIcons={
 function budgetIcon(name){
  const key=String(name||"").toLowerCase();
  const path=budgetCategoryIcons[key]||'<path d="M12 3v18M3 12h18"/>';
- return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#EAF4FF" stroke="#BBD8FF"/><g fill="none" stroke="#2878D7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</g></svg>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="budget-icon-shell" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".48" stop-color="#DCEEFF"/><stop offset="1" stop-color="#8BBBF0"/></linearGradient><linearGradient id="budget-icon-core" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75B8F2"/><stop offset="1" stop-color="#1F63BC"/></linearGradient></defs><circle cx="24" cy="25" r="20" fill="#245D9D" opacity=".16"/><circle cx="24" cy="23" r="20" fill="url(#budget-icon-shell)" stroke="#FFFFFF" stroke-width="2"/><circle cx="24" cy="23" r="15" fill="url(#budget-icon-core)" stroke="#EAF7FF" stroke-width="1.5"/><g transform="translate(12 11) scale(1)" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+path+'</g><path d="M12 12q8-7 17-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>';
 }
 function toggleBudgetMenu(){const menu=document.getElementById("budgetMenu");if(menu)menu.style.display=menu.style.display==="none"?"block":"none";}
 function toggleBudgetEditor(show){const editor=document.getElementById("budgetEditor");if(editor)editor.style.display=show?"block":"none";if(show)document.getElementById("budgetCategory")?.scrollIntoView({behavior:"smooth",block:"center"});}
@@ -2271,7 +2276,7 @@ function renderBudget(data){
  html+='<div class="budget-summary-grid"><div class="budget-summary-tile"><small>Total Budget</small><b>'+money(planned)+' LAK</b></div><div class="budget-summary-tile"><small>Spent</small><b>'+money(actual)+' LAK</b></div><div class="budget-summary-tile"><small>Remaining</small><b style="color:'+(remaining>=0?'#287d61':'#d65364')+'">'+(remaining<0?'-':'')+money(Math.abs(remaining))+' LAK</b></div></div>';
  html+='<div class="budget-view-tabs" role="tablist" aria-label="Budget view"><button type="button" id="budgetOverviewTab" class="'+(budgetActiveView==="overview"?'active':'')+'" onclick="switchBudgetView(\'overview\')">Budget Overview</button><button type="button" id="budgetDetailsTab" class="'+(budgetActiveView==="details"?'active':'')+'" onclick="switchBudgetView(\'details\')">Details</button></div>';
  if(budgetActiveView==="overview"){
-  html+='<div class="budget-category-list"><div class="budget-category-list-heading"><span>▦ &nbsp; Categories ('+rows.length+')</span><span>'+overCount+' Over</span></div>';
+  html+='<div class="budget-category-list"><div class="budget-category-list-heading"><span class="budget-category-heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="budget-grid-heading" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#BDEBFF"/><stop offset="1" stop-color="#286CC5"/></linearGradient></defs><rect x="2.5" y="2.5" width="8" height="8" rx="2" fill="url(#budget-grid-heading)" stroke="#fff"/><rect x="13.5" y="2.5" width="8" height="8" rx="2" fill="url(#budget-grid-heading)" stroke="#fff"/><rect x="2.5" y="13.5" width="8" height="8" rx="2" fill="url(#budget-grid-heading)" stroke="#fff"/><rect x="13.5" y="13.5" width="8" height="8" rx="2" fill="url(#budget-grid-heading)" stroke="#fff"/></svg></span> Categories ('+rows.length+')</span><span>'+overCount+' Over</span></div>';
   if(!rows.length)html+='<div class="budget-empty">No expense categories found.</div>';
   rows.forEach((b,i)=>{
    const name=b.category_name||"Uncategorized",spent=Number(b.spent_lak||0),limit=Number(b.budget_lak||0),left=Number(b.remaining_lak??(limit-spent)),usage=Number(b.usage_percent||(limit>0?spent/limit*100:0)),bar=Math.max(0,Math.min(100,usage));
