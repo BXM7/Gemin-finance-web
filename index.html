@@ -4038,7 +4038,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOK
     <div><label for="setupCategoryName">Category name</label><input id="setupCategoryName" placeholder="e.g. Groceries"></div>
     <div><label for="setupCategoryFlow">Flow type</label><select id="setupCategoryFlow"><option value="EXPENSE">Expense</option><option value="INCOME">Income</option></select></div>
    </div>
-   <button class="setup-primary" id="setupAddCategory" type="button">+ Add Category</button>
+   <button class="setup-primary" id="setupAddCategory" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>Add Category</button>
    <div id="setupCategoryList"></div>
   </section>
   <section class="setup-section">
@@ -4049,7 +4049,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOK
     <div><label for="setupInstitution">Bank / institution name</label><input id="setupInstitution" placeholder="Must match account Bank / Provider"></div>
    </div>
    <label for="setupAliases">Aliases (comma separated)</label><input id="setupAliases" placeholder="e.g. ACLEDA Bank, ACLEDA Mobile">
-   <button class="setup-primary" id="setupAddMapping" type="button">+ Add Mapping</button>
+   <button class="setup-primary" id="setupAddMapping" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>Add Mapping</button>
    <div id="setupMappingList"></div>
   </section>
   <section class="setup-section">
@@ -4064,10 +4064,10 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOK
     <div><label for="setupRuleText">Text to match</label><input id="setupRuleText" placeholder="e.g. Fund transfer sent"></div>
    </div>
    <label for="setupRuleCategory">Category</label><select id="setupRuleCategory"></select>
-   <button class="setup-primary" id="setupAddRule" type="button">+ Add Category Rule</button>
+   <button class="setup-primary" id="setupAddRule" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>Add Category Rule</button>
    <div id="setupRuleList"></div>
   </section>
-  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" id="geminSetupRefresh">Refresh</button><button type="button" id="geminSetupDone" class="setup-primary">Done</button></div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button type="button" id="geminSetupRefresh"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>Refresh</button><button type="button" id="geminSetupDone" class="setup-primary"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12 4 4L19 6"/></svg>Done</button></div>
  </div>
 </div>
 <script type="module">
@@ -4103,7 +4103,7 @@ async function setupLoad(){
 }
 function setupRender(){
  const activeCats=setupCategories.filter(c=>c.status==="ACTIVE"&&Number(c.is_active)!==0);
- document.getElementById("setupCategoryList").innerHTML=setupCategories.map(c=>'<div class="setup-row"><b>'+setupEsc(c.category_name)+'</b><small>'+setupEsc(c.flow_type)+' · '+(c.status==="ACTIVE"&&Number(c.is_active)!==0?"Active":"Inactive")+(Number(c.is_system)===1?" · System":"")+'</small>'+(c.status==="ACTIVE"&&Number(c.is_active)!==0?'<button type="button" data-cat-edit="'+setupEsc(c.category_id)+'">Rename</button><button type="button" data-cat-off="'+setupEsc(c.category_id)+'">Deactivate</button>':'<button type="button" data-cat-on="'+setupEsc(c.category_id)+'">Activate</button>')+'</div>').join("")||'<p>No categories found.</p>';
+ document.getElementById("setupCategoryList").innerHTML=setupCategories.map(c=>'<div class="setup-row"><b>'+setupEsc(c.category_name)+'</b><small>'+setupEsc(c.flow_type)+' · '+(c.status==="ACTIVE"&&Number(c.is_active)!==0?"Active":"Inactive")+(Number(c.is_system)===1?" · System":"")+'</small>'+(c.status==="ACTIVE"&&Number(c.is_active)!==0?'<button type="button" data-cat-edit="'+setupEsc(c.category_id)+'"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="m4 16.8-.8 4 4-.8L19 8.2 15.8 5 4 16.8Z"/></svg>Rename</button><button type="button" data-cat-off="'+setupEsc(c.category_id)+'"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M5 12h14"/></svg>Deactivate</button>':'<button type="button" data-cat-on="'+setupEsc(c.category_id)+'"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg>Activate</button>')+'</div>').join("")||'<p>No categories found.</p>';
  const catSelect=document.getElementById("setupRuleCategory");
  const old=catSelect.value;
  catSelect.innerHTML=activeCats.map(c=>'<option value="'+setupEsc(c.category_id)+'" data-flow="'+setupEsc(c.flow_type)+'">'+setupEsc(c.category_name)+' · '+setupEsc(c.flow_type)+'</option>').join("");
