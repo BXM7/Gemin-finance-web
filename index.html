@@ -2321,7 +2321,14 @@ function renderBudget(data){
   html+='<div class="budget-category-list"><div class="budget-category-list-heading"><span>Category details</span><span>'+rows.length+' total</span></div>';
   rows.forEach(b=>{
    const name=b.category_name||"Uncategorized",spent=Number(b.spent_lak||0),limit=Number(b.budget_lak||0),left=Number(b.remaining_lak??(limit-spent)),usage=Number(b.usage_percent||(limit>0?spent/limit*100:0)),bar=Math.max(0,Math.min(100,usage)),status=b.budget_status||"NOT_SET",tone=status==="OVER_BUDGET"?"over":status==="WARNING"?"warning":"";
-   html+='<div class="budget-category-row"><div style="padding:13px 14px"><div style="display:flex;align-items:center;gap:9px"><span class="budget-category-icon">'+budgetIcon(name)+'</span><b class="budget-category-name">'+esc(name)+'</b><span style="margin-left:auto;color:#8492aa;font-size:11px">'+(!b.has_budget?"Not set":status==="OVER_BUDGET"?"Over budget":status==="WARNING"?"Warning":"On track")+'</span></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Spent</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div><div class="budget-detail-line"><span>Utilization</span><b>'+money(usage)+'%</b></div></div></div>';
+    const categoryTransactions=(data.transactions||[]).filter(t=>String(t.category_id)===String(b.category_id));
+    const transactionRows=categoryTransactions.length?categoryTransactions.map(t=>{
+     const date=t.occurred_at?new Date(t.occurred_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
+     const title=esc(t.description||t.transaction_type||"Expense");
+     const amount=money(Number(t.amount||0))+" "+esc(t.currency||"LAK");
+     return '<div class="budget-detail-line" style="align-items:flex-start;gap:12px"><span style="min-width:0;flex:1"><b style="display:block;color:#263957;font-size:13px">'+title+'</b><small style="color:#8492aa">'+date+'</small></span><b style="white-space:nowrap">'+amount+'<small style="display:block;text-align:right;color:#8492aa">'+money(Number(t.amount_lak||0))+' LAK</small></b></div>';
+    }).join(""):'<div class="budget-empty" style="padding:12px">No transactions for this category in this month.</div>';
+   html+='<div class="budget-category-row"><div style="padding:13px 14px"><div style="display:flex;align-items:center;gap:9px"><span class="budget-category-icon">'+budgetIcon(name)+'</span><b class="budget-category-name">'+esc(name)+'</b><span style="margin-left:auto;color:#8492aa;font-size:11px">'+(!b.has_budget?"Not set":status==="OVER_BUDGET"?"Over budget":status==="WARNING"?"Warning":"On track")+'</span></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Spent</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div><div class="budget-detail-line"><span>Utilization</span><b>'+money(usage)+'%</b><div style="margin-top:14px;border-top:1px solid #e2eaf5;padding-top:10px"><b style="font-size:13px;color:#263957">Transactions ('+categoryTransactions.length+')</b>'+transactionRows+'</div></div></div></div>';
   });
   html+='</div>';
  }
@@ -3552,15 +3559,15 @@ window.geminCloudLoadBudget=async function(period){
  const [br,tr,cr]=await Promise.all([
   db.from("budgets").select("budget_id,category_id,amount_lak").eq("owner_id",session.user.id)
    .eq("budget_year",year).eq("budget_month",month).eq("budget_type","CATEGORY").eq("status","ACTIVE").order("category_id"),
-  db.from("transactions").select("category_id,amount_lak").eq("owner_id",session.user.id)
+  db.from("transactions").select("transaction_id,category_id,amount,currency,amount_lak,occurred_at,description,transaction_type,report_class").eq("owner_id",session.user.id).order("occurred_at",{ascending:false})
    .eq("status","ACTIVE").eq("report_class","EXPENSE").gte("occurred_at",start).lt("occurred_at",end),
   db.from("categories").select("category_id,category_name").eq("owner_id",session.user.id)
    .eq("flow_type","EXPENSE").eq("status","ACTIVE").eq("is_active",1)
  ]);
  if(br.error)throw br.error;if(tr.error)throw tr.error;if(cr.error)throw cr.error;
  const names=new Map((cr.data||[]).map(c=>[String(c.category_id),c.category_name]));
- const spent={},budgetsRaw=br.data||[];let totalSpent=0,uncategorized=0;
- (tr.data||[]).forEach(t=>{const v=Number(t.amount_lak)||0;totalSpent+=v;if(t.category_id)spent[t.category_id]=(spent[t.category_id]||0)+v;else uncategorized+=v;});
+ const spent={},transactions=tr.data||[],budgetsRaw=br.data||[];let totalSpent=0,uncategorized=0;
+ transactions.forEach(t=>{const v=Number(t.amount_lak)||0;totalSpent+=v;if(t.category_id)spent[t.category_id]=(spent[t.category_id]||0)+v;else uncategorized+=v;});
  const budgets=budgetsRaw.map(b=>{const cap=Number(b.amount_lak)||0,used=Number(spent[b.category_id]||0),pct=cap>0?used/cap*100:0;
   return {budget_id:b.budget_id,budget_type:"CATEGORY",category_id:b.category_id,category_name:names.get(String(b.category_id))||"Unknown",
    budget_lak:cap,spent_lak:used,remaining_lak:cap-used,usage_percent:Math.round(pct*100)/100,
@@ -3571,7 +3578,7 @@ window.geminCloudLoadBudget=async function(period){
  const totalBudget=budgets.reduce((v,b)=>v+b.budget_lak,0);
  return {year,month,currency:"LAK",total_spent_lak:totalSpent,total_budget_lak:totalBudget,total_remaining_lak:totalBudget-totalSpent,
   budget_utilization_percent:totalBudget?Math.round(totalSpent/totalBudget*10000)/100:0,uncategorized_spent_lak:uncategorized,
-  needs_categorization:uncategorized>0,needs_budget,warning_count:budgets.filter(b=>b.budget_status==="WARNING").length,
+  needs_categorization:uncategorized>0,needs_budget,transactions,warning_count:budgets.filter(b=>b.budget_status==="WARNING").length,
   over_budget_count:budgets.filter(b=>b.budget_status==="OVER_BUDGET").length,budgets,budget_count:budgets.length};
 };
 window.geminCloudAddManualTransaction = async function(data){
