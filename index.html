@@ -2295,8 +2295,9 @@ function renderBudget(data){
  (data.needs_budget||[]).forEach(x=>{
   const key=String(x.category_id||"");
   const existing=categoryMap.get(key);
-  if(existing)categoryMap.set(key,{...existing,...x,has_budget:false,budget_status:"NOT_SET"});
-  else categoryMap.set(key,{...x,has_budget:false,budget_status:"NOT_SET",budget_lak:0,remaining_lak:0,usage_percent:0});
+  const unbudgetedStatus=Number(x.spent_lak||0)>0?"OVER_BUDGET":"NOT_SET";
+  if(existing)categoryMap.set(key,{...existing,...x,has_budget:false,budget_status:unbudgetedStatus});
+  else categoryMap.set(key,{...x,has_budget:false,budget_status:unbudgetedStatus,budget_lak:0,remaining_lak:0,usage_percent:0});
  });
  const rows=Array.from(categoryMap.values()).sort((a,b)=>{
   const rank={OVER_BUDGET:0,WARNING:1,NORMAL:2,NOT_SET:3};
@@ -2311,10 +2312,10 @@ function renderBudget(data){
   if(!rows.length)html+='<div class="budget-empty">No expense categories found.</div>';
   rows.forEach((b,i)=>{
    const name=b.category_name||"Uncategorized",spent=Number(b.spent_lak||0),limit=Number(b.budget_lak||0),left=Number(b.remaining_lak??(limit-spent)),usage=Number(b.usage_percent||(limit>0?spent/limit*100:0)),bar=Math.max(0,Math.min(100,usage));
-   const status=b.budget_status||"NOT_SET",statusText=!b.has_budget?"Not set":status==="OVER_BUDGET"?"Over budget":status==="WARNING"?"Warning":"On track";
+   const status=b.budget_status||"NOT_SET",statusText=!b.has_budget?(spent>0?"Over budget":"Not set"):status==="OVER_BUDGET"?"Over budget":status==="WARNING"?"Warning":"On track";
    const tone=status==="OVER_BUDGET"?"over":status==="WARNING"?"warning":"";
     const safePct=b.has_budget?bar:0,spentLabel=money(spent),remainingLabel=b.has_budget?money(Math.abs(left)):"—";
-    html+='<div class="budget-category-row"><button type="button" class="budget-category-main" aria-expanded="false" onclick="toggleBudgetCategory('+i+',this)"><span class="budget-category-identity"><span class="budget-category-icon">'+budgetIcon(name)+'</span><span class="budget-category-copy"><span class="budget-category-name">'+esc(name)+'</span><span class="budget-category-sub">'+(b.has_budget?money(limit)+' LAK budget':'No budget set')+'</span></span></span><span class="budget-category-meter"><span class="budget-meter-fill" style="width:'+safePct+'%"></span><span class="budget-meter-spent">'+spentLabel+'</span><b class="budget-meter-percent">'+(b.has_budget?Math.round(usage):0)+'%</b><span class="budget-meter-remaining">'+remainingLabel+'</span></span><span class="budget-category-arrow">›</span></button><div class="budget-category-detail" id="budgetCategoryDetail'+i+'" hidden><div class="budget-detail-line"><span>Actual spending</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Category budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Used</span><b>'+money(usage)+'%</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div><div class="budget-detail-line"><span>Status</span><b>'+statusText+'</b></div>'+(b.has_budget&&b.budget_id?'<div class="budget-category-actions"><button type="button" onclick="editBudget(\''+esc(b.budget_id)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.8-.8 4 4-.8L19 8.2 15.8 5 4 16.8Z"/><path d="m14.8 6 3.2 3.2"/></svg>Edit Budget</button></div>':'<div class="budget-category-actions"><button type="button" onclick="setBudgetForCategory(\''+esc(b.category_id)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Set Budget</button></div>')+'</div></div>';
+    html+='<div class="budget-category-row"><button type="button" class="budget-category-main" aria-expanded="false" onclick="toggleBudgetCategory('+i+',this)"><span class="budget-category-identity"><span class="budget-category-icon">'+budgetIcon(name)+'</span><span class="budget-category-copy"><span class="budget-category-name">'+esc(name)+'</span><span class="budget-category-sub">'+(b.has_budget?money(limit)+' LAK budget':'No budget set')+'</span></span></span><span class="budget-category-meter"><span class="budget-meter-fill" style="width:'+safePct+'%"></span><span class="budget-meter-spent">'+spentLabel+'</span><b class="budget-meter-percent">'+(b.has_budget?Math.round(usage):(spent>0?"OVER":"0%"))+'</b><span class="budget-meter-remaining">'+remainingLabel+'</span></span><span class="budget-category-arrow">›</span></button><div class="budget-category-detail" id="budgetCategoryDetail'+i+'" hidden><div class="budget-detail-line"><span>Actual spending</span><b>'+money(spent)+' LAK</b></div><div class="budget-detail-line"><span>Category budget</span><b>'+(b.has_budget?money(limit)+' LAK':'Not set')+'</b></div><div class="budget-progress"><span class="'+tone+'" style="width:'+bar+'%"></span></div><div class="budget-detail-line"><span>Used</span><b>'+money(usage)+'%</b></div><div class="budget-detail-line"><span>'+(left>=0?'Remaining':'Over by')+'</span><b>'+money(Math.abs(left))+' LAK</b></div><div class="budget-detail-line"><span>Status</span><b>'+statusText+'</b></div>'+(b.has_budget&&b.budget_id?'<div class="budget-category-actions"><button type="button" onclick="editBudget(\''+esc(b.budget_id)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.8-.8 4 4-.8L19 8.2 15.8 5 4 16.8Z"/><path d="m14.8 6 3.2 3.2"/></svg>Edit Budget</button></div>':'<div class="budget-category-actions"><button type="button" onclick="setBudgetForCategory(\''+esc(b.category_id)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Set Budget</button></div>')+'</div></div>';
   });
   html+='</div>';
  }else{
@@ -3584,12 +3585,12 @@ window.geminCloudLoadBudget=async function(period){
    is_over_budget:pct>=100,budget_status:pct>=100?"OVER_BUDGET":pct>=80?"WARNING":"NORMAL"};});
  const ids=new Set(budgets.map(b=>String(b.category_id)));
  const needs_budget=Object.keys(spent).filter(id=>!ids.has(String(id))).map(id=>({category_id:id,
-  category_name:names.get(String(id))||"Unknown",spent_lak:spent[id],budget_status:"NEEDS_BUDGET"}));
+  category_name:names.get(String(id))||"Unknown",spent_lak:spent[id],budget_status:spent[id]>0?"OVER_BUDGET":"NEEDS_BUDGET"}));
  const totalBudget=budgets.reduce((v,b)=>v+b.budget_lak,0);
  return {year,month,currency:"LAK",total_spent_lak:totalSpent,total_budget_lak:totalBudget,total_remaining_lak:totalBudget-totalSpent,
   budget_utilization_percent:totalBudget?Math.round(totalSpent/totalBudget*10000)/100:0,uncategorized_spent_lak:uncategorized,
   needs_categorization:uncategorized>0,needs_budget,transactions,warning_count:budgets.filter(b=>b.budget_status==="WARNING").length,
-  over_budget_count:budgets.filter(b=>b.budget_status==="OVER_BUDGET").length,budgets,budget_count:budgets.length};
+  over_budget_count:budgets.filter(b=>b.budget_status==="OVER_BUDGET").length+needs_budget.filter(b=>Number(b.spent_lak||0)>0).length,budgets,budget_count:budgets.length};
 };
 window.geminCloudAddManualTransaction = async function(data){
  const {data:{session},error:se}=await db.auth.getSession();
