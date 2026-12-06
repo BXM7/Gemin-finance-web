@@ -3345,11 +3345,15 @@ function geminBackupModal(){
  const overlay=document.createElement("div");
  overlay.id="geminCloudBackupOverlay";
  overlay.style.cssText="position:fixed;inset:0;z-index:25000;background:rgba(17,35,64,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px";
- overlay.innerHTML='<section style="width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border:1px solid #dce8fa;border-radius:24px;padding:20px;box-shadow:0 18px 55px rgba(30,65,115,.2);color:#263956"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:19px">GEMIN Cloud Backup</b><div style="font-size:12px;color:#8190a8;margin-top:4px">Export your private Cloud data to iPhone Files</div></div><button id="geminBackupClose" type="button" style="width:38px;min-width:38px;padding:8px;margin:0;border-radius:50%">✕</button></header><div style="margin-top:16px;padding:14px;border-radius:16px;background:#eef5ff"><b style="font-size:13px;color:#245eaf">20 owner-scoped data tables</b><div style="font-size:12px;color:#657895;line-height:1.55;margin-top:5px">Transactions, accounts, categories, budgets, exchange rates, notification reviews, rules, settings and audit history.</div></div><div style="margin-top:12px;padding:12px;border:1px solid #f2d7a1;border-radius:14px;background:#fffaf0;color:#77551c;font-size:12px;line-height:1.5"><b>Backup scope note</b><br>Raw notification queue records are excluded because the table has no owner-specific access policy. Your own transaction review records are included. This export does not contain database schema, passwords, API keys or authentication credentials.</div><div id="geminBackupStatus" role="status" style="margin-top:14px;padding:12px;border-radius:12px;background:#f5f8fd;color:#657895;font-size:13px;line-height:1.5">Ready. No database data has been changed.</div><div id="geminBackupResult" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:#eaf8f1;color:#176447;font-size:13px;line-height:1.5"></div><button id="geminBackupStart" type="button" style="width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#3989e8,#1759b5);color:#fff;font-size:15px;font-weight:800">Create Cloud Backup</button><div style="font-size:11px;color:#8794a9;text-align:center;margin-top:10px">Read-only export · No Import or Restore action</div></section>';
+ overlay.innerHTML='<section style="width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border:1px solid #dce8fa;border-radius:24px;padding:20px;box-shadow:0 18px 55px rgba(30,65,115,.2);color:#263956"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:19px">GEMIN Backup Manager</b><div style="font-size:12px;color:#8190a8;margin-top:4px">Cloud export · File verification · Backup history</div></div><button id="geminBackupClose" type="button" style="width:38px;min-width:38px;padding:8px;margin:0;border-radius:50%">✕</button></header><div style="margin-top:16px;padding:14px;border-radius:16px;background:#eef5ff"><b style="font-size:13px;color:#245eaf">Cloud backup · 20 owner-scoped tables</b><div style="font-size:12px;color:#657895;line-height:1.55;margin-top:5px">Create a fresh read-only JSON export and save it to iPhone Files. Finance data in Cloud is not changed.</div></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px"><button id="geminBackupStart" type="button" style="margin:0;padding:13px 8px;border:0;border-radius:13px;background:linear-gradient(135deg,#3989e8,#1759b5);color:#fff;font-size:13px;font-weight:800">Create Backup</button><button id="geminBackupChoose" type="button" style="margin:0;padding:13px 8px;border:1px solid #cbdcf5;border-radius:13px;background:#f5f8ff;color:#285da9;font-size:13px;font-weight:800">Verify JSON File</button></div><input id="geminBackupFile" type="file" accept=".json,application/json" style="display:none"><div id="geminBackupStatus" role="status" style="margin-top:14px;padding:12px;border-radius:12px;background:#f5f8fd;color:#657895;font-size:13px;line-height:1.5">Ready. No database data has been changed.</div><div id="geminBackupResult" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:#eaf8f1;color:#176447;font-size:12px;line-height:1.6;overflow-wrap:anywhere"></div><div style="margin-top:18px;padding-top:14px;border-top:1px solid #e5edf8"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">Backup History</b><button id="geminBackupRefresh" type="button" style="margin:0;padding:7px 10px;border:1px solid #d5e3f7;border-radius:10px;background:#fff;color:#356bb5;font-size:11px">Refresh</button></div><div id="geminBackupHistory" style="margin-top:10px;font-size:12px;color:#7c8ba4">Loading backup history…</div></div><div style="margin-top:14px;padding:11px;border-radius:12px;background:#fff9ec;color:#7b5b26;font-size:11px;line-height:1.5">History records show when an export was generated; they do not prove the file was saved to Files. The raw notification queue and database schema are not included yet. Restore remains disabled until recovery testing is complete.</div><div style="font-size:11px;color:#8794a9;text-align:center;margin-top:12px">Read-only finance export · No Import or Restore action</div></section>';
  document.body.appendChild(overlay);
  overlay.querySelector("#geminBackupClose").addEventListener("click",()=>overlay.remove());
  overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
  overlay.querySelector("#geminBackupStart").addEventListener("click",geminRunCloudBackup);
+ overlay.querySelector("#geminBackupChoose").addEventListener("click",()=>overlay.querySelector("#geminBackupFile").click());
+ overlay.querySelector("#geminBackupFile").addEventListener("change",geminVerifyBackupFile);
+ overlay.querySelector("#geminBackupRefresh").addEventListener("click",geminLoadBackupHistory);
+ geminLoadBackupHistory();
  return overlay;
 }
 window.geminOpenCloudBackup=function(){
@@ -3358,12 +3362,63 @@ window.geminOpenCloudBackup=function(){
   const session=data?.session;
   const status=overlay.querySelector("#geminBackupStatus");
   const button=overlay.querySelector("#geminBackupStart");
+  const verify=overlay.querySelector("#geminBackupChoose");
   if(!session||String(session.user?.email||"").toLowerCase()!==GEMIN_OWNER_EMAIL){
-   status.textContent="Please sign in with the GEMIN FINANCE owner account in Cloud Inbox before creating a backup.";
-   button.disabled=true;button.style.opacity=".5";
+   status.textContent="Please sign in with the GEMIN FINANCE owner account in Cloud Inbox before creating or verifying a backup.";
+   button.disabled=true;verify.disabled=true;button.style.opacity=".5";verify.style.opacity=".5";
   }
  });
 };
+async function geminLoadBackupHistory(){
+ const box=document.getElementById("geminBackupHistory");if(!box)return;
+ box.textContent="Loading backup history…";
+ try{
+  const {data:{session}}=await geminSupabase.auth.getSession();
+  if(!session||String(session.user?.email||"").toLowerCase()!==GEMIN_OWNER_EMAIL)throw new Error("Owner sign-in required.");
+  const {data,error}=await geminSupabase.from("backup_history").select("backup_id,file_name,backup_type,created_at,file_size").eq("owner_id",session.user.id).order("created_at",{ascending:false}).limit(20);
+  if(error)throw error;
+  if(!data?.length){box.textContent="No backup history yet. Create your first Cloud Backup above.";return;}
+  box.innerHTML=data.map(item=>'<div style="padding:10px 0;border-bottom:1px solid #edf2f9"><b style="display:block;color:#314664;overflow-wrap:anywhere">'+geminBackupEscape(item.file_name)+'</b><span style="display:block;color:#8290a6;margin-top:4px">'+geminBackupEscape(new Date(item.created_at).toLocaleString())+' · '+(Number(item.file_size||0)).toLocaleString()+' bytes · '+geminBackupEscape(item.backup_type)+'</span></div>').join("");
+ }catch(error){box.textContent="Could not load backup history: "+(error?.message||String(error));}
+}
+async function geminVerifyBackupFile(event){
+ const overlay=document.getElementById("geminCloudBackupOverlay");if(!overlay)return;
+ const status=overlay.querySelector("#geminBackupStatus"),result=overlay.querySelector("#geminBackupResult");
+ const file=event.target.files?.[0];event.target.value="";
+ result.style.display="none";if(!file)return;
+ status.textContent="Checking JSON structure, owner, table counts and SHA-256…";
+ try{
+  const {data:{session},error:authError}=await geminSupabase.auth.getSession();
+  if(authError)throw authError;
+  if(!session||String(session.user?.email||"").toLowerCase()!==GEMIN_OWNER_EMAIL)throw new Error("Owner authentication required.");
+  if(file.size>50*1024*1024)throw new Error("File exceeds the 50 MB browser verification limit.");
+  const parsed=JSON.parse(await file.text());
+  if(parsed?.format!=="GEMIN_FINANCE_CLOUD_BACKUP"||parsed?.format_version!==1)throw new Error("Unsupported backup format or version.");
+  if(parsed?.source?.owner_id!==session.user.id)throw new Error("This backup belongs to a different account. Verification stopped.");
+  if(!parsed.data||!parsed.scope?.included_tables||!parsed.scope?.record_counts)throw new Error("Backup is missing required data or scope metadata.");
+  const names=parsed.scope.included_tables;
+  if(!Array.isArray(names)||new Set(names).size!==names.length)throw new Error("Invalid or duplicate table list.");
+  let total=0;
+  for(const table of names){
+   if(!Array.isArray(parsed.data[table]))throw new Error("Missing or invalid table data: "+table);
+   const count=parsed.data[table].length;
+   if(Number(parsed.scope.record_counts[table])!==count)throw new Error("Record count mismatch in "+table+".");
+   total+=count;
+   for(const row of parsed.data[table]){
+    if(row?.owner_id!==session.user.id)throw new Error("Owner mismatch detected in "+table+".");
+   }
+  }
+  if(total!==Number(parsed.scope.total_records))throw new Error("Total record count mismatch.");
+  if(!parsed.integrity?.sha256||parsed.integrity?.algorithm!=="SHA-256")throw new Error("SHA-256 checksum is missing.");
+  const check=JSON.parse(JSON.stringify(parsed));delete check.integrity.sha256;
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(check)));
+  const actual=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  if(actual!==parsed.integrity.sha256)throw new Error("SHA-256 mismatch. The file may be damaged or modified.");
+  result.style.display="block";
+  result.innerHTML="<b>Integrity verification passed</b><br>"+geminBackupEscape(file.name)+"<br>"+total.toLocaleString()+" records · "+names.length+" tables<br>SHA-256: MATCH<br><span style='color:#7a5a27'>This verifies the exported file only; it does not prove schema completeness or restore readiness.</span>";
+  status.textContent="File is structurally valid, matches the signed-in owner, all record counts match, and SHA-256 is correct. No Cloud data was changed.";
+ }catch(error){status.textContent="Verification failed: "+(error?.message||String(error))+". No Cloud data was changed.";}
+}
 async function geminFetchBackupTable(table,ownerId){
  const pageSize=500,all=[];
  for(let offset=0;offset<1000000;offset+=pageSize){
@@ -3376,50 +3431,39 @@ async function geminFetchBackupTable(table,ownerId){
  return all;
 }
 async function geminRunCloudBackup(){
- const overlay=document.getElementById("geminCloudBackupOverlay");
- if(!overlay)return;
- const status=overlay.querySelector("#geminBackupStatus");
- const result=overlay.querySelector("#geminBackupResult");
- const button=overlay.querySelector("#geminBackupStart");
- button.disabled=true;button.textContent="Preparing backup…";button.style.opacity=".65";
- result.style.display="none";
+ const overlay=document.getElementById("geminCloudBackupOverlay");if(!overlay)return;
+ const status=overlay.querySelector("#geminBackupStatus"),result=overlay.querySelector("#geminBackupResult"),button=overlay.querySelector("#geminBackupStart");
+ button.disabled=true;button.textContent="Preparing backup…";button.style.opacity=".65";result.style.display="none";
  try{
   const {data:{session},error:sessionError}=await geminSupabase.auth.getSession();
   if(sessionError)throw sessionError;
   if(!session||String(session.user?.email||"").toLowerCase()!==GEMIN_OWNER_EMAIL)throw new Error("Owner authentication required. Open Cloud Inbox and sign in again.");
   const tables={};let total=0;
   for(let i=0;i<GEMIN_BACKUP_TABLES.length;i++){
-   const table=GEMIN_BACKUP_TABLES[i];
-   status.textContent="Exporting "+(i+1)+"/"+GEMIN_BACKUP_TABLES.length+": "+table+"…";
-   const rows=await geminFetchBackupTable(table,session.user.id);
-   tables[table]=rows;total+=rows.length;
+   const table=GEMIN_BACKUP_TABLES[i];status.textContent="Exporting "+(i+1)+"/"+GEMIN_BACKUP_TABLES.length+": "+table+"…";
+   const rows=await geminFetchBackupTable(table,session.user.id);tables[table]=rows;total+=rows.length;
   }
   const createdAt=new Date().toISOString();
-  const payload={
-   format:"GEMIN_FINANCE_CLOUD_BACKUP",
-   format_version:1,
-   created_at:createdAt,
-   source:{project_ref:"psbnttncbajflszfmodz",owner_id:session.user.id,owner_email:session.user.email},
-   scope:{included_tables:GEMIN_BACKUP_TABLES,excluded_tables:GEMIN_BACKUP_EXCLUDED,record_counts:Object.fromEntries(Object.entries(tables).map(([name,rows])=>[name,rows.length])),total_records:total},
-   integrity:{algorithm:"SHA-256",note:"Hash is calculated over the payload before the integrity.sha256 field is added."},
-   data:tables
-  };
-  const canonical=JSON.stringify(payload);
-  if(!globalThis.crypto?.subtle)throw new Error("Secure SHA-256 is unavailable in this browser. Open the site in Safari over HTTPS and try again.");
-  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(canonical));
+  const payload={format:"GEMIN_FINANCE_CLOUD_BACKUP",format_version:1,created_at:createdAt,source:{project_ref:"psbnttncbajflszfmodz",owner_id:session.user.id,owner_email:session.user.email},scope:{included_tables:GEMIN_BACKUP_TABLES,excluded_tables:GEMIN_BACKUP_EXCLUDED,record_counts:Object.fromEntries(Object.entries(tables).map(([name,rows])=>[name,rows.length])),total_records:total},integrity:{algorithm:"SHA-256",note:"Hash is calculated over the payload before the integrity.sha256 field is added."},data:tables};
+  if(!globalThis.crypto?.subtle)throw new Error("Secure SHA-256 is unavailable. Open the site in Safari over HTTPS.");
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(payload)));
   const checksum=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
   payload.integrity.sha256=checksum;
-  const output=JSON.stringify(payload,null,2);
-  const stamp=createdAt.replace(/[:.]/g,"-");
-  const filename="GEMIN_FINANCE_CLOUD_BACKUP_"+stamp+".json";
-  status.textContent="Backup prepared. Starting download…";
-  geminDownloadBlob(filename,new Blob([output],{type:"application/json;charset=utf-8"}));
+  const output=JSON.stringify(payload,null,2),blob=new Blob([output],{type:"application/json;charset=utf-8"});
+  const filename="GEMIN_FINANCE_CLOUD_BACKUP_"+createdAt.replace(/[:.]/g,"-")+".json";
+  status.textContent="Backup prepared. Starting download…";geminDownloadBlob(filename,blob);
+  let historyMessage="History entry saved.";
+  try{
+   const {error:historyError}=await geminSupabase.from("backup_history").insert({backup_id:"BKP_"+crypto.randomUUID(),owner_id:session.user.id,file_name:filename,backup_type:"JSON_CLOUD",file_size:blob.size});
+   if(historyError)throw historyError;
+  }catch(historyError){historyMessage="History entry could not be saved: "+(historyError?.message||String(historyError));}
   result.style.display="block";
-  result.innerHTML="<b>Backup file generated</b><br>"+geminBackupEscape(filename)+"<br>"+total.toLocaleString()+" records across "+GEMIN_BACKUP_TABLES.length+" tables<br>SHA-256: <span style='word-break:break-all'>"+checksum+"</span>";
-  status.textContent="Export completed. On iPhone, open Safari Downloads, tap the file, then use Share → Save to Files. Confirm the JSON file is visible in Files before relying on it as a backup.";
+  result.innerHTML="<b>Backup file generated</b><br>"+geminBackupEscape(filename)+"<br>"+total.toLocaleString()+" records across "+GEMIN_BACKUP_TABLES.length+" tables<br>SHA-256: <span style='word-break:break-all'>"+checksum+"</span><br>"+geminBackupEscape(historyMessage);
+  status.textContent="Export completed. Save the downloaded JSON to iPhone Files and confirm it appears there. History records generation, not successful saving to Files.";
   button.textContent="Create another backup";button.disabled=false;button.style.opacity="1";
+  await geminLoadBackupHistory();
  }catch(error){
-  status.textContent="Backup was not completed: "+(error?.message||String(error))+". No Cloud data was modified.";
+  status.textContent="Backup was not completed: "+(error?.message||String(error))+". No finance data was modified.";
   button.textContent="Try again";button.disabled=false;button.style.opacity="1";
  }
 }
