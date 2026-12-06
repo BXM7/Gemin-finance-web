@@ -630,6 +630,13 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  </div>
 </div>
 
+<div id="accountTransferOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountTransferTitle" onclick="if(event.target===this)closeAccountTransfer()">
+ <div class="account-manager-panel">
+  <div class="account-manager-header"><b id="accountTransferTitle">Account Transfer</b><button type="button" onclick="closeAccountTransfer()" aria-label="Close Account Transfer">✕</button></div>
+  <div id="accountTransferModalContent"></div>
+ </div>
+</div>
+
 <section class="quick-actions">
   <button class="quick-action" type="button" onclick="showDashboardTab('accounts')"><span class="quick-icon transfer-icon">▣</span><small>Accounts</small></button>
   <button class="quick-action" type="button" onclick="showDashboardTab('more');openQuickSection('transferCard')"><span class="quick-icon transfer-icon">⇄</span><small>Transfer</small></button>
@@ -2601,7 +2608,7 @@ function initializeDashboardTabs(){
  assign('#budgetCard','statistics');
  // Everything else (manual entry, transfer, database tools, etc.) belongs in More.
  Array.from(body.children).forEach(node=>{
-  if(node===root||node===nav||node.tagName==='SCRIPT'||node.id==='monthPickerOverlay'||node.id==='dashboardSettingsOverlay'||node.id==='manualEntryOverlay'||node.id==='accountManagerOverlay')return;
+  if(node===root||node===nav||node.tagName==='SCRIPT'||node.id==='monthPickerOverlay'||node.id==='dashboardSettingsOverlay'||node.id==='manualEntryOverlay'||node.id==='accountManagerOverlay'||node.id==='accountToolsMenuOverlay'||node.id==='accountTransferOverlay')return;
   if(node.parentElement===body)panels.more.appendChild(node);
  });
  // Dedicated destructive reset panel. Financial data only; app configuration stays intact.
@@ -2649,7 +2656,32 @@ function scheduleDashboardTopReset(){
 }
 function openAccountToolsMenu(){const overlay=document.getElementById('accountToolsMenuOverlay');if(!overlay)return;overlay.style.display='flex';document.body.style.overflow='hidden';}
 function closeAccountToolsMenu(){const overlay=document.getElementById('accountToolsMenuOverlay');if(overlay)overlay.style.display='none';document.body.style.overflow='';}
-function openAccountTransfer(){showDashboardTab('more');setTimeout(()=>openQuickSection('transferCard'),180);}
+function openAccountTransfer(){
+ const overlay=document.getElementById('accountTransferOverlay');
+ const content=document.getElementById('accountTransferModalContent');
+ const card=document.getElementById('transferCard');
+ if(!overlay||!content||!card)return;
+ if(!document.getElementById('accountTransferPlaceholder')){
+  const placeholder=document.createElement('div');
+  placeholder.id='accountTransferPlaceholder';
+  placeholder.style.display='none';
+  card.parentNode.insertBefore(placeholder,card);
+ }
+ content.appendChild(card);
+ card.style.margin='0';
+ overlay.style.display='flex';
+ document.body.style.overflow='hidden';
+}
+function closeAccountTransfer(){
+ const overlay=document.getElementById('accountTransferOverlay');
+ const card=document.getElementById('transferCard');
+ const placeholder=document.getElementById('accountTransferPlaceholder');
+ if(card&&placeholder&&placeholder.parentNode)placeholder.parentNode.insertBefore(card,placeholder);
+ if(placeholder)placeholder.remove();
+ if(card)card.style.margin='';
+ if(overlay)overlay.style.display='none';
+ document.body.style.overflow='';
+}
 function openAccountManager(){const overlay=document.getElementById('accountManagerOverlay');if(!overlay)return;overlay.style.display='flex';document.body.style.overflow='hidden';}
 function closeAccountManager(){const overlay=document.getElementById('accountManagerOverlay');if(overlay)overlay.style.display='none';document.body.style.overflow='';}
 function toggleWalletBalanceVisibility(){
