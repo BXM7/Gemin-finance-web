@@ -661,7 +661,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
   <div class="settings-group"><b>Statistics Dashboard</b><label for="defaultStatsView">Default view</label><select id="defaultStatsView"><option value="spending">Monthly Spending</option><option value="budget">Budget</option></select><small>Choose which Statistics view opens by default.</small></div>
   <div class="settings-group"><b>Accounts Dashboard</b><small>Account balances and transaction history remain unchanged.</small></div>
   <div class="settings-group"><b>Budget Dashboard</b><small>Budget month follows the selected dashboard month.</small></div>
-  <button type="button" class="green" onclick="openGeminSetup()" style="width:100%;margin:10px 0">Manage Categories · Banks · Auto Rules</button>
+  <button type="button" class="green" onclick="openGeminSetup()" style="width:100%;margin:10px 0"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="19" r="2" fill="#fff"/></svg>Manage Categories · Banks · Auto Rules</button>
   <div class="month-picker-actions"><button type="button" onclick="closeDashboardSettings()">Cancel</button><button type="button" class="green" onclick="saveDashboardSettings()">Save Settings</button></div>
  </div>
 </div>
@@ -815,7 +815,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
   <input id="reportFrom" type="date" value="2026-01-01">
   <label>Report To Date</label>
   <input id="reportTo" type="date" value="2026-11-30">
-  <button class="green" type="button" onclick="exportFinancialReport()">Export CSV + Excel</button>
+  <button class="green" type="button" onclick="exportFinancialReport()"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Export CSV + Excel</button>
   <div id="reportStatus" class="muted">Files will be prepared in the DEV reports folder and opened in the iOS share sheet.</div>
 </div>
 
@@ -1005,7 +1005,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
 </div>
 <div class="card" id="fullTransactionHistoryCard" style="display:none"><b>Transaction History</b><div id="history"></div></div>
 
-<button class="light" type="button" onclick="window.geminRefreshCloudLedger&&window.geminRefreshCloudLedger().then(()=>showGeminToast('Cloud Ledger refreshed.')).catch(e=>showGeminToast('Refresh failed: '+(e.message||String(e))))">
+<button class="light" type="button" onclick="window.geminRefreshCloudLedger&&window.geminRefreshCloudLedger().then(()=>showGeminToast('Cloud Ledger refreshed.')).catch(e=>showGeminToast('Refresh failed: '+(e.message||String(e))))"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg>
   Refresh Cloud Ledger
 </button>
 <div class="muted">GEMIN FINANCE V2.4 · BUILD 12.3.0</div>
@@ -2694,7 +2694,7 @@ function initializeDashboardTabs(){
   resetCard.innerHTML=
    '<div style="display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#FFF0F2,#FBD0D8);border:1px solid #F3B5C1;display:grid;place-items:center;box-shadow:inset 0 1px 2px #fff,0 3px 7px #C94F6C22"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.7-4L3 9" fill="none" stroke="#C94F6C" stroke-width="2.4" stroke-linecap="round"/><path d="M3 4.5V9h4.5" fill="none" stroke="#C94F6C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 13a8 8 0 0 0 14.7 4L21 15" fill="none" stroke="#E88999" stroke-width="2.4" stroke-linecap="round"/><path d="M21 19.5V15h-4.5" fill="none" stroke="#E88999" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.5v5l3 1.8" fill="none" stroke="#B83E5C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><b style="color:#172642;font-size:16px">Reset &amp; Rebuild</b><small style="display:block;color:#71819a;margin-top:3px">Clear financial records and start again</small></div></div>'+
    '<p style="font-size:12px;line-height:1.55;color:#71819a;margin:12px 0">Remove all accounts, transactions, balance adjustments and old notification reviews. Your GEMIN system, categories, rules, exchange rates and Smart Learning remain.</p>'+
-   '<button type="button" onclick="window.geminOpenResetDataDialog()" style="width:100%;padding:13px;border:0;border-radius:12px;background:#c43c55;color:#fff;font-weight:800">Reset all financial data</button>';
+   '<button type="button" onclick="window.geminOpenResetDataDialog()" style="width:100%;padding:13px;border:0;border-radius:12px;background:#c43c55;color:#fff;font-weight:800"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 11a8 8 0 0 0-14.7-4L3 9m0-4.5V9h4.5M4 13a8 8 0 0 0 14.7 4l2-2m0 4.5V15h-4.5"/></svg>Reset all financial data</button>';
   panels.more.appendChild(resetCard);
  }
 
