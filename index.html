@@ -625,6 +625,9 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 .budget-category-icon svg{width:32px!important;height:32px!important;overflow:visible;filter:drop-shadow(0 2px 2px rgba(22,72,137,.23))!important}
 .budget-category-heading-icon{display:inline-flex;width:20px;height:20px;vertical-align:middle;margin-right:5px}
 .budget-category-heading-icon svg{width:20px;height:20px;display:block;filter:drop-shadow(0 1px 2px rgba(28,83,153,.22))}
+</style><style id="gemin-icon-refresh-v6">
+.gemin-close-icon{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(30,85,150,.16))}
+button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -644,7 +647,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 </div>
 <div id="dashboardSettingsOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="dashboardSettingsTitle">
  <div class="month-picker-panel dashboard-settings-panel">
-  <div class="month-picker-head"><b id="dashboardSettingsTitle">Dashboard Settings</b><button type="button" onclick="closeDashboardSettings()" aria-label="Close">✕</button></div>
+  <div class="month-picker-head"><b id="dashboardSettingsTitle">Dashboard Settings</b><button type="button" onclick="closeDashboardSettings()" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <p class="settings-intro">Manage the display preferences shared across your dashboards.</p>
   <div class="settings-group"><b>Home Dashboard</b><small>Month selection follows the month shown in the header.</small></div>
   <div class="settings-group"><b>Statistics Dashboard</b><label for="defaultStatsView">Default view</label><select id="defaultStatsView"><option value="spending">Monthly Spending</option><option value="budget">Budget</option></select><small>Choose which Statistics view opens by default.</small></div>
@@ -655,12 +658,12 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  </div>
 </div>
 <div id="accountManagerOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountManagerTitle" onclick="if(event.target===this)closeAccountManager()">
- <div class="account-manager-panel"><div class="account-manager-header"><b id="accountManagerTitle">Account Manager</b><button type="button" onclick="closeAccountManager()" aria-label="Close Account Manager">✕</button></div><div id="accountManagerContent"><div id="archivedAccounts" class="muted" style="margin-top:10px"></div></div></div>
+ <div class="account-manager-panel"><div class="account-manager-header"><b id="accountManagerTitle">Account Manager</b><button type="button" onclick="closeAccountManager()" aria-label="Close Account Manager"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="accountManagerContent"><div id="archivedAccounts" class="muted" style="margin-top:10px"></div></div></div>
 </div>
 
 <div id="accountToolsMenuOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountToolsMenuTitle" onclick="if(event.target===this)closeAccountToolsMenu()">
  <div class="account-manager-panel" style="max-width:420px">
-  <div class="account-manager-header"><b id="accountToolsMenuTitle">Account Tools</b><button type="button" onclick="closeAccountToolsMenu()" aria-label="Close Account Tools">✕</button></div>
+  <div class="account-manager-header"><b id="accountToolsMenuTitle">Account Tools</b><button type="button" onclick="closeAccountToolsMenu()" aria-label="Close Account Tools"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div style="display:grid;gap:10px;padding:4px 0 8px">
    <button type="button" onclick="closeAccountToolsMenu();openAccountManager()" style="display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid #e2eaf5;border-radius:15px;background:#f7faff;color:#203653;text-align:left">
     <span class="account-tool-icon account-tool-wallet"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="account-tool-wallet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#BCEBFF"/><stop offset=".45" stop-color="#4A9CF0"/><stop offset="1" stop-color="#1556B8"/></linearGradient><linearGradient id="account-tool-card" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF5C6"/><stop offset="1" stop-color="#F0B84B"/></linearGradient></defs><rect x="10" y="7" width="26" height="31" rx="5" fill="#EAF5FF" stroke="#6AA7EB" stroke-width="1.5" transform="rotate(-8 10 7)"/><rect x="14" y="10" width="26" height="31" rx="5" fill="url(#account-tool-card)" stroke="#FFF9E5" stroke-width="1.5" transform="rotate(5 14 10)"/><rect x="7" y="15" width="32" height="25" rx="6" fill="url(#account-tool-wallet)" stroke="#E8F7FF" stroke-width="1.8"/><path d="M9 21h28" stroke="#DDF4FF" stroke-width="2" opacity=".9"/><rect x="27" y="25" width="14" height="10" rx="4" fill="#EAF7FF" stroke="#2E78CA" stroke-width="1.2"/><circle cx="31" cy="30" r="1.7" fill="#347ED0"/><path d="M12 18q8-5 16-2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/><circle cx="37" cy="38" r="8" fill="#D8F5FF" stroke="#fff" stroke-width="1.5"/><circle cx="37" cy="35.5" r="2.4" fill="#2879CF"/><path d="M32.5 42q.8-4 4.5-4t4.5 4" fill="#4B9CE9" stroke="#2879CF" stroke-width=".8"/></svg></span><span><b style="display:block;font-size:15px">Account Manager</b><small style="display:block;margin-top:3px;color:#8190a7">Add, edit and manage accounts</small></span>
@@ -674,7 +677,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 <div id="accountTransferOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountTransferTitle" onclick="if(event.target===this)closeAccountTransfer()">
  <div class="account-manager-panel">
-  <div class="account-manager-header"><b id="accountTransferTitle">Account Transfer</b><button type="button" onclick="closeAccountTransfer()" aria-label="Close Account Transfer">✕</button></div>
+  <div class="account-manager-header"><b id="accountTransferTitle">Account Transfer</b><button type="button" onclick="closeAccountTransfer()" aria-label="Close Account Transfer"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div id="accountTransferModalContent"></div>
  </div>
 </div>
@@ -834,7 +837,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
   <p class="muted">Loading budget overview…</p>
  </div>
  <div id="budgetEditor" class="budget-editor" style="display:none">
-  <div class="budget-editor-heading"><b>Create New Budget</b><button type="button" onclick="toggleBudgetEditor(false)" aria-label="Close budget editor">✕</button></div>
+  <div class="budget-editor-heading"><b>Create New Budget</b><button type="button" onclick="toggleBudgetEditor(false)" aria-label="Close budget editor"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <label>Budget Type</label>
   <select id="budgetType" onchange="updateBudgetFields()"><option value="CATEGORY">CATEGORY BUDGET</option></select>
   <div id="budgetCategoryField">
@@ -891,7 +894,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 <div id="manualEntryOverlay" class="manual-entry-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="manualEntryTitle">
  <div class="manual-entry-panel">
-  <div class="manual-entry-header"><b id="manualEntryTitle">Manual Transaction</b><button type="button" aria-label="Close" onclick="closeManualEntry()">✕</button></div>
+  <div class="manual-entry-header"><b id="manualEntryTitle">Manual Transaction</b><button type="button" aria-label="Close" onclick="closeManualEntry()"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="card" id="manualTransactionCard">
   <b>Manual Income / Expense</b>
   <p class="muted">Record a real income or expense in the selected account currency.</p>
@@ -951,7 +954,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
 
 <div id="transactionSearchOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="transactionSearchTitle">
  <div class="month-picker-panel transaction-search-panel">
-  <div class="month-picker-head"><b id="transactionSearchTitle">Transaction Search &amp; Filter</b><button type="button" onclick="closeTransactionSearch()" aria-label="Close">✕</button></div>
+  <div class="month-picker-head"><b id="transactionSearchTitle">Transaction Search &amp; Filter</b><button type="button" onclick="closeTransactionSearch()" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <label>Search description / reference</label>
   <input id="txSearch" type="search" placeholder="Search transactions..." oninput="renderHistory()">
   <label>From Date</label>
@@ -1810,7 +1813,7 @@ function viewTransactionDetails(transactionID,auditHistory){
  overlay.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(15,29,51,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box";
  overlay.innerHTML=
   '<div class="tx-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="transactionDetailTitle" style="width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 18px 60px rgba(0,0,0,.22)">'+
-   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><small style="color:#7b8aa3;font-weight:800;letter-spacing:.7px">TRANSACTION DETAIL</small><h2 id="transactionDetailTitle" style="margin:4px 0 0;color:#172642;font-size:21px">Details</h2></div><button type="button" data-detail-close style="width:38px;height:38px;border:0;border-radius:12px;background:#f1f5fa;color:#34445d;font-size:18px">✕</button></div>'+
+   '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px"><div><small style="color:#7b8aa3;font-weight:800;letter-spacing:.7px">TRANSACTION DETAIL</small><h2 id="transactionDetailTitle" style="margin:4px 0 0;color:#172642;font-size:21px">Details</h2></div><button type="button" data-detail-close style="width:38px;height:38px;border:0;border-radius:12px;background:#f1f5fa;color:#34445d;font-size:18px"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+
    '<div style="padding:15px;border-radius:16px;background:#f4f8fe;margin-bottom:14px"><small style="color:#71819a">'+(isTransfer?"TRANSFER":(isIncome?"INCOME":"EXPENSE"))+' · '+escText(t.currency)+'</small><div style="font-size:25px;font-weight:850;color:'+(isTransfer?"#2676d8":(isIncome?"#20a466":"#e94d68"))+';margin-top:5px">'+(isTransfer?"":(isIncome?"+":"−"))+money(amount)+' '+escText(t.currency)+'</div><b style="display:block;color:#172642;margin-top:5px">'+escText(t.description||t.transaction_type)+'</b></div>'+
    '<div class="tx-detail-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">'+
     row("Date & Time",formatLaosDateTime(t.occurred_at,true))+row("Status",t.status)+
@@ -3118,7 +3121,7 @@ function geminShowNotificationCenter(data){
  const overlay=document.createElement("div");overlay.id="geminNotificationOverlay";
  overlay.style.cssText="position:fixed;inset:0;z-index:20000;background:rgba(18,35,62,.45);display:flex;align-items:flex-end;padding:12px;box-sizing:border-box";
  const itemHTML=items.length?items.map(n=>'<div style="padding:12px 0;border-bottom:1px solid #e8eef7"><div style="display:flex;justify-content:space-between;gap:10px"><b style="color:#1d2e4b;font-size:13px">'+esc(n.title||n.event_type||"Notification")+'</b><small style="color:#8794aa">'+esc(n.read_status||"")+'</small></div><div style="font-size:12px;color:#61718a;margin-top:5px;line-height:1.45">'+esc(n.message||n.description_snapshot||"")+'</div><small style="display:block;margin-top:5px;color:#8794aa">'+esc(n.created_at||"")+'</small><button type="button" style="width:auto;padding:7px 10px;margin-top:8px" onclick="sendAction({type:\''+(n.read_status==="READ"?"MARK_NOTIFICATION_UNREAD":"MARK_NOTIFICATION_READ")+'\',data:{notification_id:\''+esc(n.notification_id)+'\'}})">'+(n.read_status==="READ"?"Mark Unread":"Mark Read")+'</button></div>').join(""):'<p class="muted">No notifications.</p>';
- overlay.innerHTML='<div style="width:100%;max-width:620px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:18px;color:#20324f;box-shadow:0 16px 50px #142b4c33"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:18px">Notification Center</b><div style="font-size:11px;color:#8290aa;margin-top:4px">'+Number(history.unread||0)+' unread · '+Number(history.total||0)+' total</div></div><button type="button" style="width:40px;padding:8px;margin:0" onclick="document.getElementById(\'geminNotificationOverlay\').remove()">✕</button></div><div style="display:flex;gap:8px;margin:12px 0"><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'MARK_ALL_NOTIFICATIONS_READ\'})">Mark All Read</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'GET_NOTIFICATION_SETTINGS\'})">Settings</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'CLEAR_NOTIFICATION_HISTORY\'})">Clear</button></div>'+itemHTML+(history.total>items.length?'<button type="button" onclick="sendAction({type:\'GET_NOTIFICATION_HISTORY\',data:{limit:30,offset:'+items.length+'}})">Load More</button>':"")+'</div>';
+ overlay.innerHTML='<div style="width:100%;max-width:620px;max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:18px;color:#20324f;box-shadow:0 16px 50px #142b4c33"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b style="font-size:18px">Notification Center</b><div style="font-size:11px;color:#8290aa;margin-top:4px">'+Number(history.unread||0)+' unread · '+Number(history.total||0)+' total</div></div><button type="button" style="width:40px;padding:8px;margin:0" onclick="document.getElementById(\'geminNotificationOverlay\').remove()"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div style="display:flex;gap:8px;margin:12px 0"><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'MARK_ALL_NOTIFICATIONS_READ\'})">Mark All Read</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'GET_NOTIFICATION_SETTINGS\'})">Settings</button><button type="button" style="flex:1;margin:0" onclick="sendAction({type:\'CLEAR_NOTIFICATION_HISTORY\'})">Clear</button></div>'+itemHTML+(history.total>items.length?'<button type="button" onclick="sendAction({type:\'GET_NOTIFICATION_HISTORY\',data:{limit:30,offset:'+items.length+'}})">Load More</button>':"")+'</div>';
  document.body.appendChild(overlay);
 }
 function geminShowNotificationSettings(data){
@@ -3130,7 +3133,7 @@ function geminShowNotificationSettings(data){
   return '<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e8eef7;color:#263956;font-size:13px">'+esc(names[x.setting_key]||x.setting_key)+'<select style="width:auto;min-width:105px;margin:0;padding:8px" onchange="sendAction({type:\'UPDATE_NOTIFICATION_SETTINGS\',data:{setting_key:\''+esc(x.setting_key)+'\',setting_value:this.value}})">'+(isPrivacy?'<option value="PRIVACY" '+(x.setting_value==="PRIVACY"?"selected":"")+'>Private</option><option value="DETAILED" '+(x.setting_value==="DETAILED"?"selected":"")+'>Detailed</option>':'<option value="true" '+(String(x.setting_value)==="true"?"selected":"")+'>On</option><option value="false" '+(String(x.setting_value)!=="true"?"selected":"")+'>Off</option>')+'</select></label>';
  }).join("");
  const overlay=document.createElement("div");overlay.id="geminNotificationSettings";overlay.style.cssText="position:fixed;inset:0;z-index:20010;background:rgba(18,35,62,.45);display:flex;align-items:flex-end;padding:12px";
- overlay.innerHTML='<div style="width:100%;background:#fff;border-radius:22px;padding:18px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#20324f">Notification Settings</b><button style="width:40px;margin:0" onclick="document.getElementById(\'geminNotificationSettings\').remove()">✕</button></div>'+rows+'</div>';
+ overlay.innerHTML='<div style="width:100%;background:#fff;border-radius:22px;padding:18px;max-height:85vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px;color:#20324f">Notification Settings</b><button style="width:40px;margin:0" onclick="document.getElementById(\'geminNotificationSettings\').remove()"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+rows+'</div>';
  document.body.appendChild(overlay);
 }
 function geminDownloadBlob(name,blob){
@@ -3253,7 +3256,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  <div class="cloud-sheet">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
    <div><b style="font-size:18px">GEMIN FINANCE · Cloud Inbox</b><div id="geminCloudStatus" style="font-size:11px;color:#75839a;margin-top:4px">Sign in to view private notifications</div></div>
-   <button id="geminCloudClose" type="button" style="font-size:18px">✕</button>
+   <button id="geminCloudClose" type="button" style="font-size:18px"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
   <div id="geminCloudLogin" style="margin-top:14px">
    <label for="geminCloudEmail">Owner email</label>
@@ -4017,7 +4020,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="TOK
  <div class="setup-sheet">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
    <div><b id="geminSetupTitle" style="font-size:18px">GEMIN Setup Manager</b><p style="margin:4px 0 0">Manage categories, bank/app mappings and automatic category rules.</p></div>
-   <button type="button" id="geminSetupClose" aria-label="Close">✕</button>
+   <button type="button" id="geminSetupClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true" class="gemin-close-icon"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
   <div id="geminSetupStatus" aria-live="polite">Sign in through Cloud Inbox to manage settings.</div>
   <section class="setup-section">
