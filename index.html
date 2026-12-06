@@ -856,7 +856,7 @@ button:has(>.gemin-close-icon){display:inline-grid!important;place-items:center!
   <select id="newBudgetMonth">
    <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
   </select>
-  <label>Budget Amount (LAK)</label><input id="newBudgetAmount" type="number" min="1" step="1" placeholder="Enter budget amount">
+  <label>Budget Amount (LAK)</label><input id="newBudgetAmount" type="number" min="0" step="1" placeholder="Enter budget amount">
   <button class="green" id="budgetSaveButton" type="button" onclick="addBudget()"><svg class="gemin-inline-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Create Budget</button>
  </div>
 </div>
@@ -2148,9 +2148,10 @@ function addBudget() {
     return;
   }
 
-  if (!Number.isFinite(data.amount_lak) ||
-      data.amount_lak <= 0) {
-    alert("Please enter a valid budget amount.");
+  const budgetAmountInput=document.getElementById("newBudgetAmount");
+  if (!budgetAmountInput || !budgetAmountInput.value.trim() ||
+      !Number.isFinite(data.amount_lak) || data.amount_lak < 0) {
+    alert("Please enter a valid budget amount (0 or more).");
     return;
   }
 
@@ -3754,7 +3755,7 @@ window.geminCloudAddBudget=async function(data){
  const year=Number(data.year),month=Number(data.month),amount=Number(data.amount_lak),categoryID=String(data.category_id||"");
  if(data.budget_type!=="CATEGORY")throw new Error("Only Category Budget is supported.");
  if(!Number.isInteger(year)||year<2000||year>2100||!Number.isInteger(month)||month<1||month>12)throw new Error("Invalid budget period.");
- if(!(amount>0)||!Number.isFinite(amount))throw new Error("Enter a valid budget amount.");
+ if(!Number.isFinite(amount)||amount<0)throw new Error("Enter a valid budget amount (0 or more).");
  if(!categoryID)throw new Error("Select an Expense Category.");
  const {data:cat,error:ce}=await db.from("categories").select("category_id,category_name")
   .eq("owner_id",session.user.id).eq("category_id",categoryID).eq("flow_type","EXPENSE")
@@ -3779,7 +3780,7 @@ window.geminCloudUpdateBudget=async function(data,budgetID){
  const id=String(budgetID||""),year=Number(data.year),month=Number(data.month),amount=Number(data.amount_lak),categoryID=String(data.category_id||"");
  if(!id)throw new Error("Select a budget to edit.");if(data.budget_type!=="CATEGORY")throw new Error("Only Category Budget is supported.");
  if(!Number.isInteger(year)||year<2000||year>2100||!Number.isInteger(month)||month<1||month>12)throw new Error("Invalid budget period.");
- if(!(amount>0)||!Number.isFinite(amount))throw new Error("Enter a valid budget amount.");if(!categoryID)throw new Error("Select an Expense Category.");
+ if(!Number.isFinite(amount)||amount<0)throw new Error("Enter a valid budget amount (0 or more).");if(!categoryID)throw new Error("Select an Expense Category.");
  const {data:cat,error:ce}=await db.from("categories").select("category_id").eq("owner_id",session.user.id).eq("category_id",categoryID).eq("flow_type","EXPENSE").eq("status","ACTIVE").eq("is_active",1).maybeSingle();
  if(ce)throw ce;if(!cat)throw new Error("Selected Expense Category is no longer active.");
  const {data:current,error:qe}=await db.from("budgets").select("*").eq("owner_id",session.user.id).eq("budget_id",id).eq("status","ACTIVE").maybeSingle();
