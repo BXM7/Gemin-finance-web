@@ -2162,6 +2162,7 @@ function addBudget() {
   if(button){button.disabled=true;button.textContent=isEditing?"Saving Changes…":"Saving…";}
   (isEditing?window.geminCloudUpdateBudget(data,editingBudgetId):window.geminCloudAddBudget(data)).then(()=>{
     if(button)button.disabled=false;
+    if(isEditing){document.getElementById("budgetYear").value=data.year;document.getElementById("budgetMonth").value=String(data.month);}
     document.getElementById("newBudgetAmount").value="";
     toggleBudgetEditor(false);loadBudget();
     showGeminToast(isEditing?"Budget updated successfully.":"Budget created successfully.");
