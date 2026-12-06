@@ -2332,7 +2332,16 @@ function renderBudget(data){
   });
   html+='</div>';
  }
- if(Number(data.uncategorized_spent_lak||0)>0)html+='<div class="budget-category-list" style="margin-top:12px"><div class="budget-category-list-heading">Uncategorized expenses</div><div class="budget-empty">'+money(data.uncategorized_spent_lak)+' LAK needs categorization</div></div>';
+ const uncategorizedTransactions=(data.transactions||[]).filter(t=>!t.category_id);
+ if(Number(data.uncategorized_spent_lak||0)>0){
+  const uncategorizedRows=uncategorizedTransactions.length?uncategorizedTransactions.map(t=>{
+   const date=t.occurred_at?new Date(t.occurred_at).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—";
+   const title=esc(t.description||t.transaction_type||"Expense");
+   const amount=money(Number(t.amount||0))+" "+esc(t.currency||"LAK");
+   return '<button type="button" data-budget-tx="'+esc(t.transaction_id)+'" aria-label="View uncategorized transaction details" style="display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border:0;border-bottom:1px solid #e5edf7;background:transparent;text-align:left;cursor:pointer;color:inherit"><span style="min-width:0;flex:1"><b style="display:block;color:#263957;font-size:13px">'+title+'</b><small style="display:block;color:#8492aa">'+date+' · Tap to view details</small></span><span style="white-space:nowrap;text-align:right;font-weight:800">'+amount+'<small style="display:block;color:#8492aa;font-weight:600">'+money(Number(t.amount_lak||0))+' LAK</small></span><span aria-hidden="true" style="color:#7b9bd2;font-size:20px">›</span></button>';
+  }).join(""):'<div class="budget-empty" style="padding:12px">No uncategorized transaction details available for this month.</div>';
+  html+='<div class="budget-category-list" style="margin-top:12px"><div class="budget-category-list-heading"><span>Uncategorized expenses ('+uncategorizedTransactions.length+')</span><span>'+money(data.uncategorized_spent_lak)+' LAK</span></div><div style="padding:10px 14px">'+uncategorizedRows+'</div></div>';
+ }
  target.innerHTML=html;
  target.querySelectorAll("[data-budget-tx]").forEach(button=>button.addEventListener("click",()=>viewTransactionDetails(button.dataset.budgetTx)));
 }
