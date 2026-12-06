@@ -3508,8 +3508,12 @@ window.geminApplyCloudLedger = function(payload){
   refreshBudgetCategoryOptions();
   const fill=(id,items,placeholder,label)=>{const el=document.getElementById(id);if(!el)return;const before=el.value;el.innerHTML=(placeholder!==null?'<option value="">'+esc(placeholder)+'</option>':'')+items.map(x=>'<option value="'+esc(x.account_id||x.category_id)+'">'+esc(label(x))+'</option>').join("");if(before&&Array.from(el.options).some(o=>o.value===before))el.value=before;};
   fill("manualAccount",accounts,null,a=>a.account_name+" ("+a.currency+")");
+  // Keep Cloud Ledger account data in sync with the Transfer selectors.
+  geminFillSelect("fromAccount",accounts,"Select source account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
+  geminFillSelect("toAccount",accounts,"Select destination account",a=>a.account_id,a=>a.account_name+" ("+a.currency+")");
   render();
   updateManualCategories();
+  updateCurrencies();
   const badge=document.getElementById("heroBalanceNote");
   if(badge) badge.setAttribute("data-source","supabase-cloud");
   console.info("GEMIN Cloud Ledger loaded",accounts.length,"accounts",transactions.length,"transactions");
