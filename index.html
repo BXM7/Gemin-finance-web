@@ -2768,6 +2768,7 @@ function initializeDashboardTabs(){
    refresh:featureIcon('<defs><linearGradient id="g-refresh" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C8F6EA"/><stop offset=".5" stop-color="#52C7B0"/><stop offset="1" stop-color="#168E9A"/></linearGradient></defs><path d="M49 25A19 19 0 0 0 16 18l-4 5" fill="none" stroke="#1B7EA0" stroke-width="7" stroke-linecap="round" opacity=".2" transform="translate(1 2)"/><path d="M49 24A19 19 0 0 0 16 17l-4 5" fill="none" stroke="url(#g-refresh)" stroke-width="5.5" stroke-linecap="round"/><path d="m10 14 2 8 9-1" fill="#54CBB3" stroke="#E9FFF8" stroke-width="2.2" stroke-linejoin="round"/><path d="M15 40a19 19 0 0 0 33 7l4-5" fill="none" stroke="url(#g-refresh)" stroke-width="5.5" stroke-linecap="round"/><path d="m53 50-1-9-9 1" fill="#9CE8D8" stroke="#E9FFF8" stroke-width="2.2" stroke-linejoin="round"/>'),
    reset:featureIcon('<defs><linearGradient id="g-reset" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE4E8"/><stop offset=".55" stop-color="#F18C9B"/><stop offset="1" stop-color="#C94F6C"/></linearGradient></defs><circle cx="32" cy="32" r="22" fill="#B84D68" opacity=".18" transform="translate(1 3)"/><circle cx="32" cy="31" r="22" fill="url(#g-reset)" stroke="#FFF0F2" stroke-width="2.3"/><path d="M15 24a18 18 0 1 1-1 16" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="m9 15 6 9 9-4" fill="#FFE4E8" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M32 19v13l9 5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>')
   };
+  iconArt.cloudBackup=iconArt.cloud;
   const features=[
    ['add','Add Transaction','Income / Expense',()=>openManualEntry()],
    ['transfer','Account Transfer','Between accounts',()=>openAccountTransfer()],
@@ -2779,6 +2780,7 @@ function initializeDashboardTabs(){
    ['budget','Budget','Plan & monitor',()=>{showDashboardTab('statistics');switchStatsTab('budget');loadBudget();}],
    ['spending','Monthly Spending','Category breakdown',()=>{showDashboardTab('statistics');switchStatsTab('spending');}],
    ['reports','Financial Reports','Export CSV / Excel',()=>{showDashboardTab('statistics');openQuickSection('reportsCard');}],
+   ['cloudBackup','Cloud Backup','Save secure JSON to iPhone Files',()=>window.geminOpenCloudBackup&&window.geminOpenCloudBackup()],
    ['search','Search Transactions','Find & filter',()=>openTransactionSearch()],
    ['settings','Settings','Dashboard preferences',()=>openDashboardSettings()],
    ['refresh','Refresh Data','Sync Cloud Ledger',()=>window.geminRefreshCloudLedger&&window.geminRefreshCloudLedger().then(()=>showGeminToast('Cloud Ledger refreshed.')).catch(e=>showGeminToast('Refresh failed: '+(e.message||String(e))))],
@@ -3325,6 +3327,103 @@ const GEMIN_OWNER_EMAIL = "bmountha96@gmail.com";
 const geminSupabase = createClient(GEMIN_SUPABASE_URL, GEMIN_SUPABASE_KEY, {
  auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-finance-auth"}
 });
+const GEMIN_BACKUP_TABLES=[
+ "account_adjustments","accounts","app_settings","audit_logs","backup_history",
+ "budget_alerts","budgets","categories","category_rules","exchange_rates",
+ "gemin_category_rules","gemin_merchant_memory","gemin_source_app_mappings",
+ "gemin_transaction_reviews","notification_events","notification_groups",
+ "notification_history","notification_logs","notification_settings","transactions"
+];
+const GEMIN_BACKUP_EXCLUDED=[
+ {table:"gemin_notification_queue",reason:"This table has no owner_id column or owner-scoped SELECT policy. It is intentionally excluded to prevent exporting another user's notification data."}
+];
+function geminBackupEscape(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function geminBackupModal(){
+ let old=document.getElementById("geminCloudBackupOverlay");if(old)old.remove();
+ const overlay=document.createElement("div");
+ overlay.id="geminCloudBackupOverlay";
+ overlay.style.cssText="position:fixed;inset:0;z-index:25000;background:rgba(17,35,64,.48);display:flex;align-items:flex-end;justify-content:center;padding:12px";
+ overlay.innerHTML='<section style="width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#fff;border:1px solid #dce8fa;border-radius:24px;padding:20px;box-shadow:0 18px 55px rgba(30,65,115,.2);color:#263956"><header style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:19px">GEMIN Cloud Backup</b><div style="font-size:12px;color:#8190a8;margin-top:4px">Export your private Cloud data to iPhone Files</div></div><button id="geminBackupClose" type="button" style="width:38px;min-width:38px;padding:8px;margin:0;border-radius:50%">✕</button></header><div style="margin-top:16px;padding:14px;border-radius:16px;background:#eef5ff"><b style="font-size:13px;color:#245eaf">20 owner-scoped data tables</b><div style="font-size:12px;color:#657895;line-height:1.55;margin-top:5px">Transactions, accounts, categories, budgets, exchange rates, notification reviews, rules, settings and audit history.</div></div><div style="margin-top:12px;padding:12px;border:1px solid #f2d7a1;border-radius:14px;background:#fffaf0;color:#77551c;font-size:12px;line-height:1.5"><b>Backup scope note</b><br>Raw notification queue records are excluded because the table has no owner-specific access policy. Your own transaction review records are included. This export does not contain database schema, passwords, API keys or authentication credentials.</div><div id="geminBackupStatus" role="status" style="margin-top:14px;padding:12px;border-radius:12px;background:#f5f8fd;color:#657895;font-size:13px;line-height:1.5">Ready. No database data has been changed.</div><div id="geminBackupResult" style="display:none;margin-top:12px;padding:12px;border-radius:12px;background:#eaf8f1;color:#176447;font-size:13px;line-height:1.5"></div><button id="geminBackupStart" type="button" style="width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#3989e8,#1759b5);color:#fff;font-size:15px;font-weight:800">Create Cloud Backup</button><div style="font-size:11px;color:#8794a9;text-align:center;margin-top:10px">Read-only export · No Import or Restore action</div></section>';
+ document.body.appendChild(overlay);
+ overlay.querySelector("#geminBackupClose").addEventListener("click",()=>overlay.remove());
+ overlay.addEventListener("click",e=>{if(e.target===overlay)overlay.remove();});
+ overlay.querySelector("#geminBackupStart").addEventListener("click",geminRunCloudBackup);
+ return overlay;
+}
+window.geminOpenCloudBackup=function(){
+ const overlay=geminBackupModal();
+ geminSupabase.auth.getSession().then(({data})=>{
+  const session=data?.session;
+  const status=overlay.querySelector("#geminBackupStatus");
+  const button=overlay.querySelector("#geminBackupStart");
+  if(!session||String(session.user?.email||"").toLowerCase()!==GEMIN_OWNER_EMAIL){
+   status.textContent="Please sign in with the GEMIN FINANCE owner account in Cloud Inbox before creating a backup.";
+   button.disabled=true;button.style.opacity=".5";
+  }
+ });
+};
+async function geminFetchBackupTable(table,ownerId){
+ const pageSize=500,all=[];
+ for(let offset=0;offset<1000000;offset+=pageSize){
+  const {data,error}=await geminSupabase.from(table).select("*").eq("owner_id",ownerId).range(offset,offset+pageSize-1);
+  if(error)throw new Error(table+": "+error.message);
+  const rows=data||[];all.push(...rows);
+  if(rows.length<pageSize)break;
+  if(offset+pageSize>=1000000)throw new Error(table+": safety limit reached; export stopped to avoid an incomplete backup.");
+ }
+ return all;
+}
+async function geminRunCloudBackup(){
+ const overlay=document.getElementById("geminCloudBackupOverlay");
+ if(!overlay)return;
+ const status=overlay.querySelector("#geminBackupStatus");
+ const result=overlay.querySelector("#geminBackupResult");
+ const button=overlay.querySelector("#geminBackupStart");
+ button.disabled=true;button.textContent="Preparing backup…";button.style.opacity=".65";
+ result.style.display="none";
+ try{
+  const {data:{session},error:sessionError}=await geminSupabase.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session||String(session.user?.email||"").toLowerCase()!==GEMIN_OWNER_EMAIL)throw new Error("Owner authentication required. Open Cloud Inbox and sign in again.");
+  const tables={};let total=0;
+  for(let i=0;i<GEMIN_BACKUP_TABLES.length;i++){
+   const table=GEMIN_BACKUP_TABLES[i];
+   status.textContent="Exporting "+(i+1)+"/"+GEMIN_BACKUP_TABLES.length+": "+table+"…";
+   const rows=await geminFetchBackupTable(table,session.user.id);
+   tables[table]=rows;total+=rows.length;
+  }
+  const createdAt=new Date().toISOString();
+  const payload={
+   format:"GEMIN_FINANCE_CLOUD_BACKUP",
+   format_version:1,
+   created_at:createdAt,
+   source:{project_ref:"psbnttncbajflszfmodz",owner_id:session.user.id,owner_email:session.user.email},
+   scope:{included_tables:GEMIN_BACKUP_TABLES,excluded_tables:GEMIN_BACKUP_EXCLUDED,record_counts:Object.fromEntries(Object.entries(tables).map(([name,rows])=>[name,rows.length])),total_records:total},
+   integrity:{algorithm:"SHA-256",note:"Hash is calculated over the payload before the integrity.sha256 field is added."},
+   data:tables
+  };
+  const canonical=JSON.stringify(payload);
+  if(!globalThis.crypto?.subtle)throw new Error("Secure SHA-256 is unavailable in this browser. Open the site in Safari over HTTPS and try again.");
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(canonical));
+  const checksum=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+  payload.integrity.sha256=checksum;
+  const output=JSON.stringify(payload,null,2);
+  const stamp=createdAt.replace(/[:.]/g,"-");
+  const filename="GEMIN_FINANCE_CLOUD_BACKUP_"+stamp+".json";
+  status.textContent="Backup prepared. Starting download…";
+  geminDownloadBlob(filename,new Blob([output],{type:"application/json;charset=utf-8"}));
+  result.style.display="block";
+  result.innerHTML="<b>Backup file generated</b><br>"+geminBackupEscape(filename)+"<br>"+total.toLocaleString()+" records across "+GEMIN_BACKUP_TABLES.length+" tables<br>SHA-256: <span style='word-break:break-all'>"+checksum+"</span>";
+  status.textContent="Export completed. On iPhone, open Safari Downloads, tap the file, then use Share → Save to Files. Confirm the JSON file is visible in Files before relying on it as a backup.";
+  button.textContent="Create another backup";button.disabled=false;button.style.opacity="1";
+ }catch(error){
+  status.textContent="Backup was not completed: "+(error?.message||String(error))+". No Cloud data was modified.";
+  button.textContent="Try again";button.disabled=false;button.style.opacity="1";
+ }
+}
+
 const panel=document.getElementById("geminCloudPanel");
 const statusEl=document.getElementById("geminCloudStatus");
 const loginBox=document.getElementById("geminCloudLogin");
