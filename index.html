@@ -2630,7 +2630,7 @@ function initializeDashboardTabs(){
   storage.id='moreFeatureStorage';
   storage.hidden=true;
   Array.from(panels.more.children).forEach(node=>{
-   if(node.classList.contains('dashboard-tab-title')||node.classList.contains('dashboard-tab-subtitle'))return;
+   if(node.classList.contains('dashboard-tab-title')||node.classList.contains('dashboard-tab-subtitle')||node.id==='transactionSearchOverlay')return;
    storage.appendChild(node);
   });
   panels.more.appendChild(storage);
@@ -2641,6 +2641,7 @@ function initializeDashboardTabs(){
   launcher.innerHTML=
    '<button type="button" class="more-feature-tile" onclick="openManualEntry()"><span class="more-feature-icon">✎</span><b>Add Transaction</b><small>Income / Expense</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="openAccountTransfer()"><span class="more-feature-icon">⇄</span><b>Account Transfer</b><small>Between accounts</small></button>'+
+   '<button type="button" class="more-feature-tile" onclick="openExchangeRateTool()"><span class="more-feature-icon">¤</span><b>Exchange Rate</b><small>Preview transfer rates</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="window.geminOpenCloudInbox&&window.geminOpenCloudInbox()"><span class="more-feature-icon">☁</span><b>Cloud Inbox</b><small>Notifications &amp; Review</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="sendAction({type:\'GET_NOTIFICATION_HISTORY\',data:{limit:30,offset:0}})"><span class="more-feature-icon">♧</span><b>Notifications</b><small>History &amp; alerts</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="window.openGeminSetup&&window.openGeminSetup()"><span class="more-feature-icon">▤</span><b>Categories &amp; Rules</b><small>Categories, bank mappings</small></button>'+
@@ -2688,6 +2689,10 @@ function scheduleDashboardTopReset(){
 }
 function openAccountToolsMenu(){const overlay=document.getElementById('accountToolsMenuOverlay');if(!overlay)return;overlay.style.display='flex';document.body.style.overflow='hidden';}
 function closeAccountToolsMenu(){const overlay=document.getElementById('accountToolsMenuOverlay');if(overlay)overlay.style.display='none';document.body.style.overflow='';}
+function openExchangeRateTool(){
+ openAccountTransfer();
+ setTimeout(()=>{const note=document.getElementById('conversionNote');if(note)note.scrollIntoView({behavior:'smooth',block:'center'});},120);
+}
 function openAccountTransfer(){
  const overlay=document.getElementById('accountTransferOverlay');
  const content=document.getElementById('accountTransferModalContent');
