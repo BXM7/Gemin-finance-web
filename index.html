@@ -662,7 +662,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
   <div class="settings-group"><b>Accounts Dashboard</b><small>Account balances and transaction history remain unchanged.</small></div>
   <div class="settings-group"><b>Budget Dashboard</b><small>Budget month follows the selected dashboard month.</small></div>
   <button type="button" class="green" onclick="openGeminSetup()" style="width:100%;margin:10px 0"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;vertical-align:-4px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2" fill="#fff"/><circle cx="15" cy="12" r="2" fill="#fff"/><circle cx="10" cy="19" r="2" fill="#fff"/></svg>Manage Categories · Banks · Auto Rules</button>
-  <div class="month-picker-actions"><button type="button" onclick="closeDashboardSettings()">Cancel</button><button type="button" class="green" onclick="saveDashboardSettings()">Save Settings</button></div>
+  <div class="month-picker-actions"><button type="button" onclick="closeDashboardSettings()"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="m6 6 12 12M18 6 6 18"/></svg>Cancel</button><button type="button" class="green" onclick="saveDashboardSettings()"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12 4 4L19 6"/></svg>Save Settings</button></div>
  </div>
 </div>
 <div id="accountManagerOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountManagerTitle" onclick="if(event.target===this)closeAccountManager()">
@@ -773,8 +773,8 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
 <section class="section-block">
   <div id="statisticsSection" hidden></div>
   <div class="stats-tabs" role="tablist" aria-label="Charts views">
-    <button type="button" id="cashFlowTab" onclick="switchStatsTab('budget')">Budget</button>
-    <button type="button" class="active" id="monthlySpendingTab" onclick="switchStatsTab('spending')">Monthly Spending</button>
+    <button type="button" id="cashFlowTab" onclick="switchStatsTab('budget')"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Budget</button>
+    <button type="button" class="active" id="monthlySpendingTab" onclick="switchStatsTab('spending')"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></svg>Monthly Spending</button>
   </div>
   <div class="card statistics-card">
     <b class="stats-title">Income vs Expense</b>
