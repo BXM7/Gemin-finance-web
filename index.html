@@ -2683,10 +2683,10 @@ function initializeDashboardTabs(){
  }
  if(nav){
   nav.innerHTML=''+
-   '<button class="active" type="button" onclick="showDashboardTab(\'ledger\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v13H7a2 2 0 0 1-2-2z"/><path d="M8 4.5v15.3M9.5 8h5M9.5 11h4"/><path d="m14.5 15.5 4.7-4.7 1.5 1.5-4.7 4.7-2.1.6z"/></svg></span>Ledger</button>'+
-   '<button type="button" onclick="showDashboardTab(\'accounts\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="14" height="11" rx="2"/><rect x="6.5" y="8" width="14" height="11" rx="2"/><path d="M6.5 11h14M16.5 14.5h2"/></svg></span>Accounts</button>'+
-   '<button type="button" onclick="showDashboardTab(\'statistics\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>Charts</button>'+
-   '<button type="button" onclick="showDashboardTab(\'more\',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg></span>More</button>';
+   '<button class="active" type="button" onclick="showDashboardTab(\\'ledger\\',this)"><span class="nav-icon"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 4.5h13.2A3.3 3.3 0 0 1 21.5 7.8V23H8a3 3 0 0 1-3-3Z" fill="#E5EEFF" stroke="#5E8ED8" stroke-width="1.8"/><path d="M9 4.8v17.8" stroke="#5E8ED8" stroke-width="1.8"/><path d="M12 10h6M12 13.5h5" stroke="#8DA6CB" stroke-width="1.6" stroke-linecap="round"/><path d="m16 19.2 6.3-6.3 2 2-6.3 6.3-2.8.8Z" fill="#BDEFE5" stroke="#2CA58E" stroke-width="1.5" stroke-linejoin="round"/><path d="m21.8 13.4 2 2" stroke="#fff" stroke-width="1.2"/></svg></span>Ledger</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'accounts\\',this)"><span class="nav-icon"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4" y="7" width="18" height="14" rx="3" fill="#E4EDFF" stroke="#648ED8" stroke-width="1.8"/><path d="M4.5 11h17" stroke="#648ED8" stroke-width="1.7"/><rect x="9" y="13.5" width="16" height="10" rx="2.5" fill="#BDEFE5" stroke="#35A99B" stroke-width="1.7"/><path d="M18 18.5h3" stroke="#168D7B" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="17" r="1.3" fill="#F1BF62"/></svg></span>Accounts</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'statistics\\',this)"><span class="nav-icon"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4.5 22.5h20" stroke="#8DA1C2" stroke-width="1.7" stroke-linecap="round"/><rect x="6" y="14" width="4.2" height="8.5" rx="1.2" fill="#BBD0FA" stroke="#648ED8" stroke-width="1.2"/><rect x="12" y="9" width="4.2" height="13.5" rx="1.2" fill="#BDEFE5" stroke="#35A99B" stroke-width="1.2"/><rect x="18" y="5" width="4.2" height="17.5" rx="1.2" fill="#FFE6B0" stroke="#D6A34E" stroke-width="1.2"/><path d="m6.5 11 5-3 4 1 6-5" stroke="#648ED8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.8 4h2.8v2.8" stroke="#648ED8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Charts</button>'+
+   '<button type="button" onclick="showDashboardTab(\\'more\\',this)"><span class="nav-icon"><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3.5" y="4" width="21" height="20" rx="5" fill="#E7EFFF" stroke="#7D91BB" stroke-width="1.7"/><rect x="7" y="8" width="5" height="5" rx="1.5" fill="#8CB7F3"/><rect x="16" y="8" width="5" height="5" rx="1.5" fill="#A8E2D5"/><rect x="7" y="16" width="5" height="5" rx="1.5" fill="#F4D18A"/><circle cx="18.5" cy="18.5" r="2.5" fill="#C7B9F0"/></svg></span>More</button>';
  }
  // Always start a fresh Dashboard session at the top of the Ledger.
  // Keep the saved tab preference for future use, but do not restore it on launch.
@@ -4179,4 +4179,9 @@ body button:disabled{background:#edf1f7!important;color:#8b96a8!important;border
 @media(max-width:370px){#moreTab .more-feature-launcher{gap:8px}#moreTab .more-feature-tile{min-height:120px;padding:10px 4px}#moreTab .more-feature-icon{width:50px;height:50px;font-size:30px}#moreTab .more-feature-tile b{font-size:12px}}
 </style>
 
+<style id="gemin-bottom-nav-creative-icons">
+.bottom-nav button span.nav-icon{width:28px!important;height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.bottom-nav button span.nav-icon svg{width:28px!important;height:28px!important;display:block!important;overflow:visible}
+.bottom-nav button.active span.nav-icon svg{filter:drop-shadow(0 2px 2px rgba(56,105,174,.13))}
+</style>
 </body></html>
