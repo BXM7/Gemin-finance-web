@@ -631,6 +631,11 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
 </style><style id="gemin-icon-refresh-v7">
 .bottom-nav>button>.nav-icon{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center}
 .bottom-nav>button>.nav-icon svg{width:24px;height:24px;display:block;overflow:visible;filter:drop-shadow(0 2px 2px rgba(25,87,164,.2))}
+</style><style id="gemin-icon-refresh-v8">
+.gemin-icon-control{display:inline-grid!important;place-items:center!important;width:38px!important;height:38px!important;border:1px solid #cfe2fa!important;border-radius:13px!important;background:linear-gradient(145deg,#fff,#e4f1ff)!important;color:#236fc7!important;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(37,104,182,.14)!important}
+.gemin-icon-control svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gemin-inline-action-icon{width:19px;height:19px;display:inline-block;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(25,83,145,.16))}
+.gemin-refresh-icon{stroke-width:1.9}
 </style></head><body>
 <header class="app-header" id="homeSection">
   <div class="brand"><span class="brand-mark">G</span><div><b>GEMIN</b><small>PERSONAL FINANCE</small></div></div>
@@ -639,7 +644,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
 <div class="ledger-selector"><div><b>Default Ledger</b><small>Personal finance overview</small></div><div class="ledger-account-dropdown"><button type="button" id="ledgerAccountDropdownButton" aria-expanded="false" onclick="toggleLedgerAccountDropdown()">All Accounts⌄</button><div id="ledgerAccountDropdownMenu" class="ledger-account-menu" style="display:none"><button type="button" data-ledger-account="ALL" onclick="selectLedgerAccount('ALL')">All Accounts</button></div></div></div>
 <div id="monthPickerOverlay" class="month-picker-overlay" style="display:none" role="dialog" aria-modal="true" onclick="if(event.target===this)closeMonthPicker()">
  <div class="month-picker-panel ledger-calendar-panel">
-  <div class="ledger-calendar-nav"><button type="button" onclick="moveLedgerCalendarMonth(-1)">‹</button><b id="ledgerCalendarMonthLabel">December 2026</b><button type="button" onclick="moveLedgerCalendarMonth(1)">›</button></div>
+  <div class="ledger-calendar-nav"><button type="button" class="gemin-icon-control" aria-label="Previous month" onclick="moveLedgerCalendarMonth(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button><b id="ledgerCalendarMonthLabel">December 2026</b><button type="button" class="gemin-icon-control" aria-label="Next month" onclick="moveLedgerCalendarMonth(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button></div>
   <div class="ledger-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
   <div id="ledgerCalendarDays" class="ledger-calendar-days"></div>
   <p class="ledger-calendar-hint">Tap dates to select multiple days. Select none to view the whole month.</p>
@@ -820,15 +825,15 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
   <div class="budget-menu-wrap">
    <button type="button" class="budget-menu-button" aria-label="Budget options" onclick="toggleBudgetMenu()">⋯</button>
    <div id="budgetMenu" class="budget-menu" style="display:none">
-    <button type="button" onclick="toggleBudgetMenu();toggleBudgetEditor(true)">＋ Manage budgets</button>
-    <button type="button" onclick="toggleBudgetMenu();loadBudget()">↻ Refresh budget</button>
+    <button type="button" onclick="toggleBudgetMenu();toggleBudgetEditor(true)"><svg class="gemin-inline-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Manage budgets</button>
+    <button type="button" onclick="toggleBudgetMenu();loadBudget()"><svg class="gemin-inline-action-icon gemin-refresh-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.4-3"/></svg> Refresh budget</button>
    </div>
   </div>
  </div>
  <div class="budget-period-picker">
-  <button type="button" aria-label="Previous month" onclick="shiftBudgetMonth(-1)">‹</button>
+  <button type="button" class="gemin-icon-control" aria-label="Previous month" onclick="shiftBudgetMonth(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
   <div><b id="budgetPeriodLabel">December 2026</b><small id="budgetPeriodRange">Dec 1 – Dec 31</small></div>
-  <button type="button" aria-label="Next month" onclick="shiftBudgetMonth(1)">›</button>
+  <button type="button" class="gemin-icon-control" aria-label="Next month" onclick="shiftBudgetMonth(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
  </div>
  <div hidden aria-hidden="true">
   <input id="budgetYear" type="number">
@@ -852,7 +857,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
    <option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
   </select>
   <label>Budget Amount (LAK)</label><input id="newBudgetAmount" type="number" min="1" step="1" placeholder="Enter budget amount">
-  <button class="green" type="button" onclick="addBudget()">＋ Create Budget</button>
+  <button class="green" type="button" onclick="addBudget()"><svg class="gemin-inline-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Create Budget</button>
  </div>
 </div>
 
