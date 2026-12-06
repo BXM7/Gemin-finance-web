@@ -1112,7 +1112,6 @@ function renderFinancialInsights(data){
  html+='<h4>Income & Expense by Account</h4>';
  html+=(data.account_breakdown||[]).map(a=>'<div class="balance"><b>'+esc(a.account_name||'Unknown')+' ('+esc(a.currency||'')+')</b><div class="muted">'+esc(a.report_class)+' · '+Number(a.transaction_count||0)+' transactions</div><div class="amount">'+money(a.total_lak)+' LAK</div></div>').join('')||'<p class="muted">No account activity in this period.</p>';
  target.innerHTML=html;
- target.querySelectorAll("[data-budget-tx]").forEach(button=>button.addEventListener("click",()=>viewTransactionDetails(button.dataset.budgetTx)));
 }
 
 function openQuickSection(targetId){
@@ -2335,6 +2334,7 @@ function renderBudget(data){
  }
  if(Number(data.uncategorized_spent_lak||0)>0)html+='<div class="budget-category-list" style="margin-top:12px"><div class="budget-category-list-heading">Uncategorized expenses</div><div class="budget-empty">'+money(data.uncategorized_spent_lak)+' LAK needs categorization</div></div>';
  target.innerHTML=html;
+ target.querySelectorAll("[data-budget-tx]").forEach(button=>button.addEventListener("click",()=>viewTransactionDetails(button.dataset.budgetTx)));
 }
 function toggleBudgetCategory(index,button){
  const panel=document.getElementById("budgetCategoryDetail"+index);if(!panel)return;
@@ -3560,7 +3560,7 @@ window.geminCloudLoadBudget=async function(period){
  const [br,tr,cr]=await Promise.all([
   db.from("budgets").select("budget_id,category_id,amount_lak").eq("owner_id",session.user.id)
    .eq("budget_year",year).eq("budget_month",month).eq("budget_type","CATEGORY").eq("status","ACTIVE").order("category_id"),
-  db.from("transactions").select("*").eq("owner_id",session.user.id).order("occurred_at",{ascending:false})
+  db.from("transactions").select("transaction_id,category_id,amount,currency,amount_lak,occurred_at,description,transaction_type,report_class").eq("owner_id",session.user.id).order("occurred_at",{ascending:false})
    .eq("status","ACTIVE").eq("report_class","EXPENSE").gte("occurred_at",start).lt("occurred_at",end),
   db.from("categories").select("category_id,category_name").eq("owner_id",session.user.id)
    .eq("flow_type","EXPENSE").eq("status","ACTIVE").eq("is_active",1)
