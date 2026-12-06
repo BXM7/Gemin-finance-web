@@ -3451,17 +3451,28 @@ async function geminRunCloudBackup(){
   payload.integrity.sha256=checksum;
   const output=JSON.stringify(payload,null,2),blob=new Blob([output],{type:"application/json;charset=utf-8"});
   const filename="GEMIN_FINANCE_CLOUD_BACKUP_"+createdAt.replace(/[:.]/g,"-")+".json";
-  status.textContent="Backup prepared. Starting download…";geminDownloadBlob(filename,blob);
+  status.textContent="Saving backup history before starting the download…";
   let historyMessage="History entry saved.";
-  try{
-   const {error:historyError}=await geminSupabase.from("backup_history").insert({backup_id:"BKP_"+crypto.randomUUID(),owner_id:session.user.id,file_name:filename,backup_type:"JSON_CLOUD",file_size:blob.size});
-   if(historyError)throw historyError;
-  }catch(historyError){historyMessage="History entry could not be saved: "+(historyError?.message||String(historyError));}
+  const historyId="BKP_"+crypto.randomUUID();
+  let historySaved=false,lastHistoryError=null;
+  for(let attempt=1;attempt<=2&&!historySaved;attempt++){
+   try{
+    const {error:historyError}=await geminSupabase.from("backup_history").upsert({backup_id:historyId,owner_id:session.user.id,file_name:filename,backup_type:"JSON_CLOUD",file_size:blob.size},{onConflict:"backup_id"});
+    if(historyError)throw historyError;
+    historySaved=true;
+   }catch(historyError){
+    lastHistoryError=historyError;
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,900));
+   }
+  }
+  if(!historySaved)historyMessage="History entry could not be saved after retry: "+(lastHistoryError?.message||String(lastHistoryError));
+  status.textContent="Backup prepared. Starting download…";
+  geminDownloadBlob(filename,blob);
   result.style.display="block";
   result.innerHTML="<b>Backup file generated</b><br>"+geminBackupEscape(filename)+"<br>"+total.toLocaleString()+" records across "+GEMIN_BACKUP_TABLES.length+" tables<br>SHA-256: <span style='word-break:break-all'>"+checksum+"</span><br>"+geminBackupEscape(historyMessage);
   status.textContent="Export completed. Save the downloaded JSON to iPhone Files and confirm it appears there. History records generation, not successful saving to Files.";
   button.textContent="Create another backup";button.disabled=false;button.style.opacity="1";
-  await geminLoadBackupHistory();
+  if(historySaved)await geminLoadBackupHistory();
  }catch(error){
   status.textContent="Backup was not completed: "+(error?.message||String(error))+". No finance data was modified.";
   button.textContent="Try again";button.disabled=false;button.style.opacity="1";
