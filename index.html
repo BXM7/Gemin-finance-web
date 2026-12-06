@@ -894,7 +894,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
     min="0" step="any" value="0">
 
 <button class="green" type="button" onclick="addAccount()">
-  + Add New Account
+  <svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 5v14M5 12h14"/></svg>Add New Account
 </button>
 
 </div>
@@ -928,7 +928,7 @@ button:has(>.gemin-close-icon){display:inline-grid;place-items:center}
   <input id="manualTime" type="time" value="17:42">
   <button class="green" id="manualSaveButton" type="button" onclick="submitManualTransaction()"><svg class="gemin-inline-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V5a2 2 0 0 1 2-2Z" fill="#D8F1FF" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 3v6h9V3M7 21v-7h10v7" fill="none" stroke="#2876CC" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 17h6" stroke="#2876CC" stroke-width="1.5" stroke-linecap="round"/></svg> Save Income / Expense</button>
   <button class="light" id="manualCancelEdit" type="button" style="display:none" onclick="cancelManualEdit()"><svg class="gemin-inline-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="#C4475D" stroke-width="2" stroke-linecap="round"/></svg> Cancel Edit</button>
-  <button class="light" type="button" onclick="closeManualEntry()">Close</button>
+  <button class="light" type="button" onclick="closeManualEntry()"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="m6 6 12 12M18 6 6 18"/></svg>Close</button>
  </div>
  </div>
 </div>
@@ -1268,7 +1268,7 @@ async function loadFinancialInsights(force=false){
    if(requestId!==financialInsightsRequestId)return false;
    renderFinancialInsights(data);financialInsightsLoadedKey=key;return true;
   }catch(e){
-   if(requestId===financialInsightsRequestId&&target)target.innerHTML='<p class="muted">Could not load financial data: '+esc(e.message||String(e))+'</p><button type="button" class="green" onclick="loadFinancialInsights(true)">Try Again</button>';
+   if(requestId===financialInsightsRequestId&&target)target.innerHTML='<p class="muted">Could not load financial data: '+esc(e.message||String(e))+'</p><button type="button" class="green" onclick="loadFinancialInsights(true)"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>Try Again</button>';
    return false;
   }finally{
    if(requestId===financialInsightsRequestId){financialInsightsLoadingKey="";financialInsightsLoadPromise=null;}
@@ -2194,7 +2194,7 @@ async function loadBudget(){
   if(requestId!==budgetLoadRequestId)return false;
   const message=error?.message||String(error)||"Unknown error";
   const safeMessage=String(message).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-  target.innerHTML='<div class="budget-empty" style="text-align:center;padding:22px 14px"><div style="font-weight:700;color:#d65364;margin-bottom:8px">Could not load Budget</div><div class="muted" style="margin-bottom:14px">'+safeMessage+'</div><button type="button" onclick="loadBudget()" style="border:0;border-radius:12px;padding:11px 18px;background:#e4efff;color:#2868cf;font-weight:700">↻ Try again</button></div>';
+  target.innerHTML='<div class="budget-empty" style="text-align:center;padding:22px 14px"><div style="font-weight:700;color:#d65364;margin-bottom:8px">Could not load Budget</div><div class="muted" style="margin-bottom:14px">'+safeMessage+'</div><button type="button" onclick="loadBudget()" style="border:0;border-radius:12px;padding:11px 18px;background:#e4efff;color:#2868cf;font-weight:700"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>Try again</button></div>';
   showGeminToast("Could not load Budget: "+message);
   return false;
  }
@@ -3269,12 +3269,12 @@ document.addEventListener("DOMContentLoaded",()=>{
   <div id="geminCloudLogin" style="margin-top:14px">
    <label for="geminCloudEmail">Owner email</label>
    <input id="geminCloudEmail" type="email" value="bmountha96@gmail.com" autocomplete="email">
-   <button id="geminCloudSend" class="green" type="button">Send secure sign-in link</button>
+   <button id="geminCloudSend" class="green" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 18a5 5 0 0 1-.5-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1 0 9Z"/><path d="m9 13 3 3 3-3"/></svg>Send secure sign-in link</button>
   </div>
   <div id="geminCloudSigned" style="display:none;margin-top:14px">
    <div id="geminCloudIdentity" style="font-size:12px;color:#425675;margin-bottom:10px"></div>
-   <button id="geminCloudRefresh" class="green" type="button">Refresh Pending Notifications</button>
-   <button id="geminCloudLogout" type="button">Sign out</button>
+   <button id="geminCloudRefresh" class="green" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>Refresh Pending Notifications</button>
+   <button id="geminCloudLogout" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Sign out</button>
   </div>
   <div id="geminCloudItems" style="margin-top:12px"></div>
  </div>
@@ -3357,7 +3357,7 @@ function renderCloudPreview(item){
  (p.reference?'<div style="font-size:12px;margin-top:4px">Reference: '+escapeCloud(p.reference)+'</div>':'')+
  (eligible?'<div style="margin-top:10px"><label style="display:block;font-size:12px;margin-bottom:5px">Ledger account · '+escapeCloud(p.currency)+'</label><select id="cloudAccount_'+escapeCloud(item.id)+'" style="width:100%;padding:10px;border:1px solid #ccd6e5;border-radius:8px;background:#fff">'+accountOptions+'</select>'+
  '<label style="display:block;font-size:12px;margin:8px 0 5px">Category'+(p.flow==="INCOME"?" · required":" · optional")+'</label><select id="cloudCategory_'+escapeCloud(item.id)+'" style="width:100%;padding:10px;border:1px solid #ccd6e5;border-radius:8px;background:#fff"><option value="">'+(p.flow==="INCOME"?"Select income category":"Uncategorized")+'</option>'+categoryOptions+'</select>'+
- '<button type="button" onclick="importCloudNotification(\''+escapeCloud(item.id)+'\')" style="margin-top:8px;width:100%;padding:10px;border:0;border-radius:8px;background:#2673d8;color:white;font-weight:700">Import to Ledger</button></div>':'<small style="display:block;margin-top:8px;color:#a36b12">'+(p.ready?"No active account with matching currency":"Incomplete data · manual review required")+'</small>')+
+ '<button type="button" onclick="importCloudNotification(\''+escapeCloud(item.id)+'\')" style="margin-top:8px;width:100%;padding:10px;border:0;border-radius:8px;background:#2673d8;color:white;font-weight:700"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="m5 12 4 4L19 6"/></svg>Import to Ledger</button></div>':'<small style="display:block;margin-top:8px;color:#a36b12">'+(p.ready?"No active account with matching currency":"Incomplete data · manual review required")+'</small>')+
  '<small style="display:block;margin-top:7px;color:'+(p.ready?"#16804a":"#a36b12")+'">'+(p.ready?"Parser preview · confirm before saving":"Not eligible for import")+'</small></div>';
 }
 async function importCloudNotification(queueID){
@@ -3971,7 +3971,7 @@ window.geminOpenResetDataDialog=function(){
    '<label for="geminResetDataPhrase" style="display:block;margin:16px 0 6px;color:#5e6f88;font-size:12px;font-weight:700">Type RESET ALL to unlock the reset button</label>'+
    '<input id="geminResetDataPhrase" autocomplete="off" autocapitalize="characters" placeholder="RESET ALL" style="width:100%;box-sizing:border-box;padding:13px;border:1px solid #ccd8e8;border-radius:11px;font-size:16px;color:#172642;background:#fff">'+
    '<div id="geminResetDataStatus" role="status" style="min-height:18px;margin-top:8px;color:#c43c55;font-size:12px"></div>'+
-   '<div style="display:flex;gap:9px;margin-top:12px"><button type="button" onclick="window.geminCloseResetDataDialog()" style="flex:1;padding:13px;border:1px solid #d7e1ee;border-radius:11px;background:#fff;color:#34445d;font-weight:700">Cancel</button><button type="button" id="geminResetDataConfirm" disabled style="flex:1;padding:13px;border:0;border-radius:11px;background:#c43c55;color:#fff;font-weight:800;opacity:.45">Delete permanently</button></div>'+
+   '<div style="display:flex;gap:9px;margin-top:12px"><button type="button" onclick="window.geminCloseResetDataDialog()" style="flex:1;padding:13px;border:1px solid #d7e1ee;border-radius:11px;background:#fff;color:#34445d;font-weight:700">Cancel</button><button type="button" id="geminResetDataConfirm" disabled style="flex:1;padding:13px;border:0;border-radius:11px;background:#c43c55;color:#fff;font-weight:800;opacity:.45"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;vertical-align:-3px;margin-right:5px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7h16M10 7V4h4v3M6 7l1 14h10l1-14"/></svg>Delete permanently</button></div>'+
   '</div>';
  document.body.appendChild(overlay);
  const input=overlay.querySelector("#geminResetDataPhrase");
