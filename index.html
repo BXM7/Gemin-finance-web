@@ -616,6 +616,20 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
  <div class="account-manager-panel"><div class="account-manager-header"><b id="accountManagerTitle">Account Manager</b><button type="button" onclick="closeAccountManager()" aria-label="Close Account Manager">✕</button></div><div id="accountManagerContent"><div id="archivedAccounts" class="muted" style="margin-top:10px"></div></div></div>
 </div>
 
+<div id="accountToolsMenuOverlay" class="account-manager-overlay" style="display:none" role="dialog" aria-modal="true" aria-labelledby="accountToolsMenuTitle" onclick="if(event.target===this)closeAccountToolsMenu()">
+ <div class="account-manager-panel" style="max-width:420px">
+  <div class="account-manager-header"><b id="accountToolsMenuTitle">Account Tools</b><button type="button" onclick="closeAccountToolsMenu()" aria-label="Close Account Tools">✕</button></div>
+  <div style="display:grid;gap:10px;padding:4px 0 8px">
+   <button type="button" onclick="closeAccountToolsMenu();openAccountManager()" style="display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid #e2eaf5;border-radius:15px;background:#f7faff;color:#203653;text-align:left">
+    <span style="width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e5f0ff;color:#176bd6;font-size:22px">▣</span><span><b style="display:block;font-size:15px">Account Manager</b><small style="display:block;margin-top:3px;color:#8190a7">Add, edit and manage accounts</small></span>
+   </button>
+   <button type="button" onclick="closeAccountToolsMenu();openAccountTransfer()" style="display:flex;align-items:center;gap:13px;width:100%;padding:16px;border:1px solid #e2eaf5;border-radius:15px;background:#f7faff;color:#203653;text-align:left">
+    <span style="width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#e5f0ff;color:#176bd6;font-size:24px">⇄</span><span><b style="display:block;font-size:15px">Account Transfer</b><small style="display:block;margin-top:3px;color:#8190a7">Transfer money between your accounts</small></span>
+   </button>
+  </div>
+ </div>
+</div>
+
 <section class="quick-actions">
   <button class="quick-action" type="button" onclick="showDashboardTab('accounts')"><span class="quick-icon transfer-icon">▣</span><small>Accounts</small></button>
   <button class="quick-action" type="button" onclick="showDashboardTab('more');openQuickSection('transferCard')"><span class="quick-icon transfer-icon">⇄</span><small>Transfer</small></button>
@@ -643,7 +657,7 @@ button{color:#172642}button.green{background:linear-gradient(100deg,#2785ee,#176
     <div class="wallet-hero-top"><div class="wallet-hero-spacer"></div><div class="wallet-hero-actions">
       <div class="wallet-gemin-logo" aria-label="GEMIN Personal Finance"><span class="wallet-gemin-mark">G</span><span class="wallet-gemin-wordmark"><b>GEMIN</b><small>PERSONAL FINANCE</small></span></div>
       <button type="button" class="wallet-icon-button" id="walletVisibilityButton" onclick="toggleWalletBalanceVisibility()" aria-label="Hide account balances" title="Show or hide balances"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      <button type="button" class="wallet-icon-button wallet-menu-button" onclick="openAccountManager()" aria-label="Open Account Manager" title="Account Manager"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <button type="button" class="wallet-icon-button wallet-menu-button" onclick="openAccountToolsMenu()" aria-label="Open account menu" title="Account options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div></div>
     <h1>Account</h1><div class="wallet-net-label">Net Worth</div><div id="walletNetWorth" class="wallet-net-worth">—</div>
     <div class="wallet-asset-debt"><div><span>Assets</span><b id="walletAssets">—</b></div><div><span>Debt</span><b id="walletDebt">—</b></div></div>
@@ -2633,6 +2647,9 @@ function scheduleDashboardTopReset(){
  [50,150,300,600,1000,1600].forEach(delay=>setTimeout(forceDashboardTop,delay));
  requestAnimationFrame(()=>{forceDashboardTop();requestAnimationFrame(forceDashboardTop);});
 }
+function openAccountToolsMenu(){const overlay=document.getElementById('accountToolsMenuOverlay');if(!overlay)return;overlay.style.display='flex';document.body.style.overflow='hidden';}
+function closeAccountToolsMenu(){const overlay=document.getElementById('accountToolsMenuOverlay');if(overlay)overlay.style.display='none';document.body.style.overflow='';}
+function openAccountTransfer(){showDashboardTab('more');setTimeout(()=>openQuickSection('transferCard'),180);}
 function openAccountManager(){const overlay=document.getElementById('accountManagerOverlay');if(!overlay)return;overlay.style.display='flex';document.body.style.overflow='hidden';}
 function closeAccountManager(){const overlay=document.getElementById('accountManagerOverlay');if(overlay)overlay.style.display='none';document.body.style.overflow='';}
 function toggleWalletBalanceVisibility(){
