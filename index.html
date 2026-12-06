@@ -2641,7 +2641,7 @@ function initializeDashboardTabs(){
   launcher.innerHTML=
    '<button type="button" class="more-feature-tile" onclick="openManualEntry()"><span class="more-feature-icon">✎</span><b>Add Transaction</b><small>Income / Expense</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="openAccountTransfer()"><span class="more-feature-icon">⇄</span><b>Account Transfer</b><small>Between accounts</small></button>'+
-   '<button type="button" class="more-feature-tile" onclick="openCloud();refreshCloud()"><span class="more-feature-icon">☁</span><b>Cloud Inbox</b><small>Notifications &amp; Review</small></button>'+
+   '<button type="button" class="more-feature-tile" onclick="window.geminOpenCloudInbox&&window.geminOpenCloudInbox()"><span class="more-feature-icon">☁</span><b>Cloud Inbox</b><small>Notifications &amp; Review</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="sendAction({type:\'GET_NOTIFICATION_HISTORY\',data:{limit:30,offset:0}})"><span class="more-feature-icon">♧</span><b>Notifications</b><small>History &amp; alerts</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="window.openGeminSetup&&window.openGeminSetup()"><span class="more-feature-icon">▤</span><b>Categories &amp; Rules</b><small>Categories, bank mappings</small></button>'+
    '<button type="button" class="more-feature-tile" onclick="openAccountManager()"><span class="more-feature-icon">▣</span><b>Account Manager</b><small>Manage accounts</small></button>'+
@@ -3362,6 +3362,7 @@ async function refreshCloud(){
   });
  });
 }
+window.geminOpenCloudInbox=()=>{openCloud();refreshCloud();};
 document.getElementById("geminCloudBell").addEventListener("click",()=>{openCloud();refreshCloud();});
 document.getElementById("geminCloudClose").addEventListener("click",closeCloud);
 panel.addEventListener("click",e=>{if(e.target===panel)closeCloud();});
