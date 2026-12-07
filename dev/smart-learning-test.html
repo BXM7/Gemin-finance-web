@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEMIN Smart Learning · DEV Only</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#15325c;background:#f2f7ff}
+*{box-sizing:border-box}body{max-width:650px;margin:0 auto;padding:20px}main{background:white;border:1px solid #dbe7f8;border-radius:20px;padding:22px;box-shadow:0 10px 28px #204b8112}
+h1{margin:0 0 8px;font-size:24px}.sub{color:#526b8e;font-size:14px}label{display:block;margin-top:17px;font-weight:650;font-size:14px}
+input,select,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #b6c9e2;margin-top:7px}
+button{border:0;background:#1765d8;color:white;font-weight:650;cursor:pointer}button.secondary{background:#e9f1ff;color:#17447b}button:disabled{opacity:.5;cursor:not-allowed}
+pre{white-space:pre-wrap;word-break:break-word;background:#f1f6fd;padding:14px;border-radius:10px;min-height:48px;font-size:13px}
+.warning{border-left:4px solid #1765d8;padding:10px 12px;background:#f0f6ff;margin:16px 0;font-size:13px}
+.hidden{display:none}.pill{display:inline-block;background:#e5f0ff;color:#1457af;border-radius:20px;padding:5px 11px;font-weight:700;font-size:12px}
+</style></head><body><main>
+<span class="pill">DEV ONLY · ISOLATED</span>
+<h1>GEMIN Smart Learning</h1>
+<p class="sub">Merchant → Category confirmation test. This page connects only to the separate Supabase DEV project. It does not create ledger transactions or access Production.</p>
+<div class="warning">Use synthetic merchant names only. Each Confirm increments the DEV merchant memory count. This is a test harness, not the Production Needs Review page.</div>
+<section id="login">
+<label for="email">DEV account email</label><input id="email" type="email" autocomplete="email" placeholder="Your DEV account email">
+<button id="send">Send sign-in link</button><p class="sub">Open the link from your email on this device to return here.</p>
+</section>
+<section id="app" class="hidden">
+<p id="user" class="sub"></p><button id="logout" class="secondary">Sign out of DEV</button>
+<label for="merchant">Test merchant</label><input id="merchant" maxlength="100" value="Coffee House" placeholder="e.g. Coffee House">
+<label for="category">DEV category</label><select id="category"></select>
+<label for="direction">Direction</label><select id="direction"><option value="OUT">EXPENSE (OUT)</option><option value="IN">INCOME (IN)</option></select>
+<button id="confirm">Confirm category & teach DEV</button>
+<button id="refresh" class="secondary">Refresh merchant memory</button>
+<h3>Merchant memory</h3><pre id="memory">Sign in to view.</pre>
+</section>
+<h3>Status</h3><pre id="status">Initializing DEV connection…</pre>
+</main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
+const DEV_URL="https://adtuquedgpfviwyhvswu.supabase.co";
+const DEV_KEY="sb_publishable_rtCln_ZWaDd5TmvNMXuiKg_GYYTcuAg";
+const EXPECTED_UID="4b1d3ff6-dd9b-4e08-856a-c49d76c7dd7d";
+const db=createClient(DEV_URL,DEV_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"gemin-smart-learning-dev-auth"}});
+const $=id=>document.getElementById(id);
+const status=(v)=>{$("status").textContent=typeof v==="string"?v:JSON.stringify(v,null,2)};
+let currentUser=null;
+let categories=[];
+function ensureOwner(user){if(!user||user.id!==EXPECTED_UID)throw Error("This is not the authorized DEV test account. Sign out and use the DEV account.");}
+function fillCategories(){
+ const flow=$("direction").value==="OUT"?"EXPENSE":"INCOME";
+ const filtered=categories.filter(c=>c.flow_type===flow);
+ $("category").replaceChildren();
+ for(const c of filtered){const o=document.createElement("option");o.value=c.category_id;o.textContent=c.category_name;$("category").append(o)}
+ $("confirm").disabled=!filtered.length;
+ if(!filtered.length)status("No active DEV "+flow+" category exists yet.");
+}
+async function load(){
+ const {data,error}=await db.from("categories").select("category_id,category_name,flow_type").eq("owner_id",EXPECTED_UID).eq("status","ACTIVE").eq("is_active",1).order("category_name");
+ if(error)throw error;categories=data||[];fillCategories();await refresh();
+}
+async function refresh(){
+ const {data,error}=await db.from("gemin_merchant_memory").select("merchant_name,merchant_key,flow_type,category_id,confirmation_count,last_confirmed_at").eq("owner_id",EXPECTED_UID).order("last_confirmed_at",{ascending:false}).limit(30);
+ if(error)throw error;
+ $("memory").textContent=(data||[]).length?JSON.stringify(data,null,2):"No DEV merchant memory yet.";
+}
+async function updateSession(){
+ const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+ currentUser=session?.user||null;
+ $("login").classList.toggle("hidden",!!currentUser);
+ $("app").classList.toggle("hidden",!currentUser);
+ if(currentUser){ensureOwner(currentUser);$("user").textContent="Signed in to DEV · "+currentUser.id;await load();status("DEV ready. Production is not connected.");}
+ else status("Sign in with the separate DEV account.");
+}
+$("send").onclick=async()=>{
+ try{$("send").disabled=true;const email=$("email").value.trim();if(!email)throw Error("Enter your DEV account email.");
+ const redirectTo=location.origin+location.pathname;
+ const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo,shouldCreateUser:false}});
+ if(error)throw error;status("DEV sign-in link requested. Check your email.");}
+ catch(e){status("Sign-in error: "+e.message)}finally{$("send").disabled=false}
+};
+$("logout").onclick=async()=>{await db.auth.signOut();await updateSession()};
+$("direction").onchange=fillCategories;
+$("refresh").onclick=async()=>{try{ensureOwner(currentUser);await refresh();status("DEV memory refreshed.")}catch(e){status(e.message)}};
+$("confirm").onclick=async()=>{
+ try{ensureOwner(currentUser);$("confirm").disabled=true;
+ const merchant=$("merchant").value.trim();
+ if(!merchant||merchant.includes("\n")||merchant.includes("\r"))throw Error("Enter a valid one-line test merchant.");
+ const category=$("category").value;if(!category)throw Error("Select a DEV category.");
+ const raw="Title: DEV Smart Learning Test\nMerchant: "+merchant+"\nAmount: -45,000 LAK";
+ const {data,error}=await db.rpc("gemin_learn_merchant_category",{p_owner_id:EXPECTED_UID,p_raw_notification:raw,p_category_id:category,p_direction:$("direction").value});
+ if(error)throw error;status({environment:"DEV",result:data});await refresh();
+ }catch(e){status("Confirmation failed: "+e.message)}finally{fillCategories()}
+};
+db.auth.onAuthStateChange(()=>{setTimeout(()=>updateSession().catch(e=>status(e.message)),0)});
+updateSession().catch(e=>status(e.message));
+</script></body></html>
