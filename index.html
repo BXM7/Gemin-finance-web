@@ -1290,7 +1290,7 @@ function isTransferTransaction(t){
  const pnlClass=String(t?.pnl_class||"").trim().toUpperCase();
  const description=[t?.description,t?.raw_notification].filter(Boolean).join(" ");
  const normalizedDescription=description.toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
- const isOwnNameTransfer=/\\bXAIYALATH\\s+MOUNTHA\\b/.test(normalizedDescription);
+ const isOwnNameTransfer=normalizedDescription.includes("XAIYALATH MOUNTHA");
  return type.startsWith("TRANSFER_") || reportClass==="TRANSFER" || pnlClass==="TRANSFER" ||
   String(t?.source_app||"").trim().toUpperCase()==="MANUAL_TRANSFER" || isOwnNameTransfer;
 }
