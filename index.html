@@ -1344,8 +1344,7 @@ function render(){
   // Never add LAK, THB, USD, or CNY together when All Accounts is selected.
   const periodTransactions=visibleTransactions.filter(t=>
    String(t.status||"").toUpperCase()==="ACTIVE" &&
-   isInSelectedDashboardMonth(t) &&
-   String(t.source_app||"")!=="MANUAL_TRANSFER" && (!ledgerSelectedDates.size || ledgerSelectedDates.has(transactionDayKey(t)))
+   isPnlEligibleTransaction(t) && isInSelectedDashboardMonth(t) && (!ledgerSelectedDates.size || ledgerSelectedDates.has(transactionDayKey(t)))
   );
   const summarizeByCurrency=(items)=>{
    const sums={};
@@ -1939,7 +1938,7 @@ function dashboardMonthParts(){
 function calendarCurrencySummary(items,flow){
  const sums={};
  (items||[]).forEach(t=>{
-  if(String(t.source_app||"")==="MANUAL_TRANSFER")return;
+  if(isTransferTransaction(t))return;
   const income=t.direction==="IN"||t.report_class==="INCOME";
   const expense=t.direction==="OUT"||t.report_class==="EXPENSE";
   if(flow==="INCOME"&&!income)return;
@@ -1984,7 +1983,7 @@ function renderLedgerCalendar(){
   const currencies=[...new Set(dayItems.map(t=>String(t.currency||"").toUpperCase()))];
   let compact="";
   if(dayItems.length&&currencies.length===1){
-   const cur=currencies[0],inc=dayItems.filter(t=>!isTransferTransaction(t)&&(t.direction==="IN"||t.report_class==="INCOME")).reduce((s,t)=>s+Number(t.amount||0),0),out=dayItems.filter(t=>t.source_app!=="MANUAL_TRANSFER"&&(t.direction==="OUT"||t.report_class==="EXPENSE")).reduce((s,t)=>s+Number(t.amount||0),0),net=inc-out;
+   const cur=currencies[0],inc=dayItems.filter(t=>!isTransferTransaction(t)&&(t.direction==="IN"||t.report_class==="INCOME")).reduce((s,t)=>s+Number(t.amount||0),0),out=dayItems.filter(t=>!isTransferTransaction(t)&&(t.direction==="OUT"||t.report_class==="EXPENSE")).reduce((s,t)=>s+Number(t.amount||0),0),net=inc-out;
    const short=Math.abs(net)>=1000000?(Math.abs(net)/1000000).toFixed(1)+"M":Math.abs(net)>=1000?(Math.abs(net)/1000).toFixed(1)+"K":money(Math.abs(net));
    compact=(net>0?"+":net<0?"−":"")+short+" "+cur;
   }else if(dayItems.length)compact=dayItems.length+" tx";
