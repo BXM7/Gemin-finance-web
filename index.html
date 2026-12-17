@@ -1284,6 +1284,16 @@ async function exportFinancialReport(){
  try{const report=await window.geminCloudLoadFinancialReport(from_date,to_date);geminDownloadReport(report);}
  catch(e){if(status)status.innerText="Cloud report failed: "+(e.message||String(e));showGeminToast("Could not export Cloud report: "+(e.message||String(e)));}
 }
+function isTransferTransaction(t){
+ const type=String(t?.transaction_type||"").trim().toUpperCase();
+ const reportClass=String(t?.report_class||"").trim().toUpperCase();
+ const pnlClass=String(t?.pnl_class||"").trim().toUpperCase();
+ return type.startsWith("TRANSFER_") || reportClass==="TRANSFER" || pnlClass==="TRANSFER" ||
+  String(t?.source_app||"").trim().toUpperCase()==="MANUAL_TRANSFER";
+}
+function isPnlEligibleTransaction(t){
+ return String(t?.status||"").trim().toUpperCase()==="ACTIVE" && !isTransferTransaction(t);
+}
 function render(){
  const safeTotals=Array.isArray(totals)?totals:[];
  const safeAccounts=Array.isArray(accounts)?accounts:[];
@@ -1365,7 +1375,7 @@ function render(){
   const dailySummary=(items,flow)=>{
    const sums={};
    items.forEach(t=>{
-    if(String(t.source_app||"")==="MANUAL_TRANSFER")return;
+    if(isTransferTransaction(t))return;
     const isIncome=t.direction==="IN"||t.report_class==="INCOME";
     const isExpense=t.direction==="OUT"||t.report_class==="EXPENSE";
     if(flow==="INCOME"&&!isIncome)return;
@@ -1382,7 +1392,7 @@ function render(){
    const isToday=group.key===todayKey;
    const rows=group.items.map(t=>{
     const isIn=t.direction==="IN"||t.report_class==="INCOME";
-    const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+    const isTransfer=isTransferTransaction(t);
     const acc=safeAccounts.find(a=>a.account_id===t.account_id);
     const label=isTransfer?"TRANSFER":(isIn?"INCOME":"EXPENSE");
     return '<button type="button" class="recent-row recent-row-button" data-transaction-id="'+esc(t.transaction_id||"")+'"><div class="recent-icon '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4m4 4-4 4M20 16H6l4 4m-4-4 4-4"/></svg>':(isIn?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg>'))+'</div><div class="recent-main"><b>'+esc(t.description||t.transaction_type||"Transaction")+'</b><small>'+esc(label)+' · '+esc(acc?acc.account_name:"Account")+' · '+esc(formatLaosDateTime(t.occurred_at,false))+'</small></div><div class="recent-side"><div class="recent-amount '+(isTransfer?'transfer':(isIn?'in':'out'))+'">'+(isTransfer?'':(isIn?'+':'−'))+money(t.amount)+' '+esc(t.currency||"")+'</div><small>Details ›</small></div></button>';
@@ -1624,7 +1634,7 @@ function renderAccountTransactions(){
  const status=(document.getElementById("accountTxStatus")||{}).value||"";
  const items=transactions.filter(t=>{
   if(String(t.account_id)!==selectedAccountDetailID)return false;
-  const isTransfer=String(t.source_app||"")==="MANUAL_TRANSFER" && String(t.transaction_type||"").startsWith("TRANSFER_");
+  const isTransfer=isTransferTransaction(t) && String(t.transaction_type||"").startsWith("TRANSFER_");
   const flow=isTransfer?"TRANSFER":(t.direction==="IN"?"INCOME":"EXPENSE");
   return (!type||flow===type)&&(!status||String(t.status||"")===status);
  }).sort((a,b)=>String(b.occurred_at||"").localeCompare(String(a.occurred_at||"")));
@@ -1974,7 +1984,7 @@ function renderLedgerCalendar(){
   const currencies=[...new Set(dayItems.map(t=>String(t.currency||"").toUpperCase()))];
   let compact="";
   if(dayItems.length&&currencies.length===1){
-   const cur=currencies[0],inc=dayItems.filter(t=>t.source_app!=="MANUAL_TRANSFER"&&(t.direction==="IN"||t.report_class==="INCOME")).reduce((s,t)=>s+Number(t.amount||0),0),out=dayItems.filter(t=>t.source_app!=="MANUAL_TRANSFER"&&(t.direction==="OUT"||t.report_class==="EXPENSE")).reduce((s,t)=>s+Number(t.amount||0),0),net=inc-out;
+   const cur=currencies[0],inc=dayItems.filter(t=>!isTransferTransaction(t)&&(t.direction==="IN"||t.report_class==="INCOME")).reduce((s,t)=>s+Number(t.amount||0),0),out=dayItems.filter(t=>t.source_app!=="MANUAL_TRANSFER"&&(t.direction==="OUT"||t.report_class==="EXPENSE")).reduce((s,t)=>s+Number(t.amount||0),0),net=inc-out;
    const short=Math.abs(net)>=1000000?(Math.abs(net)/1000000).toFixed(1)+"M":Math.abs(net)>=1000?(Math.abs(net)/1000).toFixed(1)+"K":money(Math.abs(net));
    compact=(net>0?"+":net<0?"−":"")+short+" "+cur;
   }else if(dayItems.length)compact=dayItems.length+" tx";
