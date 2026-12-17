@@ -1289,9 +1289,10 @@ function isTransferTransaction(t){
  const reportClass=String(t?.report_class||"").trim().toUpperCase();
  const pnlClass=String(t?.pnl_class||"").trim().toUpperCase();
  const description=[t?.description,t?.raw_notification].filter(Boolean).join(" ");
- const notificationTransfer=/\\b(?:fund\\s+)?transfer\\s+(?:sent|received)\\b/i.test(description);
+ const normalizedDescription=description.toUpperCase().replace(/[^A-Z0-9]+/g," ").trim();
+ const isOwnNameTransfer=/\\bXAIYALATH\\s+MOUNTHA\\b/.test(normalizedDescription);
  return type.startsWith("TRANSFER_") || reportClass==="TRANSFER" || pnlClass==="TRANSFER" ||
-  String(t?.source_app||"").trim().toUpperCase()==="MANUAL_TRANSFER" || notificationTransfer;
+  String(t?.source_app||"").trim().toUpperCase()==="MANUAL_TRANSFER" || isOwnNameTransfer;
 }
 function isPnlEligibleTransaction(t){
  return String(t?.status||"").trim().toUpperCase()==="ACTIVE" && !isTransferTransaction(t);
